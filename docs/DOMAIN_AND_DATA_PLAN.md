@@ -49,7 +49,7 @@ erDiagram
  PROFESSIONAL_PROFILES ||--o{ PROFESSIONAL_SKILLS : has
  SKILLS ||--o{ PROFESSIONAL_SKILLS : linked
  PROFESSIONAL_PROFILES ||--o{ AVAILABILITY_SLOTS : offers
- CUSTOMER_PROFILES ||--o{ PROBLEM_REQUESTS : submits
+ CUSTOMER_PROFILES |o--o{ PROBLEM_REQUESTS : claims
  PROBLEM_REQUESTS ||--o{ AI_ANALYSIS_RESULTS : interpreted
  PROBLEM_REQUESTS ||--o{ BOOKINGS : dispatches
  PROFESSIONAL_PROFILES ||--o{ BOOKINGS : assigned
@@ -76,4 +76,6 @@ erDiagram
  USERS ||--o{ AUDIT_LOGS : acts
  BOOKINGS ||--o{ FRAUD_SIGNALS : flagged
 ```
+Guests can describe problems and view matches. Store a guest draft with an expiring opaque owner token. On sign-in, verify the token and atomically attach the draft to its customer. Require an authenticated customer ID on every booking. Discard unclaimed drafts on expiry.
+
 Also feature_flags, content_pages, sessions, staff_roles/permissions, dispatch_attempts, idempotency_keys, outbox_events, webhook_events, services (distinct from trade/skill), professional_services, localization/content versions. Index foreign keys and frequent status/time/search queries; spatial GiST indexes; unique user contacts, review/bill per booking, latest worker location per active booking, versioned rule keys. Audit entries append-only with minimized metadata, no secrets. Retention and delete/export policies defined before launch. Legacy IDs/statuses not blindly copied; separate optional ETL with mapping, quarantined incompatible records and reconciliation before cutover.

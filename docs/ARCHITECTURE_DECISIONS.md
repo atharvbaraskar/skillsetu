@@ -1,9 +1,9 @@
 # Architecture decisions — proposed at Phase 0
-These are design decisions, not implemented or tested services. Exact versions and dependency compatibility will be verified during Phase 1.
+This table describes the target architecture. The December 6 local verification record in docs/FOUNDATION_VERIFICATION.md identifies the parts already running.
 
 | ADR | Decision and rationale | Trade-off / safeguard |
 |---|---|---|
-| 001 | Separate greenfield monorepo, pnpm workspaces + TypeScript strict mode for JS ecosystem, Python typing for AI | New code investment; keep legacy database and source isolated, no direct imports of business logic |
+| 001 | Separate greenfield monorepo, npm workspaces with one root lockfile and TypeScript strict mode for JS ecosystem, Python typing for AI | npm ci reproduces the existing foundation from its committed lockfile. Keep legacy data and business code isolated. |
 | 002 | Next.js for public/customer/worker SSR and SEO; PWA manifest and controlled service worker | Offline cache public assets only, never private/auth/booking responses |
 | 003 | Vite React separate staff app/origin | Independent deployment; separate staff session audience, TOTP and RBAC required; hiding a URL is not security |
 | 004 | Express REST /api/v1, Zod request/response boundaries, generated OpenAPI with contract tests | Shared TypeScript types generated from contract; AI uses versioned Pydantic contract, not shared TS runtime |
@@ -41,5 +41,5 @@ flowchart LR
 ```
 Browser must not directly access DB, Redis, AI, or unapproved evidence. AI cannot mutate booking, billing or verification state. Staff evidence is accessed through authorization + limited signed URL after scanning. Production domains/costs to be researched in Phase 14, not represented as verified quotes now.
 
-## Local isolation (proposed, not configured)
+## Local isolation verified on December 6
 New root `C:\Users\Admin\Desktop\skillsetu_v2`; compose project `skillsetu_v2`; no fixed container names; dedicated DB `skillsetu_v2` and volume. Ports web 3000, admin 5174, API 4100, AI 8100, DB 5433, Redis 6380, storage 9100/9101. Bind dev ports to loopback; confirm availability before launch. Internal PostgreSQL port 5432, Redis 6379. Production HTTPS ingress only; DB, Redis, AI, storage private. Separate origins and CORS allow-list; cookie/CSRF deployment design tested in Phase 3.

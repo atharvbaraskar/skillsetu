@@ -28,3 +28,7 @@ apps/web, apps/admin, services/api, services/ai, services/jobs, packages/contrac
 
 ## Launch dependencies
 Owner: domain, sender/phone verification and India SMS registration as applicable, Razorpay account/KYC and test/live separation, photo rights, legal/privacy/refund/worker terms and tax review, pricing configuration, production credentials and budget. Dev fake providers allow local testing without these. Phase 14 researches current provider pricing and regional support; no unverified cost estimates at Phase 0.
+
+## December 7 checkpoint
+
+The updated brief restarts review at Phase 0. On team approval, reconcile the existing Phase 1 commit 19b549f with the remaining foundation items listed in PROJECT_AUDIT.md. Keep each subsequent phase behind its own approval. Track progress by accepted gates out of 16. Count the local Phase 1 checks as evidence while remote verification is pending.
