@@ -14,6 +14,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Python dependencies failed.' }
     & .\.venv\Scripts\python.exe -m ruff check app tests
     if ($LASTEXITCODE -ne 0) { throw 'Python lint failed.' }
+    & .\.venv\Scripts\python.exe -m ruff check --select S app ../../scripts
+    if ($LASTEXITCODE -ne 0) { throw 'Python source security scan failed.' }
     & .\.venv\Scripts\python.exe -m unittest discover -s tests -v
     if ($LASTEXITCODE -ne 0) { throw 'Python tests failed.' }
     & .\.venv\Scripts\python.exe -m pip_audit -r requirements-lock.txt

@@ -5,8 +5,10 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./feedback": "./src/feedback.tsx",
     "./tokens.css": "./src/tokens.css"
   },
+  "peerDependencies": {"react": "^19.2.0"},
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
   }
