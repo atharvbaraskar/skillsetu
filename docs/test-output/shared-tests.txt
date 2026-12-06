@@ -1,0 +1,36 @@
+TAP version 13
+# (node:1609) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: exact booking and verification vocabularies
+ok 1 - exact booking and verification vocabularies
+  ---
+  duration_ms: 1.880146
+  type: 'test'
+  ...
+# Subtest: isolated, non-overlapping local ports
+ok 2 - isolated, non-overlapping local ports
+  ---
+  duration_ms: 0.236303
+  type: 'test'
+  ...
+# Subtest: complete baseline translation keys and INR formatting
+ok 3 - complete baseline translation keys and INR formatting
+  ---
+  duration_ms: 23.413695
+  type: 'test'
+  ...
+# Subtest: accessible brand text contrast
+ok 4 - accessible brand text contrast
+  ---
+  duration_ms: 0.731697
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 203.469932

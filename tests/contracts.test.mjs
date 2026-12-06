@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {BOOKING_STATUSES,VERIFICATION_STATUSES,TRACKING_STAGES,STAFF_ROLES} from '../packages/contracts/src/index.ts';
+import {LOCAL_PORTS} from '../packages/config/src/index.ts';
+import {locales,messages,formatINR} from '../packages/i18n/src/index.ts';
+import {tokens} from '../packages/ui/src/index.ts';
+test('exact booking and verification vocabularies',()=>{assert.deepEqual(BOOKING_STATUSES,['Requested','Accepted','Declined','Scheduled','InProgress','Completed','Cancelled','Disputed','Closed']);assert.deepEqual(VERIFICATION_STATUSES,['Draft','Submitted','UnderReview','AdditionalInformationRequired','Approved','Rejected']);assert(!BOOKING_STATUSES.includes('OnTheWay'));assert(TRACKING_STAGES.includes('OnTheWay'));assert.equal(STAFF_ROLES.length,4)});
+test('isolated, non-overlapping local ports',()=>{assert.equal(new Set(Object.values(LOCAL_PORTS)).size,Object.keys(LOCAL_PORTS).length);for(const port of [5173,4000,8000,5432])assert(!Object.values(LOCAL_PORTS).includes(port))});
+test('complete baseline translation keys and INR formatting',()=>{for(const locale of locales)assert.deepEqual(Object.keys(messages[locale]),Object.keys(messages.en));assert.equal(formatINR(12345),'₹123.45')});
+test('accessible brand text contrast',()=>{function lum(hex){const rgb=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722}for(const fg of [tokens.customer,tokens.worker,tokens.ink,tokens.success,tokens.danger]){const ratio=(lum(tokens.warm)+.05)/(lum(fg)+.05);assert(ratio>=4.5,`${fg}: ${ratio}`)}});

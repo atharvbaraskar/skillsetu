@@ -1,0 +1,13 @@
+**/node_modules
+**/.next
+apps/web/next-env.d.ts
+**/*.tsbuildinfo
+**/dist
+**/.venv
+**/__pycache__
+.git
+**/.env
+**/.env.*
+**/*.dump
+**/*.pem
+**/*.key

@@ -1,0 +1,21 @@
+compose.yaml : YAML parsed
+.github/workflows/ci.yml : YAML parsed
+.github/dependabot.yml : YAML parsed
+infra/openapi.yaml : YAML parsed
+All package manifests parsed
+Original logo bytes match, SHA256: 26962d4834dcf2395066a640696ffe0f203edb3b50fca11cd0096610eff6bb75
+## Changed areas
+- Public web: changed
+- Staff console: unchanged
+- API: unchanged
+- AI: unchanged
+- Shared contracts/design/config: changed
+- Infrastructure and CI: unchanged
+- Documentation: unchanged
+
+All quality jobs run even if an area is unchanged; no security or build gate is skipped.
+.env
+services/api/.env
+apps/web/.env.local
+services/ai/.venv/example
+.env.example is not ignored

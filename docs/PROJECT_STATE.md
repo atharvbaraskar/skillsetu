@@ -1,22 +1,36 @@
 # SkillSetu 2.0 — PROJECT_STATE
+
 Date: 2026-12-06
-Specification: latest 17-section master prompt (Pasted text(1).txt); supersedes earlier implementation direction. Phase 0 audit/planning only. No feature code written.
+Phase 0 accepted. Phase 1 passed local verification on Windows. Remote CI and branch protection are pending.
 
 ## Decisions
-- Greenfield TypeScript web/admin/API and Python AI, preserving only approved visual assets; legacy code is reference only. Keep legacy installation/data unchanged. New workspace and isolated database/volumes/ports; no destructive reset or import without explicit approval and tested restore.
-- Next.js web/PWA, Vite React staff app, Express REST /api/v1 + Zod/OpenAPI, PostgreSQL 16 + PostGIS, Redis/BullMQ, Socket.IO, private S3-compatible storage, FastAPI/Pydantic, provider adapters. Pin versions and confirm compatibility in Phase 1.
-- Blue customer, orange worker, warm light UI; English/Hindi/Marathi; Hinglish problem text. No external image hotlinks; iStock prohibited pending licence. Logo retained, other photo rights documented before public release.
-- Visitors browse and see matches; sign-in required for booking. Staff separate domain and mandatory TOTP; role/permission and ownership checks server-side. Argon2id, secure cookie sessions with CSRF protection; local fake providers explicit and disabled in production.
-- Booking statuses exactly Requested, Accepted, Declined, Scheduled, InProgress, Completed, Cancelled, Disputed, Closed. Travel stages separate. Verification statuses exactly Draft, Submitted, UnderReview, AdditionalInformationRequired, Approved, Rejected. Human decisions with mandatory reason, audit. Platform-calculated versioned bill after completion, estimates informational, customer can dispute but does not set/approve final price.
-- No Aadhaar numbers, evidence private and encrypted, signed short-lived role-checked URLs, no evidence to third-party AI. Active booking only location sharing with consent and expiry. Fraud AI advisory, never automatic sanctions. One review per completed booking.
-- Nine AI modules, stable advisory/abstention contract, deterministic baseline, optional upgrades with measured comparison; 300+ labelled examples, top-1/top-3, urgency F1, abstention and latency.
-- Feature branch/PR, required ci-gate, no direct main pushes; phase gate and user confirmation before next phase. Team A web/admin, B API/DB/infra, C AI; shared contract reviews.
+- Separate greenfield workspace; preserve legacy project and database. New isolated Compose project/volumes, web 3000, admin 5174, API 4100, AI 8100, PostgreSQL 5433, Redis 6380, storage 9100/9101.
+- Next.js/TypeScript web, Vite/TypeScript staff app, Express/TypeScript API, FastAPI/Python AI. PostgreSQL/PostGIS, Redis/BullMQ, Socket.IO, private S3-compatible storage, provider adapters. Node 22/24, Python 3.13. No production service yet.
+- Blue customer, darker orange #C2410C worker text for contrast, warm theme. Original logo retained byte-for-byte; no other photos or hotlinks. English/Hindi/Marathi baseline translation keys; Hinglish problem text planned.
+- Visitor browsing/matches allowed; booking requires sign-in. First-party secure sessions, Argon2id, CSRF; mandatory staff TOTP and server-side permissions planned. No private staff data in preview.
+- Booking statuses: Requested, Accepted, Declined, Scheduled, InProgress, Completed, Cancelled, Disputed, Closed. Verification: Draft, Submitted, UnderReview, AdditionalInformationRequired, Approved, Rejected. Separate tracking stages. Human verification decisions with reasons and audit. Versioned platform-calculated final bill, informational estimate, customer can dispute but not approve/set final price.
+- No Aadhaar numbers, private encrypted evidence and short-lived access; never send documents/videos to external AI; consent-based active-booking location with expiry; one review per completed booking; advisory fraud signals only.
+- Nine advisory AI modules and 300+ held-out labelled examples; top-1/top-3, urgency F1, abstention and latency. No measured v2 classification accuracy yet.
+- Feature branches and small PRs; mandatory ci-gate. Change reporting but no quality-job skipping. Team A web/admin, B API/DB/infra, C AI. Shared contract reviews. Stop after each phase.
 
-## Evidence and state
-- Inspected three source archives (22, 35, 64 files) and Git bundle refs; all archive entries readable. Latest baseline tests executed in isolated temporary directory: backend 8/8, AI 2/2 with 50/50 authored examples, web static 1/1. User previously reported running homepage and services; live repository, GitHub settings, build logs and migration/audit output not independently verified. No current new-system tests exist.
-- Phase 0 planning delivered; Phase 1–15 not started. 1/16 planned phase deliverables = 6.25% phase-count progress (not effort-weighted or production functionality). New-system feature implementation 0%; launch readiness unverified.
-- Blockers/open items: remote pipeline repo not supplied; live database and local modifications not accessible; licence of non-logo photos unclear; production vendor/account choices, domain, SMS registration, Razorpay KYC, legal review, payment/tax rules remain; no real external credentials required for Phase 1. Exact pricing rules to be configured with owner and finance/legal review in Phase 10; no invented production fees.
-- Proposed Phase 0 branch feat/phase-0-audit; proposed commit docs: audit legacy SkillSetu and plan v2 architecture. Not created on user's remote; no push or PR.
+## Windows verification on 2026-12-06
 
-## Next step
-Wait for user to say "go". Phase 1: establish isolated monorepo, dependency locks, shared contracts, design tokens, basic CI including change detection and always-reporting gate, env templates, service skeletons and local infrastructure. Do not start Phase 2 until Phase 1 tests and CI pass and user confirms.
+| Check | Observed result |
+| --- | --- |
+| Repository and archive | Read the original README and all seven Phase 0 documents. Created local baseline commit `9a5bd54` on `main`, validated the ZIP paths and existing-file collisions, and imported the foundation on `feat/phase-1-repo-foundation`. The logo hash matches the Phase 0 inventory. |
+| Local tooling | Git 2.49.0, Node 24.18.0, npm 11.16.0, Python 3.13.17, Docker Engine 29.8.2 and Compose v5.6.0. The Python install manager installed the requested interpreter. The desktop user's Git trusts this specific workspace path. |
+| Installation | Generated `package-lock.json` and both AI requirement locks. Windows `npm ci` succeeded. All registry URLs in the npm lock use the public npm registry. The AI development environment installed the pinned requirements and passed `pip check`. |
+| Source gates | `scripts/check-phase1.ps1` exited 0 on the revised checkout. ESLint, seven workspace type checks, four shared tests, one API HTTP test, and the Vite, Next.js and Express builds passed. Ruff and both Python HTTP tests passed. Python bytecode compilation also passed. |
+| Dependency security | npm audit reported zero vulnerabilities. Updating FastAPI to 0.165.2 resolved Starlette 1.10.0, and the repeated pip-audit reported no known vulnerabilities in the locked runtime packages. The test client emitted an HTTPX deprecation warning. |
+| Secrets | Local credentials are in an ignored, untracked `.env`. Gitleaks 8.24.2 scanned the staged foundation and Git history with redaction. The CI secret check uses the upstream GHCR image. |
+| Data services | The v2 database and Redis use dedicated named volumes and loopback ports. A SQL query returned PostGIS 3.5 and Redis returned `PONG`. The database healthcheck now executes the PostGIS query over TCP after initialization. |
+| Object storage | The MinIO server from the digest-pinned Chainguard build runs as UID 65532 with the existing v2 storage volume. Its liveness, readiness and console endpoints returned HTTP 200. A signed S3 ListBuckets request succeeded and an anonymous request returned HTTP 403. |
+| Container startup | Built all five project images and started all seven Compose services with `--wait`. All were healthy and every published port was bound to loopback. Serial builds succeeded after the first host attempt exhausted the Windows paging file. |
+| Application smoke tests | Web, API and AI returned their Phase 1 health payloads. The web homepage served the original logo through Next.js image optimization. The admin homepage, JavaScript asset and client-side route fallback loaded. Web, API and AI ran as UID 1000 and admin as UID 101. |
+| Container security | Trivy 0.58.2 scanned the running web, API, admin, AI and storage images. Each returned zero HIGH or CRITICAL findings on December 6. The final images use the standalone Next.js output, production API dependencies, patched Alpine packages, unprivileged Nginx and the MinIO server without its optional client. PostgreSQL/PostGIS and Redis received functional checks only. |
+
+## Gate status
+
+The Windows source, dependency, image and Compose checks passed on `feat/phase-1-repo-foundation`. The local preview is running. No Git remote is configured, so the pull request, the hosted Node 22/24 CI matrix and verification of the required `ci-gate` branch protection remain pending. Phase 2 awaits explicit approval.
+
+Historical Phase 0 results are in `docs/PROJECT_AUDIT.md`. The supplied archive's authoring-environment results are in `docs/PHASE_1_REPORT.md` and `docs/test-output/`.

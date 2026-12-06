@@ -1,0 +1,18 @@
+openapi: 3.1.0
+info: {title: SkillSetu API, version: 0.1.0, description: Phase 1 liveness endpoint only.}
+paths:
+  /api/v1/health:
+    get:
+      operationId: health
+      responses:
+        '200':
+          description: API process is alive; database connectivity not yet checked.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service, phase]
+                properties:
+                  status: {const: ok}
+                  service: {const: api}
+                  phase: {const: 1}

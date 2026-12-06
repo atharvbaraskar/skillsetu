@@ -1,0 +1,113 @@
+name: SkillSetu CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Report affected areas
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -n "$BASE_SHA" ] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            git diff --name-only "$BASE_SHA" HEAD > /tmp/changed.txt
+          else
+            git ls-files > /tmp/changed.txt
+          fi
+          python scripts/report-changes.py /tmp/changed.txt >> "$GITHUB_STEP_SUMMARY"
+  node:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ['22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+      - run: npm audit --audit-level=high
+  ai:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/ai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: services/ai/requirements*.txt
+      - run: python -m pip install -r requirements-dev-lock.txt
+      - run: python -m ruff check app tests
+      - run: python -m compileall -q app
+      - run: python -m unittest discover -s tests -v
+      - run: python -m pip_audit -r requirements-lock.txt
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: docker run --rm -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.24.2 git /repo --redact --no-banner
+  containers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start isolated local stack
+        run: |
+          umask 077
+          printf 'POSTGRES_PASSWORD=%s\nMINIO_ROOT_USER=skillsetu_local\nMINIO_ROOT_PASSWORD=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .env
+          docker compose up -d --build --wait --wait-timeout 180
+      - name: Smoke tests
+        run: |
+          curl --fail --silent http://127.0.0.1:3000/health
+          curl --fail --silent http://127.0.0.1:4100/api/v1/health
+          curl --fail --silent http://127.0.0.1:8100/health
+          curl --fail --silent http://127.0.0.1:5174/ > /dev/null
+          docker compose exec -T db psql -v ON_ERROR_STOP=1 -U skillsetu_v2 -d skillsetu_v2 -c 'SELECT PostGIS_Version();'
+          docker compose exec -T redis redis-cli ping
+          curl --fail --silent http://127.0.0.1:9100/minio/health/live
+      - name: Scan application and storage images
+        run: |
+          for service in web admin api ai storage; do
+            image=$(docker inspect --format '{{.Image}}' "$(docker compose ps -q "$service")")
+            docker run --rm -e DOCKER_API_VERSION=1.44 \
+              -v /var/run/docker.sock:/var/run/docker.sock:ro \
+              -v "$RUNNER_TEMP/trivy:/root/.cache/trivy" \
+              aquasec/trivy:0.58.2 image --image-src docker --scanners vuln --severity HIGH,CRITICAL --exit-code 1 "$image"
+          done
+      - name: Stop CI-only stack
+        if: always()
+        run: docker compose stop
+  ci-gate:
+    if: always()
+    needs: [changes, node, ai, secrets, containers]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every quality job to succeed
+        env:
+          JOB_RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python -c 'import json,os,sys; results=json.loads(os.environ["JOB_RESULTS"]); print({k:v["result"] for k,v in results.items()}); sys.exit(any(v["result"]!="success" for v in results.values()))'
