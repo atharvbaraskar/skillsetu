@@ -27,7 +27,7 @@ pip_audit==2.10.1
 platformdirs==4.14.9
 py-serializable==2.2.0
 pydantic==2.13.5
-pydantic_core==2.46.5
+pydantic_core==2.50.5
 Pygments==2.21.0
 pyparsing==3.3.3
 requests==2.34.2
