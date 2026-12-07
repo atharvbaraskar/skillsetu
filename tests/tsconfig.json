@@ -1,0 +1,4 @@
+{
+  "extends": "../tsconfig.base.json",
+  "include": ["browser/**/*.ts", "preview/**/*.tsx", "../playwright.config.ts"]
+}

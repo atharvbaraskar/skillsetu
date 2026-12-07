@@ -1,0 +1,75 @@
+name: skillsetu_v2
+services:
+  db:
+    image: postgis/postgis:16-3.5
+    environment:
+      POSTGRES_DB: skillsetu_v2
+      POSTGRES_USER: skillsetu_v2
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/init-local.ps1}
+    ports: ['127.0.0.1:5433:5432']
+    volumes: [v2_db:/var/lib/postgresql/data]
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - PGPASSWORD="$$POSTGRES_PASSWORD" psql -h 127.0.0.1 -U skillsetu_v2 -d skillsetu_v2 -v ON_ERROR_STOP=1 -c 'SELECT PostGIS_Version()' > /dev/null
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  redis:
+    image: redis:7.4-alpine
+    ports: ['127.0.0.1:6380:6379']
+    volumes: [v2_redis:/data]
+    healthcheck:
+      test: ['CMD','redis-cli','ping']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  storage:
+    build: {context: infra/storage}
+    command: server /data --console-address ':9001'
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Run scripts/init-local.ps1}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Run scripts/init-local.ps1}
+    ports: ['127.0.0.1:9100:9000','127.0.0.1:9101:9001']
+    volumes: [v2_storage:/data]
+    healthcheck:
+      test: ['CMD','wget','-q','--spider','http://127.0.0.1:9000/minio/health/live']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  api:
+    build: {context: ., target: api}
+    ports: ['127.0.0.1:4100:4100']
+    healthcheck:
+      test: ['CMD','node','-e',"fetch('http://127.0.0.1:4100/api/v1/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+  web:
+    build: {context: ., target: web}
+    ports: ['127.0.0.1:3000:3000']
+    healthcheck:
+      test: ['CMD','node','-e',"fetch('http://127.0.0.1:3000/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+  admin:
+    build: {context: ., target: admin}
+    ports: ['127.0.0.1:5174:5174']
+    healthcheck:
+      test: ['CMD','wget','-q','--spider','http://127.0.0.1:5174/']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+  ai:
+    build: {context: services/ai}
+    ports: ['127.0.0.1:8100:8100']
+    healthcheck:
+      test: ['CMD','python','-c',"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/health',timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+volumes:
+  v2_db: {}
+  v2_redis: {}
+  v2_storage: {}

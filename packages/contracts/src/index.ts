@@ -1,0 +1,9 @@
+export const BOOKING_STATUSES = ['Requested','Accepted','Declined','Scheduled','InProgress','Completed','Cancelled','Disputed','Closed'] as const;
+export const VERIFICATION_STATUSES = ['Draft','Submitted','UnderReview','AdditionalInformationRequired','Approved','Rejected'] as const;
+export const TRACKING_STAGES = ['Accepted','OnTheWay','Arrived','WorkStarted','Completed'] as const;
+export const STAFF_ROLES = ['super_admin','verifier','support','finance'] as const;
+export type BookingStatus = typeof BOOKING_STATUSES[number];
+export type VerificationStatus = typeof VERIFICATION_STATUSES[number];
+export type TrackingStage = typeof TRACKING_STAGES[number];
+export type HealthResponse = { status: 'ok'; service: 'api' | 'ai' | 'web'; phase: 1 };
+export type AdvisoryResult = { confidence: number; reasons: string[]; model_version: string; advisory: true; abstained: boolean } & ({label: string|null; score?: never} | {score: number|null; label?: never});

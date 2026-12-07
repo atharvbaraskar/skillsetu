@@ -1,12 +1,18 @@
+from typing import Literal
+
 from fastapi import FastAPI
-
-app = FastAPI(title="SkillSetu AI Service", version="0.1.0")
-
-
-@app.get("/health")
-def health() -> dict:
-    return {"status": "ok", "service": "ai"}
+from pydantic import BaseModel
 
 
-# Each module lives in app/modules/<name>.py and is exposed as /v1/<name>.
-# Planned: document_check, video_review, problem_match, fraud_detect, trust_rank
+class HealthResponse(BaseModel):
+    status: Literal['ok'] = 'ok'
+    service: Literal['ai'] = 'ai'
+    phase: Literal[1] = 1
+
+
+app = FastAPI(title='SkillSetu Brain', version='0.1.0')
+
+
+@app.get('/health', response_model=HealthResponse)
+def health() -> HealthResponse:
+    return HealthResponse()

@@ -1,23 +1,9 @@
-# Context for AI coding assistants (Claude, ChatGPT, Gemini, Copilot, Cursor, etc.)
+# SkillSetu engineering workflow
 
-Paste or point your tool at this file before asking it to write code.
+Read docs/MASTER_REQUIREMENTS.md, docs/VISION_TRACEABILITY.md and docs/PROJECT_STATE.md before changing a feature. Use the master brief first, the official presentation for academic scope, then prior privacy, security and business rules. Record conflicts and their resolution.
 
-## Project
-SkillSetu: marketplace connecting customers with verified local skilled workers (electrician, plumber, ...).
-Trust layer = document authenticity check, skill-video review, problem-to-trade matching, fraud detection, trust-score ranking.
+Use the v2 workspace, local PowerShell and a feature branch. Preserve existing data. Keep credentials outside Git and logs. Ask before destructive changes, external deployment or spending. Stop at the end of each approved phase.
 
-## Structure
-- `apps/mobile`  React Native (Expo): customer + worker apps
-- `apps/admin`   React (Vite): admin dashboard
-- `services/backend` Node.js/Express, PostgreSQL+PostGIS, Socket.io, JWT/Firebase Auth, Razorpay
-- `services/ai`  Python 3.11 / FastAPI: OpenCV, spaCy, scikit-learn
-- Backend calls the AI service over HTTP only. Clients NEVER call the AI service directly.
+A owns the web experiences and accessibility, B owns API, data, security and infrastructure, and C owns AI methods, fixtures and evaluation. Review contracts across owners. Keep evidence analysis private and decisions human. Require skill-specific eligibility and keep platform billing separate from advisory estimates.
 
-## Hard rules
-1. AI assists decisions; a human admin makes the final verification decision.
-2. If the AI service is down, the backend must degrade to manual review, not fail.
-3. Never hard-code secrets. Use environment variables (`.env.example` lists them).
-4. Every change needs tests. Backend: `node --test`. AI: `pytest`. Lint must pass (`eslint`, `ruff`).
-5. Do not change API contracts in `docs/api/` without updating the contract and tagging the consuming owner.
-6. Do not invent libraries or APIs. If unsure, say so.
-7. Keep PRs small (< ~400 changed lines).
+For each delivered slice update its traceability row, run its checks, record failures and measured results, update PROJECT_STATE and request the next phase approval. Use the local setup in README.md.
