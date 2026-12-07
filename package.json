@@ -28,7 +28,7 @@
     "eslint": "^9.39.0",
     "eslint-plugin-security": "4.2.1",
     "globals": "^16.5.0",
-    "typescript": "~5.9.3",
+    "typescript": "~7.0.2",
     "typescript-eslint": "^8.46.0"
   }
 }
