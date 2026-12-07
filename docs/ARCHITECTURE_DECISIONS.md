@@ -43,3 +43,13 @@ Browser must not directly access DB, Redis, AI, or unapproved evidence. AI canno
 
 ## Local isolation verified on December 6
 New root `C:\Users\Admin\Desktop\skillsetu_v2`; compose project `skillsetu_v2`; no fixed container names; dedicated DB `skillsetu_v2` and volume. Ports web 3000, admin 5174, API 4100, AI 8100, DB 5433, Redis 6380, storage 9100/9101. Bind dev ports to loopback; confirm availability before launch. Internal PostgreSQL port 5432, Redis 6379. Production HTTPS ingress only; DB, Redis, AI, storage private. Separate origins and CORS allow-list; cookie/CSRF deployment design tested in Phase 3.
+
+## Presentation decisions, December 7
+
+| Decision | Reason and consequence |
+|---|---|
+| Deliver mobile-first web interfaces and a separate staff app first (slides 4 and 10). | One team can deliver the three journeys against reusable APIs. Native clients remain a future consumer. |
+| Keep first-party sessions and a geocoding/maps adapter (slide 10). | Session revocation and staff audience checks stay under platform control. A paid or self-hosted map provider can be chosen at deployment. |
+| Prioritize all five research modules (slides 7 and 9). | Document screening and ranking receive separate experiments. Video requires temporal relevance evidence. All verification cases reach a human reviewer. |
+| Use ESLint security rules and Ruff S rules for source scanning. | Both run on the build toolchain with blocking exit codes. Dependency audits and image scans cover distinct risks. |
+| Use Playwright Chromium for component behavior. | Browser assertions cover native keyboard focus, motion preferences and connectivity changes. The isolated examples use the same React component and staff entry point as the applications. |

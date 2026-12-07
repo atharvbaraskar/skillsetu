@@ -101,3 +101,7 @@ try {
 ```
 
 Expected for the exact original archive: 22 matching entries. This ZIP check awaits the original file.
+
+## Official presentation reconciliation
+
+The 15 slides and 15 speaker-note parts establish the three roles, five mandatory research modules and five-month direction. The current API and AI implementations expose liveness endpoints. There are no executable business migrations, evidence-analysis jobs, pretrained model artifacts, labelled v2 benchmark or persisted trust snapshots in this revision. The shared advisory type and booking vocabularies provide interfaces only. The npm lock and separate Python locks reproduce the foundation. See VISION_TRACEABILITY.md for requirement-specific gaps and IMPLEMENTATION_PLAN.md for their assigned phases.

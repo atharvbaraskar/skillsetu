@@ -60,3 +60,16 @@ Work on `feat/phase-1-repo-foundation`. Add only source, docs and validated lock
 ## Phase 1 evidence and limitations
 
 See `docs/PROJECT_STATE.md` for the Windows verification results. The archive's original evidence is in `docs/PHASE_1_REPORT.md` and `docs/test-output/`. Phase 2 requires approval.
+
+## Foundation feedback and browser checks
+
+The web route uses the shared loading and error components. Keyboard users can focus **Try again** and activate it with Enter. The staff preview shows an empty workspace online, displays an offline message when connectivity is lost and returns to the preview when the connection returns. Reduced-motion users see a static loading skeleton. The test fixture lives in `tests/preview` and uses port 55175 on loopback.
+
+```powershell
+Set-Location 'C:\Users\Admin\Desktop\skillsetu_v2'
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check-phase1.ps1
+npx.cmd playwright install --only-shell chromium
+npx.cmd playwright test
+```
+
+A successful browser run reports two passing tests. The first covers the staff preview losing and regaining connectivity. The second checks the skeleton, keyboard focus and retry callback at a mobile viewport. Run the source script to check lint, source security rules, types, tests, builds and dependency audits. The earlier container verification is recorded in `docs/FOUNDATION_VERIFICATION.md`. The approved research brief and slide-level acceptance plan are in `docs/MASTER_REQUIREMENTS.md` and `docs/VISION_TRACEABILITY.md`.
