@@ -162,6 +162,11 @@ export function AccountPanel({
   return (
     <section className="account-panel">
       <h2>{account ? account.display_name : titles.get(mode)}</h2>
+      {account?.role === 'professional' && (
+        <a href={'/' + locale + '/professional/application'}>
+          {t('Professional application', 'पेशेवर आवेदन', 'व्यावसायिक अर्ज')}
+        </a>
+      )}
       {!staff && !account && (
         <nav aria-label={t('Account options', 'खाता विकल्प', 'खाते पर्याय')}>
           {(['login', 'register', 'verify', 'reset'] as const)

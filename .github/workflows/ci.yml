@@ -52,7 +52,7 @@ jobs:
           export RUNTIME_DB_PASSWORD="$(openssl rand -hex 32)"
           docker run -d --name phase3-postgis --tmpfs /var/lib/postgresql/data -e POSTGRES_PASSWORD -e POSTGRES_DB=skillsetu_phase3_test -p 127.0.0.1:55433:5432 postgis/postgis:16-3.5
           for i in {1..60}; do docker exec phase3-postgis pg_isready -q -h 127.0.0.1 && break; sleep 1; done
-          PGUSER=postgres PGPASSWORD="$POSTGRES_PASSWORD" PGDATABASE=skillsetu_phase3_test PGHOST=127.0.0.1 PGPORT=55433 node node_modules/tsx/dist/cli.mjs --test services/api/test/identity.integration.ts
+          PGUSER=postgres PGPASSWORD="$POSTGRES_PASSWORD" PGDATABASE=skillsetu_phase3_test PGHOST=127.0.0.1 PGPORT=55433 node node_modules/tsx/dist/cli.mjs --test --test-concurrency=1 services/api/test/identity.integration.ts services/api/test/onboarding.integration.ts
       - run: npx playwright test -c playwright.public.config.ts
       - run: npm audit --audit-level=high
   ai:
@@ -91,7 +91,8 @@ jobs:
           umask 077
           printf 'POSTGRES_PASSWORD=%s\nMINIO_ROOT_USER=skillsetu_local\nMINIO_ROOT_PASSWORD=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .env
           printf 'AUTH_KEY=%s\nRUNTIME_DB_PASSWORD=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" >> .env
-          docker compose up -d --build --wait --wait-timeout 180
+          printf 'EVIDENCE_KEY=%s\nEVIDENCE_STORE_PASSWORD=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" >> .env
+          docker compose up -d --build --wait --wait-timeout 360
       - name: Smoke tests
         run: |
           curl --fail --silent http://127.0.0.1:3000/health
@@ -101,6 +102,15 @@ jobs:
           docker compose exec -T db psql -v ON_ERROR_STOP=1 -U skillsetu_v2 -d skillsetu_v2 -c 'SELECT PostGIS_Version();'
           docker compose exec -T redis redis-cli ping
           curl --fail --silent http://127.0.0.1:9100/minio/health/live
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Test professional onboarding against the private storage and scanner
+        run: |
+          npm ci
+          npx playwright install --with-deps --only-shell chromium
+          node tests/onboarding/flow.mjs
       - name: Scan application and storage images
         run: |
           for service in web admin api ai storage; do

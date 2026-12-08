@@ -1,3 +1,5 @@
+import { onboarding, OnboardingError } from './onboarding.ts';
+import type { EvidenceStore } from './evidence.ts';
 import express from 'express';
 import type { Request, Response } from 'express';
 import type pg from 'pg';
@@ -27,6 +29,7 @@ export interface IdentityConfig {
   pool: pg.Pool;
   key: Buffer;
   delivery: Delivery;
+  evidence?: EvidenceStore;
   webOrigin: string;
   staffOrigin: string;
   secure: boolean;
@@ -108,7 +111,12 @@ export async function identity(config: IdentityConfig) {
       if (
         req.method !== 'GET' &&
         (req.headers['x-skillsetu-request'] !== '1' ||
-          !req.is('application/json'))
+          !(
+            req.is('application/json') ||
+            (req.method === 'POST' &&
+              req.path.startsWith('/onboarding/uploads/') &&
+              req.is('application/octet-stream'))
+          ))
       )
         throw new HttpError(403, 'request_denied');
       await limit(pool, tag(key, 'ip:' + req.socket.remoteAddress), 120, 60);
@@ -116,6 +124,8 @@ export async function identity(config: IdentityConfig) {
     },
     express.json({ limit: '8kb' }),
   );
+  if (config.evidence)
+    router.use('/onboarding', onboarding(pool, config.evidence, key, actor));
   router.post('/register', async (req, res) => {
     if (staff(req)) throw new HttpError(403, 'role_denied');
     const data = z
@@ -345,7 +355,7 @@ export async function identity(config: IdentityConfig) {
         next(err);
         return;
       }
-      if (err instanceof HttpError) {
+      if (err instanceof HttpError || err instanceof OnboardingError) {
         res.status(err.status).json({ error: err.reason });
         return;
       }

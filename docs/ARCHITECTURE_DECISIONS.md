@@ -57,3 +57,7 @@ New root `C:\Users\Admin\Desktop\skillsetu_v2`; compose project `skillsetu_v2`; 
 ## Phase 3 first-party identity
 
 Use PostgreSQL-backed opaque sessions for immediate revocation on password reset. Restrict each role entrance to its configured browser origin. Use pg for transactions, hash-wasm for portable Argon2id and otpauth for TOTP. Keep staff secrets encrypted and protect the migration credential separately. Provider credentials and deployment TLS remain environment inputs. See [Phase 3 identity](PHASE_3_AUTH.md).
+
+## Phase 4 private evidence
+
+Use the AWS SDK S3 client against private MinIO, a bucket-scoped service account and server-side authenticated encryption. Access grants bind a short-lived signature to a signed-in actor. A local ClamAV service keeps files inside the platform during scanning. PostgreSQL stores immutable submission snapshots and analysis jobs in one transaction so a storage or queue failure cannot silently confirm a skill. [Onboarding operations](PHASE_4_ONBOARDING.md)

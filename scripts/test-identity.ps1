@@ -36,6 +36,6 @@ try{
   }
   npm.cmd run build -w @skillsetu/api
   if($LASTEXITCODE){throw 'Build failed'}
-  node node_modules/tsx/dist/cli.mjs --test services/api/test/identity.integration.ts
+  node node_modules/tsx/dist/cli.mjs --test --test-concurrency=1 services/api/test/identity.integration.ts services/api/test/onboarding.integration.ts
   if($LASTEXITCODE){throw 'Identity integration failed'}
 }finally{docker --context desktop-linux stop $name | Out-Null}

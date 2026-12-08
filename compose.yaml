@@ -37,6 +37,18 @@ services:
       interval: 5s
       timeout: 3s
       retries: 12
+  scanner:
+    image: clamav/clamav@sha256:cc5dfc094ba3afcec914ce00a860e9263d24ac6625131fc69c943cdd2bae5f56
+    volumes: [v2_scan:/var/lib/clamav]
+  evidence-setup:
+    build: {context: infra/storage, dockerfile: Dockerfile.bootstrap}
+    depends_on:
+      storage: {condition: service_healthy}
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      EVIDENCE_STORE_PASSWORD: ${EVIDENCE_STORE_PASSWORD:?Run scripts/init-identity.ps1}
+    tmpfs: [/tmp]
   migrate:
     build: {context: ., target: api}
     command: ['node','services/api/dist/migrate.mjs']
@@ -50,12 +62,15 @@ services:
       RUNTIME_DB_PASSWORD: ${RUNTIME_DB_PASSWORD:?Run scripts/init-identity.ps1}
   api:
     depends_on:
+      evidence-setup: {condition: service_completed_successfully}
       migrate: {condition: service_completed_successfully}
     environment:
       PGHOST: db
       PGDATABASE: skillsetu_v2
       PGUSER: skillsetu_v2_app
       PGPASSWORD: ${RUNTIME_DB_PASSWORD:?Run scripts/init-identity.ps1}
+      EVIDENCE_KEY: ${EVIDENCE_KEY:?Run scripts/init-identity.ps1}
+      EVIDENCE_STORE_PASSWORD: ${EVIDENCE_STORE_PASSWORD:?Run scripts/init-identity.ps1}
       AUTH_KEY: ${AUTH_KEY:?Run scripts/init-identity.ps1}
       WEB_ORIGIN: http://127.0.0.1:3000
       STAFF_ORIGIN: http://127.0.0.1:5174
@@ -97,3 +112,4 @@ volumes:
   v2_db: {}
   v2_redis: {}
   v2_storage: {}
+  v2_scan: {}
