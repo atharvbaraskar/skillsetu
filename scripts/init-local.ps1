@@ -19,3 +19,5 @@ if (-not (Test-Path package-lock.json)) {
 }
 npm ci
 if ($LASTEXITCODE -ne 0) { throw 'npm ci failed.' }
+
+& "$PSScriptRoot\init-identity.ps1"

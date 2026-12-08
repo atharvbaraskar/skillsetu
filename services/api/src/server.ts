@@ -1,6 +1,60 @@
-import {z} from 'zod';
-import {createApp} from './app.ts';
-const config=z.object({PORT:z.coerce.number().int().min(1).max(65535).default(4100),HOST:z.enum(['127.0.0.1','0.0.0.0']).default('127.0.0.1')}).safeParse(process.env);
-if(!config.success){console.error('Invalid API environment configuration');process.exit(1)}
-const server=createApp().listen(config.data.PORT,config.data.HOST,()=>console.log(JSON.stringify({event:'api_started',port:config.data.PORT})));
-for(const signal of ['SIGINT','SIGTERM'] as const){process.once(signal,()=>server.close(()=>process.exit(0)))}
+import { z } from 'zod';
+import { createApp } from './app.ts';
+import { database } from './database.ts';
+import { identity } from './identity.ts';
+import { localDelivery } from './provider.ts';
+
+const env = z
+  .object({
+    PORT: z.coerce.number().int().min(1).max(65535).default(4100),
+    HOST: z.enum(['127.0.0.1', '0.0.0.0']).default('127.0.0.1'),
+    AUTH_KEY: z.string().regex(/^[0-9a-f]{64}$/),
+    WEB_ORIGIN: z.url(),
+    STAFF_ORIGIN: z.url(),
+    OTP_PROVIDER: z.literal('local-mailbox'),
+    PGPASSWORD: z.string().min(32),
+  })
+  .safeParse(process.env);
+if (!env.success) {
+  console.error('Invalid API configuration');
+  process.exit(1);
+}
+const c = env.data;
+const loopback = (s: string) => {
+  const u = new URL(s);
+  return u.origin === s && ['127.0.0.1', 'localhost'].includes(u.hostname);
+};
+if (!loopback(c.WEB_ORIGIN) || !loopback(c.STAFF_ORIGIN))
+  throw Error('Local provider requires loopback origins');
+const pool = database();
+pool.on('error', () =>
+  console.error(JSON.stringify({ event: 'database_connection_error' })),
+);
+const auth = await identity({
+  pool,
+  key: Buffer.from(c.AUTH_KEY, 'hex'),
+  delivery: localDelivery(),
+  webOrigin: c.WEB_ORIGIN,
+  staffOrigin: c.STAFF_ORIGIN,
+  secure: false,
+});
+const server = createApp(pool, auth).listen(c.PORT, c.HOST, () =>
+  console.log(JSON.stringify({ event: 'api_started', port: c.PORT })),
+);
+const timer = setInterval(async () => {
+  try {
+    await pool.query('DELETE FROM sessions WHERE expires_at<=now()');
+    await pool.query('DELETE FROM challenges WHERE expires_at<=now()');
+    await pool.query('DELETE FROM throttle WHERE until_time<=now()');
+  } catch {
+    console.error(JSON.stringify({ event: 'identity_cleanup_failed' }));
+  }
+}, 60000);
+timer.unref();
+for (const signal of ['SIGINT', 'SIGTERM'] as const)
+  process.once(signal, () => {
+    clearInterval(timer);
+    server.close(() => {
+      void pool.end();
+    });
+  });

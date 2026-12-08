@@ -1,13 +1,11 @@
 # SkillSetu 2.0 project state
 
-Phase 1 foundation reconciliation on Windows, 2026-12-07. Branch `feat/phase-1-foundation-checks`. Implementation commit `faba912` builds on audit `bc5b929` and foundation `19b549f`.
+Phase 0 and Phase 1 are accepted. PR #22 merged at a8e7286. Phase 2 has 69 verified public pages in three languages on feat/phase-2-public-web. PR #32 was open when Phase 3 began.
 
-The official presentation has 15 slides and 15 speaker-note parts. MASTER_REQUIREMENTS.md preserves the supplied brief. VISION_TRACEABILITY.md maps the vision to owners, screens, APIs, records, acceptance tests and demonstrations. IMPLEMENTATION_PLAN.md assigns the five research modules to the existing phase gates. AI_EVALUATION_REPORT.md records their evaluation protocols.
+Phase 3 was separately approved and is in draft PR #33, stacked on PR #32. feat/phase-3-backend starts from the verified Phase 2 commit 67f329a. Customer and professional registration, email and phone verification, password reset, revocable sessions and staff TOTP are implemented locally. OTP delivery uses a private development mailbox. Staff accounts require the provisioning CLI.
 
-Keep the Pune pilot, bridge branding, accessible blue/orange design, English/Hindi/Marathi UI and Hinglish problem input. Use first-party sessions and staff TOTP, private evidence, human decisions per skill, expiring booking-scoped location, platform-controlled versioned bills and one genuine review per completed booking. AI remains advisory. Professional reputation and request-specific match scores are separate.
+The local migration ran after a v2 backup. Seven Compose services became healthy and API readiness returned HTTP 200. A disposable PostgreSQL 16/PostGIS server passed the identity integration scenario, the preserving rollback and an actual restore of the pre-migration backup. Six Windows browser tests passed. All seven hosted jobs passed at e495283. See TEST_REPORT.md, PHASE_3_AUTH.md and SYS-02 in VISION_TRACEABILITY.md.
 
-Phase 1 added shared feedback components, web loading/error boundaries, online/offline staff feedback, keyboard and reduced-motion browser checks, and blocking JavaScript/TypeScript and Python source security rules in CI. See TEST_REPORT.md for executed checks. The earlier seven-service Windows verification is preserved in FOUNDATION_VERIFICATION.md.
+Use MASTER_REQUIREMENTS.md and VISION_TRACEABILITY.md for scope. Staff make verification decisions. Platform billing stays separate from estimates. No core AI module has completed evaluation (0/5), and no staging journey has completed acceptance (0/10).
 
-The project has 0/5 evaluated v2 research modules and 0/10 passed mandatory staging scenarios. GitHub origin is atharvbaraskar/skillsetu. The scaffold at ae70b7d is preserved on archive/pre-v2-ae70b7d. PR #22 on migration/phase-1-v2-root carries the v2 tree and retains team code ownership. Main requires a pull request and ci-gate. See https://github.com/atharvbaraskar/skillsetu/pull/22/checks for current hosted results. Phase 2 awaits separate approval.
-
-Local Phase 1 checks passed: five JavaScript tests, two Python tests, two Chromium tests, lint, types, production builds and dependency audits. All seven v2 services were healthy. Five project images had zero HIGH or CRITICAL scan findings on December 7. Release checkpoint: confirm the required check on the latest PR revision, review the migration and obtain separate Phase 2 approval.
+Next gates are review of Phase 2 and Phase 3, then separate approval for Phase 4 professional onboarding. Launch inputs include email/SMS providers, production HTTPS origins, legal and grievance contacts, approved pricing and payment credentials.

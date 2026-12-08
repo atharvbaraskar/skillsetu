@@ -1,0 +1,364 @@
+import express from 'express';
+import type { Request, Response } from 'express';
+import type pg from 'pg';
+import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
+import { z } from 'zod';
+import { transaction, type Db } from './database.ts';
+import {
+  hashPassword,
+  verifyPassword,
+  tag,
+  tokenHash,
+  totpStep,
+} from './security.ts';
+import type { Delivery } from './provider.ts';
+
+const email = z
+  .email()
+  .max(254)
+  .transform((v) => v.toLowerCase());
+const password = z.string().min(12).max(128);
+const code = z.string().regex(/^\d{6}$/);
+const publicRole = z.enum(['customer', 'professional']);
+const purpose = z.enum(['email', 'phone', 'reset']);
+const name = z.string().trim().min(1).max(100);
+const staffRoles = ['super_admin', 'verifier', 'finance', 'support'];
+export interface IdentityConfig {
+  pool: pg.Pool;
+  key: Buffer;
+  delivery: Delivery;
+  webOrigin: string;
+  staffOrigin: string;
+  secure: boolean;
+}
+class HttpError extends Error {
+  constructor(
+    readonly status: number,
+    readonly reason: string,
+  ) {
+    super(reason);
+  }
+}
+function deny(): never {
+  throw new HttpError(401, 'invalid_credentials');
+}
+async function limit(db: Db, key: string, max: number, seconds: number) {
+  const {
+    rows: [row],
+  } = await db.query(
+    `INSERT INTO throttle(bucket,count,until_time) VALUES($1,1,now()+$2*interval '1 second')
+    ON CONFLICT(bucket) DO UPDATE SET count=CASE WHEN throttle.until_time<=now() THEN 1 ELSE throttle.count+1 END,
+    until_time=CASE WHEN throttle.until_time<=now() THEN excluded.until_time ELSE throttle.until_time END RETURNING count`,
+    [key, seconds],
+  );
+  if (row.count > max) throw new HttpError(429, 'try_later');
+}
+export async function identity(config: IdentityConfig) {
+  const { pool, key, delivery, webOrigin, staffOrigin, secure } = config;
+  if (webOrigin === staffOrigin || key.length !== 32)
+    throw new Error('Invalid identity configuration');
+  const router = express.Router();
+  const dummy = await hashPassword(randomBytes(32).toString('hex'));
+  const staff = (req: Request) => req.headers.origin === staffOrigin;
+  const cookie = (req: Request) =>
+    (secure ? '__Host-' : '') +
+    (staff(req) ? 'skillsetu_staff' : 'skillsetu_session');
+  const opts = {
+    httpOnly: true,
+    secure,
+    sameSite: 'strict' as const,
+    path: '/',
+  };
+  const sessionKey = (req: Request) => {
+    const value = req.headers.cookie
+      ?.split(';')
+      .map((v) => v.trim())
+      .find((v) => v.startsWith(cookie(req) + '='))
+      ?.split('=')[1];
+    return tokenHash(value ?? '');
+  };
+  async function actor(req: Request) {
+    const {
+      rows: [a],
+    } = await pool.query(
+      `SELECT a.id,a.role,a.display_name FROM accounts a JOIN sessions s ON a.id=s.account_id
+      WHERE s.token_hash=$1 AND s.expires_at>now() AND a.enabled`,
+      [sessionKey(req)],
+    );
+    if (!a || staff(req) !== staffRoles.includes(a.role)) deny();
+    return a;
+  }
+  router.use(
+    async (req, res, next) => {
+      res.set('Cache-Control', 'no-store');
+      res.vary('Origin');
+      const origin = req.headers.origin;
+      if (origin !== webOrigin && origin !== staffOrigin)
+        throw new HttpError(403, 'origin_denied');
+      res.set({
+        'Access-Control-Allow-Origin': origin,
+        'Access-Control-Allow-Credentials': 'true',
+        'Access-Control-Allow-Methods': 'GET,POST,PATCH,OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type,X-SkillSetu-Request',
+      });
+      if (req.method === 'OPTIONS') {
+        res.sendStatus(204);
+        return;
+      }
+      if (
+        req.method !== 'GET' &&
+        (req.headers['x-skillsetu-request'] !== '1' ||
+          !req.is('application/json'))
+      )
+        throw new HttpError(403, 'request_denied');
+      await limit(pool, tag(key, 'ip:' + req.socket.remoteAddress), 120, 60);
+      next();
+    },
+    express.json({ limit: '8kb' }),
+  );
+  router.post('/register', async (req, res) => {
+    if (staff(req)) throw new HttpError(403, 'role_denied');
+    const data = z
+      .strictObject({
+        email,
+        phone: z.string().regex(/^\+[1-9]\d{7,14}$/),
+        password,
+        role: publicRole,
+        displayName: name,
+        consent: z.literal(true),
+      })
+      .parse(req.body);
+    await limit(pool, tag(key, 'register:' + req.socket.remoteAddress), 8, 900);
+    const hashed = await hashPassword(data.password);
+    await transaction(pool, async (db) => {
+      const {
+        rows: [a],
+      } = await db.query(
+        'INSERT INTO accounts(email,phone,password_hash,role,display_name) VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING RETURNING id',
+        [data.email, data.phone, hashed, data.role, data.displayName],
+      );
+      if (a)
+        await db.query(
+          "INSERT INTO consent_logs(account_id,notice_version) VALUES($1,'identity-v1')",
+          [a.id],
+        );
+    });
+    res.sendStatus(202);
+  });
+  router.post('/challenge', async (req, res) => {
+    if (staff(req)) throw new HttpError(403, 'role_denied');
+    const d = z.strictObject({ email, purpose }).parse(req.body);
+    await limit(pool, tag(key, 'send:' + d.email), 6, 900);
+    await transaction(pool, async (db) => {
+      const {
+        rows: [a],
+      } = await db.query(
+        "SELECT * FROM accounts WHERE email=$1 AND enabled AND role IN ('customer','professional') FOR UPDATE",
+        [d.email],
+      );
+      if (
+        !a ||
+        (d.purpose === 'reset' && !(a.email_verified && a.phone_verified)) ||
+        (d.purpose === 'email' && a.email_verified) ||
+        (d.purpose === 'phone' && a.phone_verified)
+      )
+        return;
+      const otp = randomInt(100000, 1000000).toString();
+      const digest = tag(key, [a.id, d.purpose, otp].join('/'));
+      const r = await db.query(
+        `INSERT INTO challenges(account_id,purpose,digest,expires_at) VALUES($1,$2,$3,now()+interval '10 minutes')
+        ON CONFLICT(account_id,purpose) DO UPDATE SET digest=excluded.digest,expires_at=excluded.expires_at,sent_at=now(),attempts=0
+        WHERE challenges.sent_at<=now()-interval '1 minute'`,
+        [a.id, d.purpose, digest],
+      );
+      if (r.rowCount)
+        await delivery.send(
+          d.purpose === 'phone' ? a.phone : a.email,
+          d.purpose === 'phone' ? 'phone' : 'email',
+          otp,
+        );
+    });
+    res.sendStatus(202);
+  });
+  router.post('/verify', async (req, res) => {
+    if (staff(req)) throw new HttpError(403, 'role_denied');
+    const d = z
+      .strictObject({
+        email,
+        purpose,
+        code,
+        password: password.optional(),
+        newPassword: password.optional(),
+      })
+      .parse(req.body);
+    if (
+      (d.purpose === 'reset') !== Boolean(d.newPassword) ||
+      (d.purpose !== 'reset') !== Boolean(d.password)
+    )
+      throw new HttpError(400, 'invalid_request');
+    await limit(pool, tag(key, 'verify:' + d.email), 15, 900);
+    const ok = await transaction(pool, async (db) => {
+      const {
+        rows: [a],
+      } = await db.query(
+        'SELECT id,password_hash FROM accounts WHERE email=$1 AND enabled FOR UPDATE',
+        [d.email],
+      );
+      if (
+        !a ||
+        (d.password && !(await verifyPassword(d.password, a.password_hash)))
+      )
+        return false;
+      const {
+        rows: [c],
+      } = await db.query(
+        'UPDATE challenges SET attempts=attempts+1 WHERE account_id=$1 AND purpose=$2 AND expires_at>now() AND attempts<5 RETURNING digest',
+        [a.id, d.purpose],
+      );
+      if (
+        !c ||
+        !timingSafeEqual(
+          Buffer.from(c.digest),
+          Buffer.from(tag(key, [a.id, d.purpose, d.code].join('/'))),
+        )
+      )
+        return false;
+      await db.query(
+        'DELETE FROM challenges WHERE account_id=$1 AND purpose=$2',
+        [a.id, d.purpose],
+      );
+      if (d.newPassword) {
+        await db.query('UPDATE accounts SET password_hash=$1 WHERE id=$2', [
+          await hashPassword(d.newPassword),
+          a.id,
+        ]);
+        await db.query('DELETE FROM sessions WHERE account_id=$1', [a.id]);
+      } else {
+        await db.query(
+          "UPDATE accounts SET email_verified=email_verified OR $2='email',phone_verified=phone_verified OR $2='phone' WHERE id=$1",
+          [a.id, d.purpose],
+        );
+      }
+      await db.query('INSERT INTO auth_audit(account_id,event) VALUES($1,$2)', [
+        a.id,
+        d.purpose + '_verified',
+      ]);
+      return true;
+    });
+    if (!ok) deny();
+    res.sendStatus(204);
+  });
+  router.post('/login', async (req, res) => {
+    const d = z
+      .strictObject({
+        email,
+        password: z.string().min(1).max(128),
+        totp: code.optional(),
+      })
+      .parse(req.body);
+    await limit(pool, tag(key, 'login:' + d.email), 12, 900);
+    await limit(
+      pool,
+      tag(key, 'login-ip:' + req.socket.remoteAddress),
+      32,
+      900,
+    );
+    const token = randomBytes(32).toString('hex');
+    const ok = await transaction(pool, async (db) => {
+      const {
+        rows: [a],
+      } = await db.query('SELECT * FROM accounts WHERE email=$1 FOR UPDATE', [
+        d.email,
+      ]);
+      const valid = await verifyPassword(d.password, a?.password_hash ?? dummy);
+      if (
+        !a ||
+        !valid ||
+        !a.enabled ||
+        staff(req) !== staffRoles.includes(a.role)
+      )
+        return false;
+      if (staff(req)) {
+        const step = d.totp ? totpStep(a.totp_cipher, key, d.totp) : -1;
+        if (step <= Number(a.last_totp_step)) return false;
+        await db.query('UPDATE accounts SET last_totp_step=$1 WHERE id=$2', [
+          step,
+          a.id,
+        ]);
+      } else if (!a.email_verified || !a.phone_verified) return false;
+      await db.query(
+        "INSERT INTO sessions VALUES($1,$2,now()+$3*interval '1 second')",
+        [tokenHash(token), a.id, staff(req) ? 3600 : 28800],
+      );
+      await db.query(
+        "INSERT INTO auth_audit(account_id,event) VALUES($1,'session_started')",
+        [a.id],
+      );
+      return true;
+    });
+    if (!ok) deny();
+    res
+      .cookie(cookie(req), token, {
+        ...opts,
+        maxAge: (staff(req) ? 3600 : 28800) * 1000,
+      })
+      .sendStatus(204);
+  });
+  router.get('/me', async (req, res) => res.json(await actor(req)));
+  router.patch('/me', async (req, res) => {
+    const a = await actor(req);
+    const d = z.strictObject({ displayName: name }).parse(req.body);
+    await pool.query('UPDATE accounts SET display_name=$1 WHERE id=$2', [
+      d.displayName,
+      a.id,
+    ]);
+    res.sendStatus(204);
+  });
+  router.post('/logout', async (req, res) => {
+    await pool.query('DELETE FROM sessions WHERE token_hash=$1', [
+      sessionKey(req),
+    ]);
+    res.clearCookie(cookie(req), opts).sendStatus(204);
+  });
+  router.get('/staff/permissions', async (req, res) => {
+    const a = await actor(req);
+    if (!staffRoles.includes(a.role)) throw new HttpError(403, 'role_denied');
+    const permissions = {
+      verifier: ['verification'],
+      finance: ['finance'],
+      support: ['support'],
+      super_admin: ['verification', 'finance', 'support', 'staff'],
+    };
+    res.json({
+      role: a.role,
+      permissions: permissions[a.role as keyof typeof permissions],
+    });
+  });
+  router.use(
+    (
+      err: unknown,
+      _req: Request,
+      res: Response,
+      next: express.NextFunction,
+    ) => {
+      if (res.headersSent) {
+        next(err);
+        return;
+      }
+      if (err instanceof HttpError) {
+        res.status(err.status).json({ error: err.reason });
+        return;
+      }
+      if (err instanceof z.ZodError || err instanceof SyntaxError) {
+        res.status(400).json({ error: 'invalid_request' });
+        return;
+      }
+      if ((err as { status?: number })?.status === 413) {
+        res.status(413).json({ error: 'body_too_large' });
+        return;
+      }
+      res.status(503).json({ error: 'unavailable' });
+    },
+  );
+  return router;
+}

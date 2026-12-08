@@ -1,0 +1,221 @@
+[
+  {
+    "slug": "electrician",
+    "name": [
+      "Electrical work",
+      "बिजली का काम",
+      "विजेची कामे"
+    ],
+    "scope": [
+      "Fans, lights and switches",
+      "पंखे, लाइट और स्विच",
+      "पंखे, दिवे आणि स्विच"
+    ],
+    "question": [
+      "Is one fitting affected, or the whole room?",
+      "एक उपकरण में दिक्कत है या पूरे कमरे में?",
+      "एकाच उपकरणात अडचण आहे की संपूर्ण खोलीत?"
+    ],
+    "terms": [
+      "fan",
+      "light",
+      "switch",
+      "pankha",
+      "bijli",
+      "पंख",
+      "वीज",
+      "बिजली",
+      "दिवा"
+    ]
+  },
+  {
+    "slug": "plumber",
+    "name": [
+      "Plumbing",
+      "प्लंबिंग",
+      "नळकाम"
+    ],
+    "scope": [
+      "Taps, leaks and drains",
+      "नल, रिसाव और नालियाँ",
+      "नळ, गळती आणि तुंबलेले पाणी"
+    ],
+    "question": [
+      "Where do you first see water collecting?",
+      "पानी सबसे पहले कहाँ जमा होता है?",
+      "पाणी सर्वप्रथम कुठे साचते?"
+    ],
+    "terms": [
+      "tap",
+      "leak",
+      "pipe",
+      "drain",
+      "nal",
+      "paani",
+      "नल",
+      "नळ",
+      "गळती",
+      "पानी"
+    ]
+  },
+  {
+    "slug": "carpenter",
+    "name": [
+      "Carpentry",
+      "बढ़ई का काम",
+      "सुतारकाम"
+    ],
+    "scope": [
+      "Doors, shelves and hinges",
+      "दरवाज़े, शेल्फ और कब्ज़े",
+      "दारे, कप्पे आणि बिजागऱ्या"
+    ],
+    "question": [
+      "Does the door stick at the top or near the floor?",
+      "दरवाज़ा ऊपर अटकता है या फर्श के पास?",
+      "दार वर अडकते की जमिनीजवळ?"
+    ],
+    "terms": [
+      "door",
+      "shelf",
+      "wood",
+      "hinge",
+      "darwaza",
+      "दरवाज़",
+      "लाकूड",
+      "दार"
+    ]
+  },
+  {
+    "slug": "painter",
+    "name": [
+      "Painting",
+      "पेंटिंग",
+      "रंगकाम"
+    ],
+    "scope": [
+      "Interior walls, peeling paint and touch-ups",
+      "भीतरी दीवारें, उखड़ा रंग और मरम्मत",
+      "आतील भिंती, उखडलेला रंग आणि डाग"
+    ],
+    "question": [
+      "Is the surface dry or does the patch return after rain?",
+      "सतह सूखी है या बारिश के बाद दाग लौटता है?",
+      "भिंत कोरडी आहे की पावसानंतर डाग पुन्हा दिसतो?"
+    ],
+    "terms": [
+      "paint",
+      "wall",
+      "rang",
+      "रंग",
+      "दीवार",
+      "भिंत"
+    ]
+  },
+  {
+    "slug": "ac-technician",
+    "name": [
+      "AC servicing",
+      "एसी सर्विस",
+      "एसी सेवा"
+    ],
+    "scope": [
+      "Cooling, indoor-unit leaks and unusual noise",
+      "ठंडक, इनडोर यूनिट से पानी और आवाज़",
+      "थंडावा, आतील युनिटची गळती आणि आवाज"
+    ],
+    "question": [
+      "Does the noise start immediately or after a few minutes?",
+      "आवाज़ तुरंत आती है या कुछ मिनट बाद?",
+      "आवाज लगेच येतो की काही मिनिटांनी?"
+    ],
+    "terms": [
+      "cooling",
+      "air conditioner",
+      "ac ",
+      "एसी",
+      "थंडावा"
+    ]
+  },
+  {
+    "slug": "appliance-technician",
+    "name": [
+      "Appliance repair",
+      "घरेलू उपकरण",
+      "उपकरण दुरुस्ती"
+    ],
+    "scope": [
+      "Fridges, washing machines and kitchen appliances",
+      "फ्रिज, वॉशिंग मशीन और रसोई के उपकरण",
+      "फ्रिज, वॉशिंग मशीन आणि स्वयंपाकघरातील उपकरणे"
+    ],
+    "question": [
+      "Which appliance and model shows the problem?",
+      "किस उपकरण और मॉडल में दिक्कत है?",
+      "कोणत्या उपकरणात आणि मॉडेलमध्ये अडचण आहे?"
+    ],
+    "terms": [
+      "fridge",
+      "washer",
+      "washing",
+      "mixer",
+      "फ्रिज",
+      "मशीन",
+      "मिक्सर"
+    ]
+  },
+  {
+    "slug": "mechanic",
+    "name": [
+      "Vehicle repair",
+      "वाहन मरम्मत",
+      "वाहन दुरुस्ती"
+    ],
+    "scope": [
+      "Two-wheeler starting, brakes and servicing",
+      "दोपहिया की स्टार्टिंग, ब्रेक और सर्विस",
+      "दुचाकी सुरू होणे, ब्रेक आणि देखभाल"
+    ],
+    "question": [
+      "Was the vehicle parked or moving when the sound began?",
+      "आवाज़ शुरू होने पर गाड़ी खड़ी थी या चल रही थी?",
+      "आवाज सुरू झाला तेव्हा वाहन उभे होते की चालू होते?"
+    ],
+    "terms": [
+      "bike",
+      "vehicle",
+      "brake",
+      "scooter",
+      "गाड़ी",
+      "वाहन",
+      "ब्रेक"
+    ]
+  },
+  {
+    "slug": "mason",
+    "name": [
+      "Masonry",
+      "राजमिस्त्री का काम",
+      "गवंडीकाम"
+    ],
+    "scope": [
+      "Brickwork, plaster and tile repairs",
+      "ईंट, प्लास्टर और टाइल की मरम्मत",
+      "वीटकाम, प्लास्टर आणि फरशी दुरुस्ती"
+    ],
+    "question": [
+      "Where is the damaged area and roughly how large is it?",
+      "क्षति कहाँ है और लगभग कितनी बड़ी है?",
+      "खराब भाग कुठे आहे आणि अंदाजे किती मोठा आहे?"
+    ],
+    "terms": [
+      "brick",
+      "tile",
+      "plaster",
+      "ईंट",
+      "वीट",
+      "फरशी",
+      "टाइल"
+    ]
+  }
+]

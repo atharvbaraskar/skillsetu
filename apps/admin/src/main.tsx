@@ -1,6 +1,7 @@
-import {useSyncExternalStore} from 'react';
-import {createRoot} from 'react-dom/client';
-import {Feedback} from '@skillsetu/ui/feedback';
+import { useSyncExternalStore } from 'react';
+import { createRoot } from 'react-dom/client';
+import { AccountPanel } from '@skillsetu/ui/account';
+import { Feedback } from '@skillsetu/ui/feedback';
 import '@skillsetu/ui/tokens.css';
 
 function subscribeToConnection(update: () => void) {
@@ -13,14 +14,15 @@ function subscribeToConnection(update: () => void) {
 }
 
 function StaffFoundation() {
-  const online = useSyncExternalStore(subscribeToConnection, () => navigator.onLine);
+  const online = useSyncExternalStore(
+    subscribeToConnection,
+    () => navigator.onLine,
+  );
   return (
     <main className="panel">
       <h1>SkillSetu staff console</h1>
       {online ? (
-        <Feedback state="empty" title="Staff workspace preview">
-          Staff sign-in and verification cases will be available in a later phase.
-        </Feedback>
+        <AccountPanel staff apiOrigin="http://127.0.0.1:4100" />
       ) : (
         <Feedback state="offline" title="You’re offline">
           Reconnect to return to the staff preview.

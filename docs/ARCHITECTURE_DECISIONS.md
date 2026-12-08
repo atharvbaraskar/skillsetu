@@ -53,3 +53,7 @@ New root `C:\Users\Admin\Desktop\skillsetu_v2`; compose project `skillsetu_v2`; 
 | Prioritize all five research modules (slides 7 and 9). | Document screening and ranking receive separate experiments. Video requires temporal relevance evidence. All verification cases reach a human reviewer. |
 | Use ESLint security rules and Ruff S rules for source scanning. | Both run on the build toolchain with blocking exit codes. Dependency audits and image scans cover distinct risks. |
 | Use Playwright Chromium for component behavior. | Browser assertions cover native keyboard focus, motion preferences and connectivity changes. The isolated examples use the same React component and staff entry point as the applications. |
+
+## Phase 3 first-party identity
+
+Use PostgreSQL-backed opaque sessions for immediate revocation on password reset. Restrict each role entrance to its configured browser origin. Use pg for transactions, hash-wasm for portable Argon2id and otpauth for TOTP. Keep staff secrets encrypted and protect the migration credential separately. Provider credentials and deployment TLS remain environment inputs. See [Phase 3 identity](PHASE_3_AUTH.md).
