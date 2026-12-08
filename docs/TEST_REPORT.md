@@ -31,3 +31,5 @@ Both foundation browser tests passed. All three public browser tests passed agai
 All seven hosted jobs passed for implementation commit `190e6bc`, including both Node versions, the Compose smoke tests, image scans and `ci-gate`. [GitHub Actions run](https://github.com/atharvbaraskar/skillsetu/actions/runs/48001028848)
 
 Local Docker Desktop restart succeeded, but Windows could not launch Buildx because system resources were insufficient. The local Phase 2 web image and Compose rollout remain unverified.
+
+On the subsequent retry, the isolated v2 web image built successfully with COMPOSE_PARALLEL_LIMIT=1. Compose reported admin, ai, api, db, redis, storage and web healthy. Requests to /en, /mr/services/plumber and /sitemap.xml returned HTTP 200 from the container on port 3000.
