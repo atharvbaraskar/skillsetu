@@ -1,6 +1,6 @@
-# SkillSetu 2.0 — Phase 1 engineering foundation
+# SkillSetu 2.0 — Pune public pilot
 
-Separate greenfield repository. This is a local engineering preview, not the marketplace or a production deployment. Phase 0 documents are included. The legacy project, its Docker container and database are not used.
+Separate greenfield repository. The public pilot includes localised service guides and privacy information. Accounts and bookings are scheduled for later phases. Phase 0 documents are included. The legacy project, its Docker container and database are not used.
 
 ## Requirements
 
@@ -43,7 +43,7 @@ docker compose exec -T redis redis-cli ping
 Invoke-WebRequest -UseBasicParsing http://127.0.0.1:9100/minio/health/live | Select-Object StatusCode
 ```
 
-Web: http://127.0.0.1:3000 (engineering preview with original logo). Admin: http://127.0.0.1:5174 (separate, empty development preview, no staff data or operations). API: port 4100; AI: port 8100; PostgreSQL: 5433; Redis: 6380; object storage: 9100; console: 9101. Health routes check process liveness only; they do not establish that the API uses the database. Database schema, auth, queues and other business logic begin in later phases. Redis and MinIO are strictly local development services. Do not expose them publicly. The admin container serves the Vite build through unprivileged Nginx. The web container runs the standalone Next.js server.
+Web: http://127.0.0.1:3000 (public service guides in English, Hindi and Marathi). Admin: http://127.0.0.1:5174 (separate, empty development preview, no staff data or operations). API: port 4100; AI: port 8100; PostgreSQL: 5433; Redis: 6380; object storage: 9100; console: 9101. Health routes check process liveness only; they do not establish that the API uses the database. Database schema, auth, queues and other business logic begin in later phases. Redis and MinIO are strictly local development services. Do not expose them publicly. The admin container serves the Vite build through unprivileged Nginx. The web container runs the standalone Next.js server.
 
 Stop only this stack without deleting volumes:
 
@@ -73,3 +73,17 @@ npx.cmd playwright test
 ```
 
 A successful browser run reports two passing tests. The first covers the staff preview losing and regaining connectivity. The second checks the skeleton, keyboard focus and retry callback at a mobile viewport. Run the source script to check lint, source security rules, types, tests, builds and dependency audits. The earlier container verification is recorded in `docs/FOUNDATION_VERIFICATION.md`. The approved research brief and slide-level acceptance plan are in `docs/MASTER_REQUIREMENTS.md` and `docs/VISION_TRACEABILITY.md`.
+
+## Public site
+
+Open /en, /hi or /mr. Guide search uses text entered in the browser. It does not upload symptoms or create a problem request. The catalogue and approved editorial read path live in apps/web/content. Keep all three languages together when editing a trade, guide or policy. The staff content manager is a later phase.
+
+The manifest and service worker provide installation metadata and a multilingual offline page. The worker caches only that static page. Set SKILLSETU_PUBLIC_ORIGIN to the reviewed public HTTPS origin before building for deployment. For a Docker build, supply it as the build argument of the same name. Local builds default to http://localhost:3000.
+
+```powershell
+npm.cmd run build --workspace @skillsetu/web
+npx.cmd playwright install --only-shell chromium
+npx.cmd playwright test -c playwright.public.config.ts
+```
+
+The public browser suite uses the built web app on loopback port 55176. It covers guide search, translated routes, accessible page samples, responsive width, offline navigation and sitemap/404 behavior. Owner-supplied grievance contact details, operating terms, fees and policy/legal review are required before a transactional launch. [Official DPDP rules and enforcement timeline](https://www.meity.gov.in/documents/act-and-policies/digital-personal-data-protection-rules-2025-gDOxUjMtQWa?pageTitle=Digital-Personal-Data-Protection-Rules-2025)

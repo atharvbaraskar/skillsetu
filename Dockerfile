@@ -9,7 +9,8 @@ COPY --chown=node:node tsconfig.base.json eslint.config.mjs ./
 USER node
 RUN npm ci
 ENV NEXT_TELEMETRY_DISABLED=1 SKILLSETU_STANDALONE=1
-RUN npm run build
+ARG SKILLSETU_PUBLIC_ORIGIN=http://localhost:3000
+RUN SKILLSETU_PUBLIC_ORIGIN="$SKILLSETU_PUBLIC_ORIGIN" npm run build
 
 FROM build AS api-dependencies
 RUN npm ci --omit=dev --ignore-scripts --workspace @skillsetu/api --no-audit --no-fund

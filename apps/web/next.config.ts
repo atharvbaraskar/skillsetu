@@ -5,6 +5,8 @@ const config: NextConfig = {
   output: process.env.SKILLSETU_STANDALONE === '1' ? 'standalone' : undefined,
   outputFileTracingRoot: resolve(__dirname, '../..'),
   transpilePackages: ['@skillsetu/ui', '@skillsetu/i18n', '@skillsetu/contracts'],
+  experimental: {globalNotFound: true},
+  async redirects() { return [{source: '/', destination: '/en', permanent: false}]; },
   poweredByHeader: false,
   turbopack: {root: resolve(__dirname, '../..')},
 };

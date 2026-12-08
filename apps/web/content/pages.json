@@ -1,0 +1,236 @@
+[
+  {
+    "slug": "how-it-works",
+    "title": [
+      "How it works",
+      "कैसे काम करता है",
+      "कसे काम करते"
+    ],
+    "intro": [
+      "Start with the symptom. A trade guide helps you describe what needs attention.",
+      "लक्षण से शुरुआत करें। सेवा गाइड की मदद से बताएं कि क्या ठीक कराना है।",
+      "आधी लक्षण सांगा. नेमके काय दुरुस्त करायचे ते सांगण्यासाठी सेवा मार्गदर्शक वापरा."
+    ],
+    "detail": [
+      "When bookings open, you will confirm the trade, compare eligible professionals and sign in before requesting a visit.",
+      "बुकिंग खुलने पर आप सेवा की पुष्टि करेंगे, योग्य पेशेवरों की तुलना करेंगे और अनुरोध से पहले साइन इन करेंगे।",
+      "बुकिंग सुरू झाल्यावर सेवा निश्चित करा, पात्र व्यावसायिकांची तुलना करा आणि भेट मागण्यापूर्वी साइन इन करा."
+    ]
+  },
+  {
+    "slug": "trust",
+    "title": [
+      "Trust and safety",
+      "भरोसा और सुरक्षा",
+      "विश्वास आणि सुरक्षा"
+    ],
+    "intro": [
+      "Identity and skill are reviewed separately. A reviewer must record a reason for each verification decision.",
+      "पहचान और कौशल की अलग जाँच होगी। हर निर्णय का कारण समीक्षक दर्ज करेगा।",
+      "ओळख आणि कौशल्य वेगवेगळे तपासले जाईल. प्रत्येक निर्णयाचे कारण परीक्षक नोंदवेल."
+    ],
+    "detail": [
+      "AI will flag evidence for inspection. A confirmed skill applies only to the task reviewed. Reputation will use completed work and genuine reviews.",
+      "एआई जाँच के संकेत देगा। पुष्टि केवल जाँचे गए कौशल की होगी। प्रतिष्ठा पूरे काम और वास्तविक समीक्षाओं पर आधारित होगी।",
+      "एआय तपासणीसाठी संकेत देईल. मान्यता तपासलेल्या कौशल्यापुरती असेल. प्रतिष्ठा पूर्ण कामे आणि खऱ्या अभिप्रायांवर ठरेल."
+    ]
+  },
+  {
+    "slug": "professionals",
+    "title": [
+      "For professionals",
+      "पेशेवरों के लिए",
+      "व्यावसायिकांसाठी"
+    ],
+    "intro": [
+      "Prepare a list of skills, working languages, availability and the areas you serve.",
+      "अपने कौशल, भाषाओं, उपलब्ध समय और सेवा क्षेत्रों की सूची बनाएं।",
+      "तुमची कौशल्ये, भाषा, उपलब्ध वेळ आणि सेवाक्षेत्र यांची यादी करा."
+    ],
+    "detail": [
+      "Onboarding will open after secure accounts and private uploads are ready. Prepare a safe demonstration of one skill. Keep identity documents private.",
+      "सुरक्षित खाते और निजी अपलोड तैयार होने पर आवेदन खुलेंगे। एक कौशल का सुरक्षित प्रदर्शन तैयार करें। पहचान दस्तावेज़ निजी रखें।",
+      "सुरक्षित खाती आणि खासगी अपलोड तयार झाल्यावर अर्ज सुरू होतील. एका कौशल्याचे सुरक्षित प्रात्यक्षिक तयार करा. ओळखपत्रे खासगी ठेवा."
+    ]
+  },
+  {
+    "slug": "coverage",
+    "title": [
+      "Coverage areas",
+      "सेवा क्षेत्र",
+      "सेवाक्षेत्र"
+    ],
+    "intro": [
+      "Pune, Maharashtra is the planned pilot city. Live availability will depend on your locality, the skill needed and the professional’s schedule.",
+      "पुणे, महाराष्ट्र प्रस्तावित पायलट शहर है। उपलब्धता इलाके, कौशल और पेशेवर के समय पर निर्भर होगी।",
+      "पुणे, महाराष्ट्र हे नियोजित पायलट शहर आहे. उपलब्धता परिसर, कौशल्य आणि व्यावसायिकाच्या वेळेवर ठरेल."
+    ],
+    "detail": [
+      "Browse all guides from any location. Booking and address lookup are not open yet.",
+      "कहीं से भी गाइड पढ़ें। बुकिंग और पता खोज अभी शुरू नहीं हुई है।",
+      "कोठूनही मार्गदर्शक वाचा. बुकिंग आणि पत्ता शोध अद्याप सुरू झालेले नाहीत."
+    ]
+  },
+  {
+    "slug": "about",
+    "title": [
+      "About SkillSetu",
+      "स्किलसेतु के बारे में",
+      "स्किलसेतूविषयी"
+    ],
+    "intro": [
+      "SkillSetu is a Pune engineering project exploring how households can find professionals with evidence of the right skills.",
+      "स्किलसेतु पुणे की इंजीनियरिंग परियोजना है। इसका उद्देश्य काम के अनुरूप कौशल वाले पेशेवर खोजने में मदद करना है।",
+      "स्किलसेतू हा पुण्यातील अभियांत्रिकी प्रकल्प आहे. कामासाठी योग्य कौशल्य असलेले व्यावसायिक शोधणे हा उद्देश आहे."
+    ],
+    "detail": [
+      "The research covers document screening, practical skill videos, problem interpretation, fraud signals and explainable ranking.",
+      "शोध में दस्तावेज़ जाँच, कौशल वीडियो, समस्या पहचान, धोखाधड़ी संकेत और रैंकिंग के कारण शामिल हैं।",
+      "संशोधनात कागदपत्र तपासणी, कौशल्य व्हिडिओ, समस्या ओळख, गैरव्यवहाराचे संकेत आणि क्रमवारीची कारणे समाविष्ट आहेत."
+    ]
+  },
+  {
+    "slug": "contact",
+    "title": [
+      "Contact and support",
+      "संपर्क और सहायता",
+      "संपर्क आणि मदत"
+    ],
+    "intro": [
+      "The public preview provides self-service guides. Support tickets will open with customer accounts.",
+      "सार्वजनिक पूर्वावलोकन में गाइड उपलब्ध हैं। खाते शुरू होने पर सहायता टिकट खुलेंगे।",
+      "सार्वजनिक पूर्वावलोकनात मार्गदर्शक उपलब्ध आहेत. खाती सुरू झाल्यावर मदत विनंत्या सुरू होतील."
+    ],
+    "detail": [
+      "For questions about booking, prices or verification, visit the help centre. Do not post private contact details or documents publicly.",
+      "बुकिंग, कीमत या जाँच के लिए सहायता केंद्र देखें। निजी संपर्क या दस्तावेज़ सार्वजनिक न करें।",
+      "बुकिंग, किंमत किंवा पडताळणीसाठी मदत केंद्र पहा. खासगी संपर्क किंवा कागदपत्रे सार्वजनिक करू नका."
+    ]
+  },
+  {
+    "slug": "help",
+    "title": [
+      "Help centre",
+      "सहायता केंद्र",
+      "मदत केंद्र"
+    ],
+    "intro": [
+      "Can I book a visit today? The Pune pilot currently offers service guides. Visits and payments will open later.",
+      "क्या आज बुकिंग कर सकते हैं? अभी पुणे पायलट में सेवा गाइड उपलब्ध हैं। बुकिंग और भुगतान बाद में खुलेंगे।",
+      "आज भेट नोंदवता येईल का? सध्या पुणे पायलटमध्ये सेवा मार्गदर्शक उपलब्ध आहेत. बुकिंग आणि पैसे भरणे पुढे सुरू होईल."
+    ],
+    "detail": [
+      "Who decides the bill? An estimate is informational. Once booking is available, SkillSetu will calculate an itemised bill from recorded work and versioned rules. Customers can dispute it.",
+      "बिल कौन तय करता है? अनुमान केवल जानकारी है। बुकिंग शुरू होने पर स्किलसेतु दर्ज काम और नियमों से मदवार बिल बनाएगा। ग्राहक आपत्ति कर सकेंगे।",
+      "बिल कोण ठरवते? अंदाज माहितीसाठी असतो. बुकिंग सुरू झाल्यावर नोंदवलेले काम व नियमांवरून स्किलसेतू तपशीलवार बिल तयार करेल. ग्राहक आक्षेप घेऊ शकतील."
+    ]
+  },
+  {
+    "slug": "guides",
+    "title": [
+      "Repair guides",
+      "मरम्मत गाइड",
+      "दुरुस्ती मार्गदर्शक"
+    ],
+    "intro": [
+      "Before a visit, note what changed, where it happens and when it started. Include the model if you know it.",
+      "भेंट से पहले लिखें कि क्या बदला, कहाँ हुआ और कब शुरू हुआ। मॉडल पता हो तो उसे जोड़ें।",
+      "भेटीपूर्वी काय बदलले, कुठे होते आणि केव्हा सुरू झाले ते लिहा. मॉडेल माहीत असल्यास सांगा."
+    ],
+    "detail": [
+      "Describe only what you can safely observe. Leave disassembly and electrical testing to a qualified professional.",
+      "केवल वही बताएं जो सुरक्षित रूप से दिखे। उपकरण खोलना और विद्युत परीक्षण योग्य पेशेवर पर छोड़ें।",
+      "सुरक्षितपणे दिसणारी लक्षणेच सांगा. उपकरण उघडणे आणि विद्युत चाचणी पात्र व्यावसायिकाकडे सोपवा."
+    ]
+  },
+  {
+    "slug": "privacy",
+    "title": [
+      "Privacy notice",
+      "गोपनीयता सूचना",
+      "गोपनीयता सूचना"
+    ],
+    "intro": [
+      "Guide search runs in your browser. Avoid entering names, phone numbers, addresses or ID details.",
+      "गाइड खोज आपके ब्राउज़र में होती है। नाम, फोन, पता या पहचान विवरण न डालें।",
+      "मार्गदर्शक शोध तुमच्या ब्राउझरमध्ये होतो. नाव, फोन, पत्ता किंवा ओळखपत्राचा तपशील लिहू नका."
+    ],
+    "detail": [
+      "Private evidence uploads are unavailable in this preview. Before account launch the notice must identify the operator, contact, purposes, retention periods and rights process.",
+      "अभी निजी दस्तावेज़ अपलोड नहीं होते। खाते शुरू होने से पहले संचालक, संपर्क, उद्देश्य, अवधि और अधिकार प्रक्रिया बताई जाएगी।",
+      "या आवृत्तीत खासगी पुरावे अपलोड करता येत नाहीत. खाती सुरू होण्यापूर्वी संचालक, संपर्क, उद्देश, साठवण कालावधी आणि हक्कांची प्रक्रिया जाहीर केली जाईल."
+    ]
+  },
+  {
+    "slug": "terms",
+    "title": [
+      "Terms of use",
+      "उपयोग की शर्तें",
+      "वापराच्या अटी"
+    ],
+    "intro": [
+      "Use the preview to read about repair categories. A guide does not confirm a diagnosis or reserve a professional.",
+      "सेवा श्रेणियों की जानकारी के लिए गाइड पढ़ें। गाइड से निदान या बुकिंग की पुष्टि नहीं होती।",
+      "सेवा प्रकार समजण्यासाठी मार्गदर्शक वाचा. यामुळे निदान किंवा बुकिंग निश्चित होत नाही."
+    ],
+    "detail": [
+      "Marketplace and worker terms require legal review before bookings open. No payment is collected here.",
+      "बुकिंग से पहले बाज़ार और पेशेवर शर्तों की कानूनी समीक्षा होगी। यहाँ भुगतान नहीं लिया जाता।",
+      "बुकिंगपूर्वी मंचाच्या आणि व्यावसायिकांच्या अटींचे कायदेशीर परीक्षण होईल. येथे पैसे घेतले जात नाहीत."
+    ]
+  },
+  {
+    "slug": "refunds",
+    "title": [
+      "Cancellation and refunds",
+      "रद्दीकरण और धनवापसी",
+      "रद्द करणे व परतावा"
+    ],
+    "intro": [
+      "The preview accepts no bookings or payments. There are no preview cancellation fees.",
+      "अभी बुकिंग या भुगतान नहीं लिए जाते। पूर्वावलोकन में रद्दीकरण शुल्क नहीं है।",
+      "सध्या बुकिंग किंवा पैसे घेतले जात नाहीत. पूर्वावलोकनात रद्द करण्याचे शुल्क नाही."
+    ],
+    "detail": [
+      "Cancellation windows, refund eligibility and processing times will be published before paid services open.",
+      "सशुल्क सेवा शुरू होने से पहले समय सीमा, पात्रता और धनवापसी अवधि प्रकाशित होगी।",
+      "सशुल्क सेवा सुरू होण्यापूर्वी रद्द करण्याची मुदत, परतावा पात्रता आणि कालावधी जाहीर केला जाईल."
+    ]
+  },
+  {
+    "slug": "community",
+    "title": [
+      "Community guidelines",
+      "सामुदायिक दिशानिर्देश",
+      "समुदाय मार्गदर्शक तत्त्वे"
+    ],
+    "intro": [
+      "Describe the work respectfully. Never share someone else’s address, identity documents or private video.",
+      "सम्मानपूर्वक काम बताएं। किसी का पता, दस्तावेज़ या निजी वीडियो साझा न करें।",
+      "काम आदराने समजावून सांगा. दुसऱ्यांचा पत्ता, ओळखपत्र किंवा खासगी व्हिडिओ शेअर करू नका."
+    ],
+    "detail": [
+      "Report concerns through support once tickets are available. A signal must be investigated by a person before action is taken.",
+      "टिकट खुलने पर सहायता के ज़रिए शिकायत दर्ज करें। कार्रवाई से पहले संकेत की मानव जाँच ज़रूरी है।",
+      "मदत विनंत्या सुरू झाल्यावर तक्रार नोंदवा. संकेतावर कारवाईपूर्वी मानवी तपासणी आवश्यक आहे."
+    ]
+  },
+  {
+    "slug": "cookies",
+    "title": [
+      "Cookies and storage",
+      "कुकी और स्टोरेज",
+      "कुकी आणि साठवण"
+    ],
+    "intro": [
+      "Language is chosen by the page address. This preview sets no advertising or analytics cookies.",
+      "भाषा पेज के पते से चुनी जाती है। यह पूर्वावलोकन विज्ञापन या विश्लेषण कुकी नहीं लगाता।",
+      "पानाच्या पत्त्यावरून भाषा ठरते. हे पूर्वावलोकन जाहिरात किंवा विश्लेषण कुकी वापरत नाही."
+    ],
+    "detail": [
+      "The offline page can be cached on your device. Clear site data in browser settings to remove it.",
+      "ऑफ़लाइन पेज आपके डिवाइस पर सहेजा जा सकता है। हटाने के लिए ब्राउज़र में साइट डेटा साफ़ करें।",
+      "ऑफलाइन पान उपकरणावर साठवले जाऊ शकते. काढण्यासाठी ब्राउझरमध्ये साइट डेटा साफ करा."
+    ]
+  }
+]

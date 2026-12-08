@@ -46,6 +46,7 @@ jobs:
       - run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: '1'
+      - run: npx playwright test -c playwright.public.config.ts
       - run: npm audit --audit-level=high
   ai:
     runs-on: ubuntu-latest
