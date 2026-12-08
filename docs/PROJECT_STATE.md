@@ -1,9 +1,11 @@
 # SkillSetu 2.0 project state
 
-Phase 1 merged through PR #22 at a8e7286 after teammate approval and all seven hosted checks passed. The earlier scaffold remains on archive/pre-v2-ae70b7d. Work continues on feat/phase-2-public-web.
+Phase 0 audit and Phase 1 foundation are complete. PR #22 merged at a8e7286. The earlier scaffold remains on archive/pre-v2-ae70b7d.
 
-Phase 2 delivers English, Hindi and Marathi public pages for the Pune pilot. The directory has eight trade guides. Visitors can search published guides locally, switch language on the same page, read help and policy drafts, and receive an offline page. Guide search does not send symptoms to an AI provider. The photo is self-hosted with its licence and attribution recorded in ASSET_REGISTER.md.
+Phase 2 is in PR #32 on feat/phase-2-public-web. The Pune public site has 69 English, Hindi and Marathi pages covering eight trades. Guide search runs locally. The self-hosted photograph is credited in ASSET_REGISTER.md.
 
-The Phase 2 test report and PUB-01 traceability row record the public-site evidence. The master brief, official presentation and sixteen phase gates govern subsequent work. V2 has 0/5 evaluated core AI modules and 0/10 verified staging acceptance scenarios.
+Five JavaScript, two Python and five browser tests passed locally. The public suite checked 69 URLs and five accessibility samples. All seven hosted jobs passed for 190e6bc. Windows lacked resources to launch Docker Buildx after a Desktop restart. Local Compose verification remains open.
 
-Open launch inputs include the production origin, grievance/support contacts, counsel-reviewed policies, approved pricing and provider credentials. Phase 3 adds accounts, roles, database migrations, seed data and observability after Phase 2 review and separate approval.
+Follow MASTER_REQUIREMENTS.md and VISION_TRACEABILITY.md. Verification decisions require a human. Platform billing is separate from informational estimates. Evaluated core AI modules stand at 0/5 and verified staging scenarios at 0/10.
+
+Next gate is teammate review of PR #32 and separate approval for Phase 3 accounts, roles, migrations, seeds and observability. Launch inputs include the public origin, grievance contacts, legal review, approved pricing and provider credentials.

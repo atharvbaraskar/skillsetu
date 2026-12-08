@@ -22,3 +22,12 @@ Expect five passing JavaScript tests, two passing Python tests and two passing b
 On December 7 the admin, web and API images rebuilt successfully. Compose reported all seven services healthy with loopback ports. Web, API and AI returned their health payloads. Admin, web and MinIO readiness returned HTTP 200. The v2 database returned PostGIS 3.5 and Redis returned PONG.
 
 Trivy refreshed its vulnerability database and returned zero HIGH or CRITICAL findings for the running web, admin, API, AI and storage images. The first API scan could not resolve its old image ID. Recreating only the stateless API container from the rebuilt image restored inspectability, readiness and a successful scan.
+## Phase 2 public site verification, 8 December 2026
+
+The local PowerShell quality script passed lint, type checks, five JavaScript tests, two Python tests and production builds. npm audit and pip-audit reported no known vulnerabilities. Gitleaks reported no leaks in the staged changes.
+
+Both foundation browser tests passed. All three public browser tests passed against the production Next.js server in 24.7 seconds. The tests requested all 69 sitemap URLs and checked their HTTP status and HTML language, followed an English symptom search to a Marathi trade guide, checked the 404 and offline fallback, and found zero automated axe violations on five mobile page samples. Manual assistive-technology testing and field performance measurements remain outstanding.
+
+All seven hosted jobs passed for implementation commit `190e6bc`, including both Node versions, the Compose smoke tests, image scans and `ci-gate`. [GitHub Actions run](https://github.com/atharvbaraskar/skillsetu/actions/runs/48001028848)
+
+Local Docker Desktop restart succeeded, but Windows could not launch Buildx because system resources were insufficient. The local Phase 2 web image and Compose rollout remain unverified.
