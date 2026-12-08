@@ -9,7 +9,7 @@ const site = 'http://127.0.0.1:3000',
 const email = randomUUID() + '@example.invalid',
   password = randomBytes(32).toString('hex');
 const phone =
-  '+999' + randomBytes(5).readUIntBE(0, 5).toString().padStart(12, '0');
+  '+999' + randomBytes(4).readUInt32BE(0).toString().padStart(12, '0');
 const json = async (path, body, expected) => {
   const result = await fetch(api + path, {
     method: 'POST',
@@ -79,7 +79,7 @@ try {
   await page.getByLabel('Pipe repair · Pipe fitting').check();
   await page.getByLabel('Monday', { exact: true }).check();
   await next();
-  await page.getByRole('checkbox').check();
+  await page.getByRole('checkbox', {name:/I removed all ID numbers/}).check();
   const png = Buffer.from(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jhKkAAAAASUVORK5CYII=',
     'base64',
@@ -160,7 +160,7 @@ try {
     403,
   );
   await next();
-  await page.getByRole('checkbox').check();
+  await page.getByRole('checkbox', {name:/I consent to private evidence processing/}).check();
   await page.getByRole('button', { name: 'Submit for review' }).click();
   await expect(page.getByText('Submitted', { exact: true })).toBeVisible();
   await page.reload();

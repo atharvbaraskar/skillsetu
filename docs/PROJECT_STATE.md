@@ -8,6 +8,6 @@ The local migration ran after a v2 backup. Seven Compose services became healthy
 
 Use MASTER_REQUIREMENTS.md and VISION_TRACEABILITY.md for scope. Staff make verification decisions. Platform billing stays separate from estimates. No core AI module has completed evaluation (0/5), and no staging journey has completed acceptance (0/10).
 
-Phase 4 is on feat/phase-4-professional-onboarding. The professional wizard supports saved drafts, skill-specific private evidence, consent, submission and resubmission after an information request. The disposable PostGIS identity and onboarding suites passed locally. Evidence is encrypted in private object storage after malware scanning. The first-party submission queues screening work and grants no skill approval.
+Phase 4 is in PR #35 on feat/phase-4-professional-onboarding. The professional wizard supports saved drafts, skill-specific private evidence, consent, submission and resubmission after an information request. The disposable PostGIS identity and onboarding suites passed locally. Chromium verified a real local submission, authenticated download and denial of anonymous object access using ClamAV and MinIO. Evidence is encrypted in private object storage after malware scanning. The first-party submission queues screening work and grants no skill approval.
 
 The next phase requiring approval is Phase 5, the staff verification queue and human decisions. Production retention, legal review and staging acceptance remain open.

@@ -5,12 +5,702 @@
     "version": "0.4.0"
   },
   "paths": {
-    "/api/v1/auth/onboarding": {"get":{"operationId":"professionalApplication","security":[{"publicSession":[]}],"parameters":[{"name":"Origin","in":"header","schema":{"type":"string"},"required":true}],"responses":{"200":{"description":"Success","content":{"application/json":{"schema":{"type":"object","properties":{"application":{"type":"object","properties":{"status":{"type":"string"},"reason":{"type":["string","null"]},"version":{"type":"integer"},"revision":{"type":"integer"},"draft":{"type":"object","properties":{"city":{"type":"string"},"area":{"type":"string"},"radiusKm":{"type":"integer"},"years":{"type":"integer"},"languages":{"type":"array","items":{"enum":["en","hi","mr"]}},"skills":{"type":"array","items":{"type":"string"}},"hours":{"type":"array","items":{"type":"object","properties":{"day":{"type":"integer"},"start":{"type":"integer"},"end":{"type":"integer"}},"required":["day","start","end"],"additionalProperties":false}}},"required":[],"additionalProperties":false}},"required":["status","reason","version","revision","draft"],"additionalProperties":false},"skills":{"type":"array","items":{"type":"object","properties":{"slug":{"type":"string"},"trade":{"type":"string"},"service":{"type":"string"},"label":{"type":"string"},"instruction":{"type":"string"}},"required":["slug","trade","service","label","instruction"],"additionalProperties":false}},"evidence":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string","format":"uuid"},"kind":{"type":"string"},"skill":{"type":["string","null"]},"mime":{"type":"string"},"size":{"type":"integer"}},"required":["id","kind","skill","mime","size"],"additionalProperties":false}}},"required":["application","skills","evidence"],"additionalProperties":false}}}},"default":{"description":"Validation, authorization, version, quota or backend error"}}}},
-    "/api/v1/auth/onboarding/draft": {"patch":{"operationId":"saveApplicationDraft","security":[{"publicSession":[]}],"parameters":[{"name":"Origin","in":"header","schema":{"type":"string"},"required":true},{"name":"X-SkillSetu-Request","in":"header","schema":{"const":"1"},"required":true}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"version":{"type":"integer"},"profile":{"type":"object","properties":{"city":{"type":"string"},"area":{"type":"string"},"radiusKm":{"type":"integer"},"years":{"type":"integer"},"languages":{"type":"array","items":{"enum":["en","hi","mr"]}},"skills":{"type":"array","items":{"type":"string"}},"hours":{"type":"array","items":{"type":"object","properties":{"day":{"type":"integer"},"start":{"type":"integer"},"end":{"type":"integer"}},"required":["day","start","end"],"additionalProperties":false}}},"required":[],"additionalProperties":false}},"required":["version","profile"],"additionalProperties":false}}}},"responses":{"200":{"description":"Success","content":{"application/json":{"schema":{"type":"object","properties":{"version":{"type":"integer"}},"required":["version"],"additionalProperties":false}}}},"default":{"description":"Validation, authorization, version, quota or backend error"}}}},
-    "/api/v1/auth/onboarding/uploads/{id}": {"post":{"operationId":"uploadPrivateEvidence","security":[{"publicSession":[]}],"parameters":[{"name":"Origin","in":"header","schema":{"type":"string"},"required":true},{"name":"X-SkillSetu-Request","in":"header","schema":{"const":"1"},"required":true},{"name":"id","in":"path","schema":{"type":"string","format":"uuid"},"required":true},{"name":"kind","in":"query","schema":{"enum":["identity","photo","certificate","video"]},"required":true},{"name":"mime","in":"query","schema":{"type":"string"},"required":true},{"name":"redacted","in":"query","schema":{"const":"yes"},"required":true},{"name":"idType","in":"query","schema":{"enum":["driving-licence","voter-id"]},"required":false},{"name":"skill","in":"query","schema":{"type":"string"},"required":false}],"requestBody":{"required":true,"content":{"application/octet-stream":{"schema":{"type":"string","format":"binary"}}}},"responses":{"200":{"description":"Success","content":{"application/json":{"schema":{"type":"object","properties":{"id":{"type":"string","format":"uuid"}},"required":["id"],"additionalProperties":false}}}},"default":{"description":"Validation, authorization, version, quota or backend error"}}}},
-    "/api/v1/auth/onboarding/submit": {"post":{"operationId":"submitApplication","security":[{"publicSession":[]}],"parameters":[{"name":"Origin","in":"header","schema":{"type":"string"},"required":true},{"name":"X-SkillSetu-Request","in":"header","schema":{"const":"1"},"required":true}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"version":{"type":"integer"},"evidence":{"type":"array","items":{"type":"string","format":"uuid"}},"consent":{"const":"onboarding-v1"}},"required":["version","evidence","consent"],"additionalProperties":false}}}},"responses":{"201":{"description":"Success","content":{"application/json":{"schema":{"type":"object","properties":{"status":{"const":"Submitted"},"revision":{"type":"integer"}},"required":["status","revision"],"additionalProperties":false}}}},"default":{"description":"Validation, authorization, version, quota or backend error"}}}},
-    "/api/v1/auth/onboarding/evidence/{id}/link": {"post":{"operationId":"grantEvidence","security":[{"publicSession":[]},{"staffSession":[]}],"parameters":[{"name":"Origin","in":"header","schema":{"type":"string"},"required":true},{"name":"X-SkillSetu-Request","in":"header","schema":{"const":"1"},"required":true},{"name":"id","in":"path","schema":{"type":"string","format":"uuid"},"required":true}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{},"required":[],"additionalProperties":false}}}},"responses":{"200":{"description":"Success","content":{"application/json":{"schema":{"type":"object","properties":{"path":{"type":"string"},"expiresAt":{"type":"integer"}},"required":["path","expiresAt"],"additionalProperties":false}}}},"default":{"description":"Validation, authorization, version, quota or backend error"}}}},
-    "/api/v1/auth/onboarding/evidence/{id}/content": {"get":{"operationId":"downloadOwnOrSubmittedEvidence","security":[{"publicSession":[]},{"staffSession":[]}],"parameters":[{"name":"Origin","in":"header","schema":{"type":"string"},"required":true},{"name":"id","in":"path","schema":{"type":"string","format":"uuid"},"required":true},{"name":"exp","in":"query","schema":{"type":"integer"},"required":true},{"name":"sig","in":"query","schema":{"type":"string"},"required":true}],"responses":{"200":{"description":"Success","content":{"image/png":{"schema":{"type":"string","format":"binary"}},"image/jpeg":{"schema":{"type":"string","format":"binary"}},"application/pdf":{"schema":{"type":"string","format":"binary"}},"video/mp4":{"schema":{"type":"string","format":"binary"}}}},"default":{"description":"Validation, authorization, version, quota or backend error"}}}},
+    "/api/v1/auth/onboarding": {
+      "get": {
+        "operationId": "professionalApplication",
+        "security": [
+          {
+            "publicSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "application": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string"
+                        },
+                        "reason": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "version": {
+                          "type": "integer"
+                        },
+                        "revision": {
+                          "type": "integer"
+                        },
+                        "draft": {
+                          "type": "object",
+                          "properties": {
+                            "city": {
+                              "type": "string"
+                            },
+                            "area": {
+                              "type": "string"
+                            },
+                            "radiusKm": {
+                              "type": "integer"
+                            },
+                            "years": {
+                              "type": "integer"
+                            },
+                            "languages": {
+                              "type": "array",
+                              "items": {
+                                "enum": [
+                                  "en",
+                                  "hi",
+                                  "mr"
+                                ]
+                              }
+                            },
+                            "skills": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "hours": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "day": {
+                                    "type": "integer"
+                                  },
+                                  "start": {
+                                    "type": "integer"
+                                  },
+                                  "end": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "day",
+                                  "start",
+                                  "end"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "reason",
+                        "version",
+                        "revision",
+                        "draft"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "skills": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "slug": {
+                            "type": "string"
+                          },
+                          "trade": {
+                            "type": "string"
+                          },
+                          "service": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "instruction": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "slug",
+                          "trade",
+                          "service",
+                          "label",
+                          "instruction"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "skill": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "mime": {
+                            "type": "string"
+                          },
+                          "size": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind",
+                          "skill",
+                          "mime",
+                          "size"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "application",
+                    "skills",
+                    "evidence"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, version, quota or backend error"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/onboarding/draft": {
+      "patch": {
+        "operationId": "saveApplicationDraft",
+        "security": [
+          {
+            "publicSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "X-SkillSetu-Request",
+            "in": "header",
+            "schema": {
+              "const": "1"
+            },
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer"
+                  },
+                  "profile": {
+                    "type": "object",
+                    "properties": {
+                      "city": {
+                        "type": "string"
+                      },
+                      "area": {
+                        "type": "string"
+                      },
+                      "radiusKm": {
+                        "type": "integer"
+                      },
+                      "years": {
+                        "type": "integer"
+                      },
+                      "languages": {
+                        "type": "array",
+                        "items": {
+                          "enum": [
+                            "en",
+                            "hi",
+                            "mr"
+                          ]
+                        }
+                      },
+                      "skills": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "hours": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "day": {
+                              "type": "integer"
+                            },
+                            "start": {
+                              "type": "integer"
+                            },
+                            "end": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "day",
+                            "start",
+                            "end"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "version",
+                  "profile"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, version, quota or backend error"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/onboarding/uploads/{id}": {
+      "post": {
+        "operationId": "uploadPrivateEvidence",
+        "security": [
+          {
+            "publicSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "X-SkillSetu-Request",
+            "in": "header",
+            "schema": {
+              "const": "1"
+            },
+            "required": true
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "enum": [
+                "identity",
+                "photo",
+                "certificate",
+                "video"
+              ]
+            },
+            "required": true
+          },
+          {
+            "name": "mime",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "redacted",
+            "in": "query",
+            "schema": {
+              "const": "yes"
+            },
+            "required": true
+          },
+          {
+            "name": "idType",
+            "in": "query",
+            "schema": {
+              "enum": [
+                "driving-licence",
+                "voter-id"
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "skill",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, version, quota or backend error"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/onboarding/submit": {
+      "post": {
+        "operationId": "submitApplication",
+        "security": [
+          {
+            "publicSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "X-SkillSetu-Request",
+            "in": "header",
+            "schema": {
+              "const": "1"
+            },
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer"
+                  },
+                  "evidence": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "consent": {
+                    "const": "onboarding-v1"
+                  }
+                },
+                "required": [
+                  "version",
+                  "evidence",
+                  "consent"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": "Submitted"
+                    },
+                    "revision": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "revision"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, version, quota or backend error"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/onboarding/evidence/{id}/link": {
+      "post": {
+        "operationId": "grantEvidence",
+        "security": [
+          {
+            "publicSession": []
+          },
+          {
+            "staffSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "X-SkillSetu-Request",
+            "in": "header",
+            "schema": {
+              "const": "1"
+            },
+            "required": true
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "expiresAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, version, quota or backend error"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/onboarding/evidence/{id}/content": {
+      "get": {
+        "operationId": "downloadOwnOrSubmittedEvidence",
+        "security": [
+          {
+            "publicSession": []
+          },
+          {
+            "staffSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "exp",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "name": "sig",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "video/mp4": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Validation, authorization, version, quota or backend error"
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "operationId": "health",
