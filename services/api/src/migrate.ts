@@ -10,7 +10,17 @@ try {
     } = await db.query(
       "SELECT to_regnamespace('identity_v3') AS live,to_regnamespace('identity_v3_archived') AS archive",
     );
-    if (process.argv[2] === 'down') {
+    const {
+      rows: [onboard],
+    } = await db.query(
+      "SELECT to_regnamespace('onboarding') AS live,to_regnamespace('onboarding_archived') AS archive",
+    );
+    if (['down', 'down-onboarding'].includes(process.argv[2])) {
+      if (onboard.live)
+        await db.query(
+          await readFile('infra/migrations/002_onboarding.down.sql', 'utf8'),
+        );
+      if (process.argv[2] === 'down-onboarding') return;
       if (state.live)
         await db.query(
           await readFile('infra/migrations/001_identity.down.sql', 'utf8'),
@@ -41,6 +51,12 @@ try {
       GRANT SELECT, INSERT, UPDATE, DELETE ON identity_v3.sessions,identity_v3.challenges,identity_v3.throttle TO skillsetu_v2_app;
       GRANT INSERT ON identity_v3.auth_audit,identity_v3.consent_logs TO skillsetu_v2_app;
       GRANT SELECT ON identity_v3.service_categories TO skillsetu_v2_app;`);
+    if (!onboard.live && onboard.archive)
+      await db.query('ALTER SCHEMA onboarding_archived RENAME TO onboarding');
+    else if (!onboard.live)
+      await db.query(
+        await readFile('infra/migrations/002_onboarding.up.sql', 'utf8'),
+      );
   });
   console.log('Identity migration complete');
 } catch {

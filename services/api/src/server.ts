@@ -1,3 +1,4 @@
+import { evidenceStore } from './evidence.ts';
 import { z } from 'zod';
 import { createApp } from './app.ts';
 import { database } from './database.ts';
@@ -8,6 +9,8 @@ const env = z
   .object({
     PORT: z.coerce.number().int().min(1).max(65535).default(4100),
     HOST: z.enum(['127.0.0.1', '0.0.0.0']).default('127.0.0.1'),
+    EVIDENCE_KEY: z.string().regex(/^[0-9a-f]{64}$/),
+    EVIDENCE_STORE_PASSWORD: z.string().min(32),
     AUTH_KEY: z.string().regex(/^[0-9a-f]{64}$/),
     WEB_ORIGIN: z.url(),
     STAFF_ORIGIN: z.url(),
@@ -33,6 +36,10 @@ pool.on('error', () =>
 const auth = await identity({
   pool,
   key: Buffer.from(c.AUTH_KEY, 'hex'),
+  evidence: evidenceStore(
+    Buffer.from(c.EVIDENCE_KEY, 'hex'),
+    c.EVIDENCE_STORE_PASSWORD,
+  ),
   delivery: localDelivery(),
   webOrigin: c.WEB_ORIGIN,
   staffOrigin: c.STAFF_ORIGIN,

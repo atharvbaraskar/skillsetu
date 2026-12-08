@@ -99,3 +99,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-identity.ps1
 ~~~
 
 Open http://127.0.0.1:3000/en/account for a customer or professional account and http://127.0.0.1:5174 for staff. The API readiness URL is http://127.0.0.1:4100/api/v1/ready. See [identity operations](docs/PHASE_3_AUTH.md) for local OTP delivery, staff provisioning, test isolation and secure deployment requirements.
+
+## Phase 4 professional onboarding
+
+Open Professional application from a verified professional account. Local evidence uses a private MinIO bucket, application encryption and ClamAV. Allow the scanner to become healthy before uploading. Existing installations must run scripts/init-identity.ps1 to generate the two new secrets and back up the v2 database before applying migration 002. See [professional onboarding and verification](docs/PHASE_4_ONBOARDING.md).

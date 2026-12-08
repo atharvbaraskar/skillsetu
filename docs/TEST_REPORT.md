@@ -41,3 +41,10 @@ The integration suite created a disposable PostgreSQL 16/PostGIS cluster, applie
 Before local migration, a custom-format v2 backup was saved under the Windows user profile outside Git. A separate restore database accepted the backup with pg_restore --exit-on-error and reported PostGIS 3.5. The migrator completed and the restricted API /ready endpoint returned HTTP 200. Local delivery uses a test mailbox. Staging delivery, cross-device provider performance and production hardening remain open.
 
 Windows Chromium passed both foundation browser tests and all four public tests, including the account form and Marathi account page. The Windows Next.js build initially exhausted memory. A single prerender worker completed all 78 generated pages. All seven hosted jobs passed at e495283, including the real PostGIS integration scenario on Node 22 and 24.
+
+
+## Phase 4 professional onboarding
+
+Both real PostGIS integration scenarios passed locally. The onboarding scenario exercised stale draft writes, invalid signatures, infected and unavailable scanner responses using a test adapter, per-skill video requirements, session-bound grants, rejection of another professional and finance access, restricted reviewer access before submission, resubmission, durable jobs and preserving rollback. A custom-format v2 database backup was saved outside Git before migration. The local scanner and private bucket setup started successfully.
+
+The live Chromium flow passed against local Compose. It signed in with verified synthetic contacts, saved a professional draft, uploaded photo and ID fixtures plus a generated MP4 through ClamAV and MinIO, downloaded matching document bytes through a signed session-bound path, received HTTP 403 for anonymous object access and reloaded the Submitted case. The first test attempts exposed an ambiguous checkbox selector during step changes and an intermittently overlong synthetic phone fixture. Both were corrected before the successful rerun.

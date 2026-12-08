@@ -1,0 +1,7 @@
+FROM alpine:3.24
+RUN apk upgrade --no-cache && apk add --no-cache minio-client
+COPY evidence-policy.json /policy.json
+COPY bootstrap.sh /bootstrap.sh
+USER 65532:65532
+ENV MC_CONFIG_DIR=/tmp/mc
+ENTRYPOINT ["sh","/bootstrap.sh"]
