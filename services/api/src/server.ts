@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { createApp } from './app.ts';
 import { database } from './database.ts';
 import { identity } from './identity.ts';
-import { localDelivery } from './provider.ts';
+import { localDelivery, peekLocalMailbox } from './provider.ts';
+import { brainClient } from './brain.ts';
 
 const env = z
   .object({
@@ -16,6 +17,8 @@ const env = z
     STAFF_ORIGIN: z.url(),
     OTP_PROVIDER: z.literal('local-mailbox'),
     PGPASSWORD: z.string().min(32),
+    AI_ORIGIN: z.url().default('http://127.0.0.1:8100'),
+    DEV_MAILBOX: z.enum(['on', 'off']).default('off'),
   })
   .safeParse(process.env);
 if (!env.success) {
@@ -41,6 +44,8 @@ const auth = await identity({
     c.EVIDENCE_STORE_PASSWORD,
   ),
   delivery: localDelivery(),
+  brain: brainClient(c.AI_ORIGIN),
+  peekMailbox: c.DEV_MAILBOX === 'on' && process.env.NODE_ENV !== 'production' ? peekLocalMailbox : undefined,
   webOrigin: c.WEB_ORIGIN,
   staffOrigin: c.STAFF_ORIGIN,
   secure: false,

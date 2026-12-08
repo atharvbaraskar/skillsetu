@@ -7,9 +7,15 @@
     ".": "./src/index.ts",
     "./account": "./src/account.tsx",
     "./feedback": "./src/feedback.tsx",
-    "./tokens.css": "./src/tokens.css"
+    "./tokens.css": "./src/tokens.css",
+    "./kit": "./src/kit.tsx",
+    "./icons": "./src/icons.tsx",
+    "./api": "./src/api.ts",
+    "./skillsetu.css": "./src/skillsetu.css"
   },
-  "peerDependencies": {"react": "^19.2.0"},
+  "peerDependencies": {
+    "react": "^19.2.0"
+  },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
   }

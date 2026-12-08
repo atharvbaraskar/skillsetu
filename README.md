@@ -103,3 +103,14 @@ Open http://127.0.0.1:3000/en/account for a customer or professional account and
 ## Phase 4 professional onboarding
 
 Open Professional application from a verified professional account. Local evidence uses a private MinIO bucket, application encryption and ClamAV. Allow the scanner to become healthy before uploading. Existing installations must run scripts/init-identity.ps1 to generate the two new secrets and back up the v2 database before applying migration 002. See [professional onboarding and verification](docs/PHASE_4_ONBOARDING.md).
+
+## Full demo (UI aligned with the Review-2 design)
+
+The website, customer and professional workspaces, and the staff console share one design system in `packages/ui`. To start the stack, load demo accounts and follow a ten-minute walkthrough, see [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). In short:
+
+~~~powershell
+docker compose -p skillsetu_v2 up -d --build --wait
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/init-demo.ps1
+~~~
+
+Then open http://127.0.0.1:3000/en (website) and http://127.0.0.1:5174 (staff).

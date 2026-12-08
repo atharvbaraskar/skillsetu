@@ -1,0 +1,265 @@
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from 'react';
+import { EmptyState, Icon, Modal, Skeleton, StatCard, StatusBadge, useToast, type IconName } from '@skillsetu/ui/kit';
+import { createApi, errorText, rupees, dateTime, type Api } from '@skillsetu/ui/api';
+import { Verification } from './Verification.tsx';
+
+const apiOrigin = (import.meta as unknown as { env: Record<string, string | undefined> }).env.VITE_API_ORIGIN ?? 'http://127.0.0.1:4100';
+interface Staff { id: string; role: string; display_name: string }
+type Tab = 'overview' | 'verification' | 'bookings' | 'professionals';
+interface Overview {
+  customers: number; professionals: number; awaiting_review: number; approved: number; rejected: number;
+  bookings: number; open_bookings: number; disputes: number; ai_requests: number; ai_corrections: number;
+}
+
+function subscribe(update: () => void) {
+  window.addEventListener('online', update);
+  window.addEventListener('offline', update);
+  return () => {
+    window.removeEventListener('online', update);
+    window.removeEventListener('offline', update);
+  };
+}
+
+export function App() {
+  const api = useMemo(() => createApi(apiOrigin), []);
+  const online = useSyncExternalStore(subscribe, () => navigator.onLine);
+  const [staff, setStaff] = useState<Staff | null>(null);
+  const [ready, setReady] = useState(false);
+  const [tab, setTab] = useState<Tab>('overview');
+  const toast = useToast();
+  useEffect(() => {
+    api<Staff>('/me').then(setStaff).catch(() => setStaff(null)).finally(() => setReady(true));
+  }, [api]);
+  async function signOut() {
+    await api('/logout', { body: {} }).catch(() => undefined);
+    setStaff(null);
+    toast('Signed out of the staff console.');
+  }
+  const nav: [Tab, string, IconName][] = [
+    ['overview', 'Overview', 'LayoutDashboard'],
+    ['verification', 'Verification', 'ShieldCheck'],
+    ['bookings', 'Bookings', 'CalendarDays'],
+    ['professionals', 'Professionals', 'Users'],
+  ];
+  return (
+    <div className="app-shell">
+      <header className="topbar">
+        <div className="nav-inner">
+          <span className="brand">
+            <img src="/brand/skillsetu-mark.png" alt="" className="brand-logo" width={75} height={40} />
+            <span className="brand-text">skill<span className="brand-accent">setu</span><small>Staff console · not linked from the public site</small></span>
+          </span>
+          {staff && (
+            <nav className="nav-links" aria-label="Staff menu">
+              {nav.map(([id, label, icon]) => (
+                <button key={id} className={tab === id ? 'nav-link active' : 'nav-link'} onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined}>
+                  <Icon name={icon} size={17} />{label}
+                </button>
+              ))}
+            </nav>
+          )}
+          <div className="nav-actions">
+            {staff && (
+              <div className="user-menu">
+                <span className="user-avatar">{staff.display_name.slice(0, 1)}</span>
+                <span className="user-name">{staff.role.replace('_', ' ')}</span>
+                <button className="icon-btn" onClick={signOut} aria-label="Sign out" title="Sign out"><Icon name="LogOut" size={17} /></button>
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
+      <main id="main">
+        {!online ? (
+          <div className="dashboard-page" role="status"><EmptyState icon="AlertTriangle" title="You’re offline">Reconnect to return to the staff console.</EmptyState></div>
+        ) : !ready ? (
+          <div className="dashboard-page"><Skeleton /></div>
+        ) : !staff ? (
+          <Login api={api} onSignedIn={setStaff} />
+        ) : tab === 'overview' ? (
+          <OverviewPage api={api} go={setTab} />
+        ) : tab === 'verification' ? (
+          <Verification api={api} role={staff.role} />
+        ) : tab === 'bookings' ? (
+          <Bookings api={api} role={staff.role} />
+        ) : (
+          <Professionals api={api} />
+        )}
+      </main>
+    </div>
+  );
+}
+
+function Login({ api, onSignedIn }: { api: Api; onSignedIn: (s: Staff) => void }) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [totp, setTotp] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      await api('/login', { body: { email, password, totp } });
+      onSignedIn(await api<Staff>('/me'));
+    } catch (err) {
+      setError(errorText(err));
+      setTotp('');
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="auth-page">
+      <section className="auth-card" aria-labelledby="staff-title">
+        <div className="modal-icon"><Icon name="Lock" size={24} /></div>
+        <span className="section-kicker">SKILLSETU STAFF ONLY</span>
+        <h1 id="staff-title">Staff sign-in</h1>
+        <p>Accounts are created by the provisioning command, never by public sign-up. Two-factor authentication is required for every session.</p>
+        {error && <div className="form-error" role="alert">{error}</div>}
+        <form className="modal-form" onSubmit={submit}>
+          <label>Email address<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username" /></label>
+          <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" /></label>
+          <label>Authenticator code<input className="otp-input" inputMode="numeric" pattern="\d{6}" maxLength={6} value={totp} onChange={(e) => setTotp(e.target.value.replace(/\D/g, ''))} required autoComplete="one-time-code" /></label>
+          <button className="btn btn-primary btn-full" type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'} <Icon name="ArrowRight" size={16} /></button>
+        </form>
+        <p className="fine-print" style={{ marginTop: 14 }}>Local demo: run <code>scripts/demo-staff-code.ps1</code> to print the current code for the demo administrator.</p>
+      </section>
+    </div>
+  );
+}
+
+function OverviewPage({ api, go }: { api: Api; go: (t: Tab) => void }) {
+  const [o, setO] = useState<Overview | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    api<Overview>('/market/staff/overview').then(setO).catch((e) => setError(errorText(e)));
+  }, [api]);
+  return (
+    <div className="dashboard-page">
+      <div className="dashboard-heading">
+        <div>
+          <span className="section-kicker">ADMIN CONSOLE</span>
+          <h1>Trust is everyone’s business.</h1>
+          <p>Review verification requests and monitor platform activity. AI findings are advisory; every decision needs a recorded reason.</p>
+        </div>
+        <span className="admin-chip"><Icon name="ShieldCheck" size={16} /> Staff access · audited</span>
+      </div>
+      {error && <div className="form-error" role="alert">{error}</div>}
+      {!o && !error && <Skeleton lines={4} />}
+      {o && (
+        <>
+          <div className="stats-grid">
+            <StatCard icon="Users" label="Professionals" value={o.professionals} note={`${o.customers} customer accounts`} />
+            <StatCard icon="ShieldAlert" label="Needs review" value={o.awaiting_review} note="Submitted or under review" />
+            <StatCard icon="CheckCircle2" label="Approved" value={o.approved} note={`${o.rejected} rejected`} />
+            <StatCard icon="CalendarDays" label="Bookings" value={o.bookings} note={`${o.open_bookings} open · ${o.disputes} disputed`} />
+          </div>
+          <div className="stats-grid">
+            <StatCard icon="Sparkles" label="AI problem requests" value={o.ai_requests} note="Logged without raw text" />
+            <StatCard icon="RefreshCw" label="Customer corrections" value={o.ai_corrections} note="Trade changed after the AI suggestion" />
+            <StatCard icon="Scale" label="Disputes" value={o.disputes} note="Waiting for a support decision" />
+            <StatCard icon="Activity" label="Correction rate" value={o.ai_requests ? Math.round((o.ai_corrections / o.ai_requests) * 100) + '%' : '—'} note="Signal for AI-03 quality" />
+          </div>
+          <div className="row-actions">
+            <button className="btn btn-primary" onClick={() => go('verification')}><Icon name="ShieldCheck" size={16} /> Open verification queue</button>
+            <button className="btn btn-outline" onClick={() => go('bookings')}><Icon name="CalendarDays" size={16} /> Monitor bookings</button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+interface StaffBooking {
+  id: string; ref: string; status: string; trade: string; problem: string; totalPaise: number; slotStart: string; paymentStatus: string;
+  professional: { name: string }; customer: { name: string }; events: { event: string; note: string | null }[];
+}
+function Bookings({ api, role }: { api: Api; role: string }) {
+  const toast = useToast();
+  const [rows, setRows] = useState<StaffBooking[] | null>(null);
+  const [filter, setFilter] = useState('All');
+  const [error, setError] = useState('');
+  const load = useCallback(() => api<{ bookings: StaffBooking[] }>('/market/staff/bookings').then((r) => setRows(r.bookings)).catch((e) => setError(errorText(e))), [api]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+  const [resolving, setResolving] = useState<StaffBooking | null>(null);
+  const [reason, setReason] = useState('');
+  async function resolve(e: FormEvent) {
+    e.preventDefault();
+    if (!resolving) return;
+    try {
+      await api(`/market/staff/bookings/${resolving.id}/resolve`, { body: { reason } });
+      toast('Dispute resolved and recorded.');
+      setResolving(null);
+      setReason('');
+      void load();
+    } catch (err) {
+      toast(errorText(err));
+    }
+  }
+  const statuses = ['All', 'Requested', 'Accepted', 'InProgress', 'Completed', 'Disputed', 'Closed', 'Cancelled', 'Declined'];
+  const visible = (rows ?? []).filter((b) => filter === 'All' || b.status === filter);
+  return (
+    <div className="dashboard-page">
+      <div className="dashboard-heading"><div><span className="section-kicker">PLATFORM ACTIVITY</span><h1>All bookings</h1><p>Monitor the booking lifecycle and resolve disputes with a recorded reason.</p></div></div>
+      <div className="filter-pills">{statuses.map((s) => <button key={s} className={filter === s ? 'pill active' : 'pill'} onClick={() => setFilter(s)}>{s === 'InProgress' ? 'In progress' : s}</button>)}</div>
+      {error && <div className="form-error" role="alert">{error}</div>}
+      <div className="table-panel">
+        {!rows && !error && <Skeleton />}
+        {visible.map((b) => (
+          <div className="admin-row" key={b.id}>
+            <div className="booking-icon small"><Icon name="CalendarDays" size={18} /></div>
+            <div className="admin-row-main">
+              <strong>{b.problem}</strong>
+              <small>{b.ref} · {b.customer.name} → {b.professional.name} · {dateTime(b.slotStart)}{b.status === 'Disputed' && b.events.at(-1)?.note ? ` · “${b.events.at(-1)?.note}”` : ''}</small>
+            </div>
+            <StatusBadge status={b.status} />
+            <strong>{rupees(b.totalPaise)}</strong>
+            {b.status === 'Disputed' && ['super_admin', 'support'].includes(role) && <button className="btn btn-primary btn-small" onClick={() => setResolving(b)}>Resolve</button>}
+          </div>
+        ))}
+        {rows && visible.length === 0 && <EmptyState icon="CalendarDays" title="No bookings with this status" />}
+      </div>
+      {resolving && (
+        <Modal title="Resolve dispute" kicker={resolving.ref} icon="Scale" onClose={() => setResolving(null)}>
+          <p>Customer’s complaint: “{resolving.events.at(-1)?.note ?? 'not recorded'}”. Record the outcome; it is kept in the booking history.</p>
+          <form className="modal-form" onSubmit={resolve}>
+            <label>Resolution<textarea rows={4} value={reason} onChange={(e) => setReason(e.target.value)} minLength={5} maxLength={500} required /></label>
+            <button className="btn btn-primary btn-full" type="submit">Record resolution</button>
+          </form>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+interface ProRow { id: string; display_name: string; status: string; skills: string[] | null; locality: string | null; available: boolean | null; trust: { value: number; label: string; isNew: boolean } }
+function Professionals({ api }: { api: Api }) {
+  const [rows, setRows] = useState<ProRow[] | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    api<{ professionals: ProRow[] }>('/market/staff/professionals').then((r) => setRows(r.professionals)).catch((e) => setError(errorText(e)));
+  }, [api]);
+  return (
+    <div className="dashboard-page">
+      <div className="dashboard-heading"><div><span className="section-kicker">DIRECTORY</span><h1>Professionals</h1><p>Confirmed skills come only from recorded reviewer decisions.</p></div></div>
+      {error && <div className="form-error" role="alert">{error}</div>}
+      <div className="table-panel">
+        <div className="panel-heading"><h2>Worker directory</h2><span className="muted">{rows?.length ?? 0} profiles</span></div>
+        {!rows && !error && <Skeleton />}
+        {rows?.map((w, i) => (
+          <div className="admin-row" key={w.id}>
+            <div className={`worker-avatar small-avatar ${['mint', 'blue', 'peach', 'lavender', 'sand', 'rose'][i % 6]}`}>{w.display_name.split(' ').map((x) => x[0]).join('').slice(0, 2)}</div>
+            <div className="admin-row-main"><strong>{w.display_name}</strong><small>{w.skills?.join(' · ') || 'No confirmed skills'} · {w.locality ?? 'No service area yet'}</small></div>
+            {w.trust.isNew ? <span className="new-badge">New</span> : <span className="rating"><Icon name="Star" size={14} fill="currentColor" />{w.trust.value.toFixed(1)}</span>}
+            <span className={`availability ${w.available ? 'online' : 'offline'}`}><i />{w.available ? 'Available' : 'Offline'}</span>
+            <StatusBadge status={w.status} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

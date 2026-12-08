@@ -1,0 +1,270 @@
+'use client';
+import Link from 'next/link';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { EmptyState, Icon, Skeleton, StatCard, StatusBadge, useToast } from '@skillsetu/ui/kit';
+import { errorText, rupees } from '@skillsetu/ui/api';
+import { useSession } from './session';
+import { BillTable, BookingMeta, Timeline, type Booking } from './booking-parts';
+
+interface Summary {
+  account: { name: string };
+  application: { status: string; reason: string | null; area: string | null; years: number | null };
+  skills: { skill: string; label: string; outcome: string; reason: string | null }[];
+  eligible: boolean;
+  profile: { locality: string; localityName: string; radiusKm: number; visitFeePaise: number; available: boolean; bio: string } | null;
+  stats: { requested: number; active: number; done: number; earned: number };
+  trust: { value: number; label: string; isNew: boolean };
+  localities: { slug: string; name: string }[];
+}
+type Tab = 'overview' | 'jobs' | 'profile';
+
+export function ProDashboard({ tab }: { tab: Tab }) {
+  const { api, account, ready, locale, t } = useSession();
+  const toast = useToast();
+  const [summary, setSummary] = useState<Summary | null>(null);
+  const [bookings, setBookings] = useState<Booking[] | null>(null);
+  const [error, setError] = useState('');
+  const load = useCallback(async () => {
+    try {
+      const [s, b] = await Promise.all([api<Summary>('/market/pro/summary'), api<{ bookings: Booking[] }>('/market/pro/bookings')]);
+      setSummary(s);
+      setBookings(b.bookings);
+      setError('');
+    } catch (e) {
+      setError(errorText(e));
+    }
+  }, [api]);
+  useEffect(() => {
+    if (account?.role !== 'professional') return;
+    void load();
+    const timer = setInterval(load, 15000);
+    return () => clearInterval(timer);
+  }, [account, load]);
+  async function act(b: Booking, action: string, body: unknown, message: string) {
+    try {
+      const updated = await api<Booking>(`/market/pro/bookings/${b.id}/${action}`, { body });
+      setBookings((list) => list?.map((x) => (x.id === b.id ? updated : x)) ?? null);
+      toast(message);
+      void load();
+      return true;
+    } catch (e) {
+      toast(errorText(e));
+      return false;
+    }
+  }
+  if (ready && account?.role !== 'professional')
+    return (
+      <div className="dashboard-page">
+        <EmptyState icon="HardHat" title={t('Professional workspace', 'पेशेवर कार्यक्षेत्र', 'व्यावसायिक कार्यक्षेत्र')} action={<Link className="btn btn-primary" href={`/${locale}/account?next=/${locale}/pro`}>{t('Log in as a professional', 'पेशेवर के रूप में लॉग इन', 'व्यावसायिक म्हणून लॉग इन')}</Link>}>
+          {t('Sign in with a professional account to manage jobs and verification.', 'काम और सत्यापन के लिए पेशेवर खाते से साइन इन करें।', 'कामे व पडताळणीसाठी व्यावसायिक खात्याने साइन इन करा.')}
+        </EmptyState>
+      </div>
+    );
+  const name = summary?.account.name ?? account?.display_name ?? '';
+  return (
+    <div className="dashboard-page">
+      <div className="dashboard-heading">
+        <div>
+          <span className="section-kicker">{t('YOUR WORKSPACE', 'आपका कार्यक्षेत्र', 'तुमचे कार्यक्षेत्र')}</span>
+          <h1>{tab === 'jobs' ? t('My jobs', 'मेरे काम', 'माझी कामे') : tab === 'profile' ? t('Your skills, your reputation.', 'आपका हुनर, आपकी प्रतिष्ठा।', 'तुमचे कौशल्य, तुमची प्रतिष्ठा.') : `${t('Good to see you', 'आपका स्वागत है', 'स्वागत आहे')}, ${name.split(' ')[0]}.`}</h1>
+          <p>{tab === 'jobs' ? t('Accept requests, start with the customer’s code, add extra work for approval and complete the job.', 'अनुरोध स्वीकारें, ग्राहक के कोड से शुरू करें और काम पूरा करें।', 'विनंत्या स्वीकारा, ग्राहकाच्या कोडने सुरू करा आणि काम पूर्ण करा.') : tab === 'profile' ? t('Keep your service area and fee current so the right customers find you.', 'सेवा क्षेत्र और शुल्क अपडेट रखें।', 'सेवा क्षेत्र आणि शुल्क अद्ययावत ठेवा.') : t('Here’s what’s happening with your service requests today.', 'आज आपके सेवा अनुरोधों की स्थिति।', 'आज तुमच्या सेवा विनंत्यांची स्थिती.')}</p>
+        </div>
+        {tab !== 'profile' ? (
+          <Link className="btn btn-outline" href={`/${locale}/pro/profile`}><Icon name="UserRound" size={16} /> {t('Edit profile', 'प्रोफ़ाइल बदलें', 'प्रोफाइल संपादित करा')}</Link>
+        ) : (
+          <Link className="btn btn-outline" href={`/${locale}/professional/application`}><Icon name="ShieldCheck" size={16} /> {t('Skill application', 'कौशल आवेदन', 'कौशल्य अर्ज')}</Link>
+        )}
+      </div>
+      {error && <div className="form-error" role="alert">{error}</div>}
+      {!summary && !error && <Skeleton lines={5} />}
+      {summary && tab === 'overview' && <Overview summary={summary} bookings={bookings ?? []} act={act} />}
+      {summary && tab === 'jobs' && <Jobs bookings={bookings ?? []} act={act} />}
+      {summary && tab === 'profile' && <Profile summary={summary} onSaved={load} />}
+    </div>
+  );
+}
+
+function VerificationNotice({ summary }: { summary: Summary }) {
+  const { locale, t } = useSession();
+  const s = summary.application.status;
+  const apply = <Link className="btn btn-primary btn-small" href={`/${locale}/professional/application`}>{t('Open application', 'आवेदन खोलें', 'अर्ज उघडा')} <Icon name="ArrowRight" size={14} /></Link>;
+  if (s === 'Draft') return <div className="notice-card warn"><Icon name="ShieldAlert" size={22} /><div><h3>{t('Finish your skill application to receive jobs', 'काम पाने के लिए कौशल आवेदन पूरा करें', 'कामे मिळवण्यासाठी कौशल्य अर्ज पूर्ण करा')}</h3><p>{t('Add your skills, service area, ID and a short practice video per skill. A reviewer checks each skill.', 'कौशल, क्षेत्र, पहचान और हर कौशल का छोटा वीडियो जोड़ें।', 'कौशल्ये, क्षेत्र, ओळखपत्र आणि प्रत्येक कौशल्याचा छोटा व्हिडिओ जोडा.')}</p></div>{apply}</div>;
+  if (s === 'AdditionalInformationRequired') return <div className="notice-card warn"><Icon name="Info" size={22} /><div><h3>{t('The reviewer needs more information', 'समीक्षक को और जानकारी चाहिए', 'परीक्षकाला अधिक माहिती हवी')}</h3><p>{summary.application.reason}</p></div>{apply}</div>;
+  if (s === 'Submitted' || s === 'UnderReview') return <div className="notice-card"><Icon name="Clock3" size={22} /><div><h3>{t('Your application is with the reviewers', 'आपका आवेदन समीक्षा में है', 'तुमचा अर्ज तपासणीत आहे')}</h3><p>{t('You will start receiving matched jobs after a reviewer confirms at least one skill.', 'कम से कम एक कौशल पुष्ट होने के बाद आपको काम मिलने लगेंगे।', 'किमान एक कौशल्य पुष्टी झाल्यावर कामे मिळू लागतील.')}</p></div><StatusBadge status={s} /></div>;
+  if (s === 'Rejected') return <div className="notice-card warn"><Icon name="XCircle" size={22} /><div><h3>{t('Application not approved', 'आवेदन स्वीकृत नहीं', 'अर्ज मंजूर नाही')}</h3><p>{summary.application.reason}</p></div></div>;
+  if (!summary.profile) return <div className="notice-card warn"><Icon name="MapPin" size={22} /><div><h3>{t('Set your service area and visit fee', 'सेवा क्षेत्र और विज़िट शुल्क सेट करें', 'सेवा क्षेत्र आणि भेट शुल्क सेट करा')}</h3><p>{t('Customers can find you once your locality and fee are set.', 'इलाका और शुल्क सेट होने पर ग्राहक आपको ढूँढ सकेंगे।', 'परिसर व शुल्क सेट झाल्यावर ग्राहक तुम्हाला शोधू शकतील.')}</p></div><Link className="btn btn-primary btn-small" href={`/${locale}/pro/profile`}>{t('Set up', 'सेट करें', 'सेट करा')}</Link></div>;
+  return <div className="notice-card"><Icon name="BadgeCheck" size={22} style={{ color: 'var(--teal)' }} /><div><h3>{t('You are verified for', 'आप सत्यापित हैं', 'तुम्ही सत्यापित आहात')}: {summary.skills.filter((k) => k.outcome === 'Confirmed').map((k) => k.label).join(', ')}</h3><p>{summary.profile.available ? t(`Taking jobs around ${summary.profile.localityName} within ${summary.profile.radiusKm} km.`, `${summary.profile.localityName} के ${summary.profile.radiusKm} किमी में काम ले रहे हैं।`, `${summary.profile.localityName} परिसरात ${summary.profile.radiusKm} किमीमध्ये कामे घेत आहात.`) : t('You are marked unavailable, so you will not appear in search.', 'आप अनुपलब्ध हैं, खोज में नहीं दिखेंगे।', 'तुम्ही अनुपलब्ध आहात, शोधात दिसणार नाही.')}</p></div><StatusBadge status="Approved" label={summary.profile.available ? 'Online' : 'Offline'} /></div>;
+}
+
+type Act = (b: Booking, action: string, body: unknown, message: string) => Promise<boolean>;
+
+function Overview({ summary, bookings, act }: { summary: Summary; bookings: Booking[]; act: Act }) {
+  const { locale, t } = useSession();
+  return (
+    <>
+      <VerificationNotice summary={summary} />
+      <div className="stats-grid">
+        <StatCard icon="ClipboardList" label={t('New requests', 'नए अनुरोध', 'नवीन विनंत्या')} value={summary.stats.requested} note={t('Waiting for your response', 'आपके जवाब की प्रतीक्षा', 'तुमच्या उत्तराची प्रतीक्षा')} />
+        <StatCard icon="Clock3" label={t('Active jobs', 'चालू काम', 'चालू कामे')} value={summary.stats.active} note={t('Accepted or in progress', 'स्वीकृत या जारी', 'स्वीकारलेली किंवा सुरू')} />
+        <StatCard icon="Wallet" label={t('Earned', 'कमाई', 'कमाई')} value={rupees(summary.stats.earned)} note={t(`${summary.stats.done} jobs completed`, `${summary.stats.done} काम पूरे`, `${summary.stats.done} कामे पूर्ण`)} />
+        <StatCard icon="Star" label={t('Trust rating', 'भरोसा रेटिंग', 'विश्वास रेटिंग')} value={summary.trust.isNew ? t('New', 'नया', 'नवीन') : summary.trust.value.toFixed(1)} note={summary.trust.isNew ? t('Starts neutral until real reviews arrive', 'असली समीक्षाओं तक तटस्थ', 'खरे अभिप्राय येईपर्यंत तटस्थ') : summary.trust.label} />
+      </div>
+      <div className="panel-heading"><h2>{t('Recent job requests', 'हाल के अनुरोध', 'अलीकडील विनंत्या')}</h2><Link className="text-button" href={`/${locale}/pro/jobs`}>{t('View all', 'सभी देखें', 'सर्व पहा')} <Icon name="ArrowRight" size={15} /></Link></div>
+      <div className="booking-list compact">
+        {bookings.slice(0, 4).map((b) => (
+          <article className="booking-card" key={b.id}>
+            <div className="booking-icon"><Icon name="Wrench" size={21} /></div>
+            <div className="booking-main">
+              <div className="booking-title-row"><h3>{b.problem}</h3><StatusBadge status={b.status} /></div>
+              <BookingMeta booking={b} who="professional" />
+            </div>
+            <div className="booking-actions">
+              <strong>{rupees(b.totalPaise)}</strong>
+              {b.status === 'Requested' && <button className="btn btn-primary btn-small" onClick={() => act(b, 'accept', {}, 'Job accepted. Ask the customer for the start code at the door.')}>{t('Accept', 'स्वीकारें', 'स्वीकारा')}</button>}
+              {b.status !== 'Requested' && <Link className="btn btn-outline btn-small" href={`/${locale}/pro/jobs`}>{t('Open', 'खोलें', 'उघडा')}</Link>}
+            </div>
+          </article>
+        ))}
+        {bookings.length === 0 && <EmptyState icon="ClipboardList" title={t('No job requests yet', 'अभी कोई अनुरोध नहीं', 'अद्याप विनंत्या नाहीत')}>{t('Matched requests appear here once customers book you.', 'ग्राहक बुक करेंगे तो अनुरोध यहाँ दिखेंगे।', 'ग्राहकांनी बुक केल्यावर विनंत्या येथे दिसतील.')}</EmptyState>}
+      </div>
+    </>
+  );
+}
+
+function Jobs({ bookings, act }: { bookings: Booking[]; act: Act }) {
+  const { t } = useSession();
+  const [filter, setFilter] = useState('Open');
+  const [codes, setCodes] = useState<Record<string, string>>({});
+  const [item, setItem] = useState<Record<string, { kind: 'labour' | 'material'; label: string; quantity: string; rupees: string }>>({});
+  const filters = ['Open', 'Requested', 'Accepted', 'InProgress', 'Completed', 'Closed', 'All'];
+  const visible = bookings.filter((b) => filter === 'All' || (filter === 'Open' ? ['Requested', 'Accepted', 'InProgress', 'Completed'].includes(b.status) : b.status === filter));
+  async function addItem(e: FormEvent, b: Booking) {
+    e.preventDefault();
+    const draft = item[b.id];
+    if (!draft) return;
+    const ok = await act(b, 'items', { kind: draft.kind, label: draft.label, quantity: Number(draft.quantity), unitPaise: Math.round(Number(draft.rupees) * 100) }, 'Extra work sent to the customer for approval.');
+    if (ok) setItem((m) => ({ ...m, [b.id]: { kind: 'labour', label: '', quantity: '1', rupees: '' } }));
+  }
+  return (
+    <>
+      <div className="filter-pills">{filters.map((s) => <button key={s} className={filter === s ? 'pill active' : 'pill'} onClick={() => setFilter(s)} aria-pressed={filter === s}>{s === 'InProgress' ? 'In progress' : s}</button>)}</div>
+      <div className="booking-list">
+        {visible.map((b) => {
+          const draft = item[b.id] ?? { kind: 'labour' as const, label: '', quantity: '1', rupees: '' };
+          return (
+            <article className="booking-card" key={b.id} style={{ alignItems: 'flex-start' }}>
+              <div className="booking-icon"><Icon name="Wrench" size={21} /></div>
+              <div className="booking-main">
+                <div className="booking-title-row"><h3>{b.problem}</h3><StatusBadge status={b.status} /></div>
+                <BookingMeta booking={b} who="professional" />
+                {b.note && <p className="fine-print">{t('Customer note', 'ग्राहक नोट', 'ग्राहक टीप')}: {b.note}</p>}
+                <Timeline status={b.status} />
+                {b.status === 'Requested' && <p className="fine-print">{t('The full address is shared after you accept.', 'स्वीकार करने के बाद पूरा पता दिखेगा।', 'स्वीकारल्यानंतर पूर्ण पत्ता दिसेल.')}</p>}
+                {b.status === 'Accepted' && (
+                  <form className="row-actions" style={{ marginTop: 12 }} onSubmit={(e) => { e.preventDefault(); void act(b, 'start', { code: codes[b.id] ?? '' }, 'Start code verified. Job in progress.'); }}>
+                    <input className="otp-input" style={{ width: 130, border: '1px solid #dfe6de', borderRadius: 9, padding: 8 }} inputMode="numeric" pattern="\d{4}" maxLength={4} required placeholder="0000" aria-label={t('Customer start code', 'ग्राहक का स्टार्ट कोड', 'ग्राहकाचा स्टार्ट कोड')} value={codes[b.id] ?? ''} onChange={(e) => setCodes((c) => ({ ...c, [b.id]: e.target.value.replace(/\D/g, '') }))} />
+                    <button className="btn btn-primary btn-small" type="submit"><Icon name="KeyRound" size={14} /> {t('Start job', 'काम शुरू करें', 'काम सुरू करा')}</button>
+                  </form>
+                )}
+                {['InProgress', 'Completed', 'Closed', 'Disputed'].includes(b.status) && <div className="booking-detail"><BillTable booking={b} /></div>}
+                {b.status === 'InProgress' && (
+                  <form onSubmit={(e) => addItem(e, b)}>
+                    <p className="fine-print" style={{ margin: '0 0 6px' }}>{t('Add extra labour or parts. The customer must approve each line before paying.', 'अतिरिक्त मज़दूरी या पुर्ज़े जोड़ें। ग्राहक हर पंक्ति मंज़ूर करेगा।', 'अतिरिक्त मजुरी किंवा सुटे भाग जोडा. ग्राहक प्रत्येक ओळ मंजूर करेल.')}</p>
+                    <div className="item-editor">
+                      <input placeholder={t('e.g. Replace capacitor', 'जैसे, कैपेसिटर बदलना', 'उदा. कॅपॅसिटर बदलणे')} value={draft.label} onChange={(e) => setItem((m) => ({ ...m, [b.id]: { ...draft, label: e.target.value } }))} minLength={2} maxLength={120} required aria-label="Item" />
+                      <input type="number" min={1} max={100} value={draft.quantity} onChange={(e) => setItem((m) => ({ ...m, [b.id]: { ...draft, quantity: e.target.value } }))} required aria-label="Quantity" />
+                      <input type="number" min={0} step="1" placeholder="₹" value={draft.rupees} onChange={(e) => setItem((m) => ({ ...m, [b.id]: { ...draft, rupees: e.target.value } }))} required aria-label="Unit price in rupees" />
+                      <select value={draft.kind} onChange={(e) => setItem((m) => ({ ...m, [b.id]: { ...draft, kind: e.target.value as 'labour' | 'material' } }))} aria-label="Kind" style={{ border: '1px solid #dfe6de', borderRadius: 8, fontSize: 12 }}>
+                        <option value="labour">{t('Labour', 'मज़दूरी', 'मजुरी')}</option>
+                        <option value="material">{t('Parts', 'पुर्ज़े', 'सुटे भाग')}</option>
+                      </select>
+                    </div>
+                    <div className="row-actions">
+                      <button className="btn btn-outline btn-small" type="submit"><Icon name="Plus" size={14} /> {t('Add for approval', 'मंज़ूरी हेतु जोड़ें', 'मंजुरीसाठी जोडा')}</button>
+                      <button className="btn btn-primary btn-small" type="button" onClick={() => act(b, 'complete', {}, 'Job marked complete. The customer will pay against the bill.')}><Icon name="CheckCircle2" size={14} /> {t('Mark complete', 'काम पूरा', 'काम पूर्ण')}</button>
+                    </div>
+                  </form>
+                )}
+                {b.status === 'Completed' && <p className="fine-print">{b.pendingItems ? t('Waiting for the customer to approve extra work.', 'ग्राहक की मंज़ूरी की प्रतीक्षा।', 'ग्राहकाच्या मंजुरीची प्रतीक्षा.') : t('Waiting for the customer to pay.', 'ग्राहक के भुगतान की प्रतीक्षा।', 'ग्राहकाच्या पेमेंटची प्रतीक्षा.')}</p>}
+                {b.review && <p className="fine-print"><Icon name="Star" size={12} fill="currentColor" /> {b.review.rating}/5 {b.review.comment && `— “${b.review.comment}”`}</p>}
+              </div>
+              <div className="booking-actions">
+                <strong>{rupees(b.totalPaise)}</strong>
+                {b.status === 'Requested' && (
+                  <>
+                    <button className="btn btn-primary btn-small" onClick={() => act(b, 'accept', {}, 'Job accepted. Ask the customer for the start code at the door.')}>{t('Accept', 'स्वीकारें', 'स्वीकारा')}</button>
+                    <button className="btn btn-quiet btn-small" onClick={() => act(b, 'decline', {}, 'Request declined.')}>{t('Decline', 'मना करें', 'नाकारा')}</button>
+                  </>
+                )}
+              </div>
+            </article>
+          );
+        })}
+        {visible.length === 0 && <EmptyState icon="ClipboardList" title={t('Nothing here', 'यहाँ कुछ नहीं', 'येथे काही नाही')}>{t('Jobs with this status will appear here.', 'इस स्थिति वाले काम यहाँ दिखेंगे।', 'या स्थितीतील कामे येथे दिसतील.')}</EmptyState>}
+      </div>
+    </>
+  );
+}
+
+function Profile({ summary, onSaved }: { summary: Summary; onSaved: () => Promise<void> }) {
+  const { api, locale, t } = useSession();
+  const toast = useToast();
+  const guess = summary.localities.find((l) => l.name.toLowerCase() === (summary.application.area ?? '').toLowerCase())?.slug ?? 'kothrud';
+  const [locality, setLocality] = useState(summary.profile?.locality ?? guess);
+  const [radius, setRadius] = useState(String(summary.profile?.radiusKm ?? 8));
+  const [fee, setFee] = useState(String((summary.profile?.visitFeePaise ?? 29900) / 100));
+  const [available, setAvailable] = useState(summary.profile?.available ?? true);
+  const [bio, setBio] = useState(summary.profile?.bio ?? '');
+  const [error, setError] = useState('');
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    try {
+      await api('/market/pro/profile', { method: 'PATCH', body: { locality, radiusKm: Number(radius), visitFeePaise: Math.round(Number(fee) * 100), available, bio } });
+      toast(t('Profile saved.', 'प्रोफ़ाइल सहेजी गई।', 'प्रोफाइल जतन झाले.'));
+      setError('');
+      await onSaved();
+    } catch (err) {
+      setError(errorText(err));
+    }
+  }
+  return (
+    <div className="profile-layout">
+      <form className="form-panel" onSubmit={save}>
+        <h2>{t('Service details', 'सेवा विवरण', 'सेवा तपशील')}</h2>
+        {error && <div className="form-error" role="alert">{error}</div>}
+        <label>{t('Base locality', 'मुख्य इलाका', 'मुख्य परिसर')}<select value={locality} onChange={(e) => setLocality(e.target.value)}>{summary.localities.map((l) => <option key={l.slug} value={l.slug}>{l.name}</option>)}</select></label>
+        <label>{t('Service radius (km)', 'सेवा दायरा (किमी)', 'सेवा त्रिज्या (किमी)')}<input type="number" min={1} max={50} value={radius} onChange={(e) => setRadius(e.target.value)} required /></label>
+        <label>{t('Visit and inspection fee (₹)', 'विज़िट व जाँच शुल्क (₹)', 'भेट व तपासणी शुल्क (₹)')}<input type="number" min={0} max={10000} value={fee} onChange={(e) => setFee(e.target.value)} required /></label>
+        <label>{t('About your work', 'आपके काम के बारे में', 'तुमच्या कामाबद्दल')}<textarea rows={4} maxLength={500} value={bio} onChange={(e) => setBio(e.target.value)} /></label>
+        <label className="toggle-row"><span><strong>{t('Available for jobs', 'काम के लिए उपलब्ध', 'कामासाठी उपलब्ध')}</strong><small>{t('When off, you do not appear in search.', 'बंद होने पर आप खोज में नहीं दिखेंगे।', 'बंद असताना तुम्ही शोधात दिसणार नाही.')}</small></span><input type="checkbox" checked={available} onChange={(e) => setAvailable(e.target.checked)} /></label>
+        <button className="btn btn-primary" type="submit">{t('Save profile', 'प्रोफ़ाइल सहेजें', 'प्रोफाइल जतन करा')} <Icon name="Check" size={16} /></button>
+      </form>
+      <div className="profile-side">
+        <div className="verification-panel">
+          <Icon name="ShieldCheck" size={28} />
+          <h3>{t('Verification status', 'सत्यापन स्थिति', 'पडताळणी स्थिती')}</h3>
+          <StatusBadge status={summary.application.status} />
+          {summary.skills.length > 0 ? (
+            <div style={{ marginTop: 14 }}>
+              {summary.skills.map((k) => (
+                <div className="admin-row" key={k.skill}>
+                  <div className="admin-row-main"><strong>{k.label}</strong>{k.reason && <small>{k.reason}</small>}</div>
+                  <StatusBadge status={k.outcome === 'Claimed' ? 'Submitted' : k.outcome} label={k.outcome === 'Claimed' ? 'Awaiting review' : k.outcome} />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p>{t('Upload identity and skill evidence through the application. A reviewer confirms each skill separately.', 'आवेदन में पहचान और कौशल प्रमाण अपलोड करें।', 'अर्जात ओळख व कौशल्य पुरावा अपलोड करा.')}</p>
+          )}
+          <Link className="btn btn-outline btn-small" href={`/${locale}/professional/application`}>{t('Open skill application', 'कौशल आवेदन खोलें', 'कौशल्य अर्ज उघडा')}</Link>
+        </div>
+        <div className="verification-panel soft">
+          <Icon name="Star" size={25} />
+          <h3>{t('Your trust score', 'आपका भरोसा अंक', 'तुमचे विश्वास गुण')}</h3>
+          <strong className="trust-score">{summary.trust.value.toFixed(1)} <small>/ 5.0</small></strong>
+          <p>{summary.trust.isNew ? t('You start at a neutral 3.5 until genuine customer reviews arrive, so being new never counts against you.', 'असली समीक्षाओं तक आप तटस्थ 3.5 से शुरू करते हैं।', 'खरे अभिप्राय येईपर्यंत तुम्ही तटस्थ 3.5 पासून सुरू करता.') : t(`Based on ${summary.trust.label}, blended with a neutral starting point.`, `${summary.trust.label} पर आधारित।`, `${summary.trust.label} वर आधारित.`)}</p>
+        </div>
+      </div>
+    </div>
+  );
+}

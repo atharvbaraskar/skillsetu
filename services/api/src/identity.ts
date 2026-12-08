@@ -1,3 +1,4 @@
+import {verification} from './verification.ts';
 import { onboarding, OnboardingError } from './onboarding.ts';
 import type { EvidenceStore } from './evidence.ts';
 import express from 'express';
@@ -14,6 +15,8 @@ import {
   totpStep,
 } from './security.ts';
 import type { Delivery } from './provider.ts';
+import { marketplace } from './marketplace.ts';
+import type { Brain } from './brain.ts';
 
 const email = z
   .email()
@@ -30,6 +33,8 @@ export interface IdentityConfig {
   key: Buffer;
   delivery: Delivery;
   evidence?: EvidenceStore;
+  brain?: Brain;
+  peekMailbox?: (destination: string) => { channel: string; code: string; expiresAt: number } | undefined;
   webOrigin: string;
   staffOrigin: string;
   secure: boolean;
@@ -126,6 +131,9 @@ export async function identity(config: IdentityConfig) {
   );
   if (config.evidence)
     router.use('/onboarding', onboarding(pool, config.evidence, key, actor));
+  router.use('/verification',verification(pool,actor,sessionKey));
+  if (config.brain)
+    router.use('/market', marketplace({ pool, key, brain: config.brain, actor, peekMailbox: config.peekMailbox }));
   router.post('/register', async (req, res) => {
     if (staff(req)) throw new HttpError(403, 'role_denied');
     const data = z

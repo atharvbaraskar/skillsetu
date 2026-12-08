@@ -15,7 +15,13 @@ try {
     } = await db.query(
       "SELECT to_regnamespace('onboarding') AS live,to_regnamespace('onboarding_archived') AS archive",
     );
-    if (['down', 'down-onboarding'].includes(process.argv[2])) {
+    const {rows:[review]}=await db.query("SELECT to_regnamespace('verification') AS live,to_regnamespace('verification_archived') AS archive");
+    const {rows:[market]}=await db.query("SELECT to_regnamespace('marketplace') AS live,to_regnamespace('marketplace_archived') AS archive");
+    if (['down','down-onboarding','down-verification','down-marketplace'].includes(process.argv[2])) {
+      if(market.live) await db.query(await readFile('infra/migrations/004_marketplace.down.sql','utf8'));
+      if(process.argv[2]==='down-marketplace')return;
+      if(review.live) await db.query(await readFile('infra/migrations/003_verification.down.sql','utf8'));
+      if(process.argv[2]==='down-verification')return;
       if (onboard.live)
         await db.query(
           await readFile('infra/migrations/002_onboarding.down.sql', 'utf8'),
@@ -57,6 +63,14 @@ try {
       await db.query(
         await readFile('infra/migrations/002_onboarding.up.sql', 'utf8'),
       );
+    if (!review.live && review.archive) {
+      await db.query('ALTER SCHEMA verification_archived RENAME TO verification');
+      await db.query('GRANT USAGE ON SCHEMA verification TO skillsetu_v2_app');
+    } else if (!review.live) await db.query(await readFile('infra/migrations/003_verification.up.sql','utf8'));
+    if (!market.live && market.archive) {
+      await db.query('ALTER SCHEMA marketplace_archived RENAME TO marketplace');
+      await db.query('GRANT USAGE ON SCHEMA marketplace TO skillsetu_v2_app');
+    } else if (!market.live) await db.query(await readFile('infra/migrations/004_marketplace.up.sql','utf8'));
   });
   console.log('Identity migration complete');
 } catch {

@@ -1,5 +1,28 @@
 # SkillSetu 2.0 project state
 
+## 9 December 2026 — UI alignment and working marketplace (feat/phase-5-staff-verification working tree)
+
+The web and staff apps now use the Review-2 prototype's design (teal and cream, Manrope and DM Sans), shared through `packages/ui` (`skillsetu.css`, `kit.tsx`, `icons.tsx`, `api.ts`). The phases 3 and 4 identity, onboarding and verification APIs were kept unchanged. A marketplace slice was added around them to match the Phase-I report (FR-05 to FR-10, FR-17, FR-19, FR-22, FR-23, FR-25 to FR-31, FR-36, FR-37, FR-39 and FR-40):
+
+- **AI-03**: multilingual problem-to-trade service (`services/ai`) with safety guidance and fallback to manual trade selection.
+- **Matching**: explainable `match-v1` ranking over human-approved, skill-specific eligibility only.
+- **Bookings**: a database-enforced state machine (Requested, Accepted, Declined, InProgress, Completed, Closed, Cancelled, Disputed), a double-booking guard, idempotent creation, a 4-digit start code at the door, extra work that needs customer approval, an itemised bill, cash or simulated UPI payment, one review per paid job and staff dispute resolution.
+- **Professional workspace**: summary, jobs and service profile.
+- **Staff console**: TOTP sign-in, overview, verification queue and decisions, bookings and directory.
+- **Migration 004** (`marketplace` schema) with a preserving rollback, plus a development-only demo seed and mailbox.
+
+**Verified in a Linux container on PostgreSQL 16 and PostGIS 3:**
+
+- lint (0 warnings), type checks, unit tests (API 5, AI 12), both existing PostGIS integration suites
+- the 14-step marketplace flow (`tests/marketplace/flow.mjs`)
+- 5 public Playwright tests, including axe on 8 pages
+- 2 staff preview tests
+- Next and Vite production builds
+
+Not yet verified on the Windows Docker stack. Payments are simulated; no gateway is connected. AI-01, AI-02, AI-04 and live tracking are not implemented. See DEMO_SCRIPT.md for how to run it.
+
+## Earlier record
+
 Phases 0 through 3 are integrated. PR #22 delivered the foundation. PR #32 delivered 69 verified public pages in three languages and included the Phase 3 changes.
 
 Phase 3 was separately approved. PR #33 merged into the Phase 2 branch. The reviewed PR #32 then merged into main at 23d3275 with a file tree identical to the verified Phase 3 commit acf57f4. Customer and professional registration, email and phone verification, password reset, revocable sessions and staff TOTP are implemented locally. OTP delivery uses a private development mailbox. Staff accounts require the provisioning CLI.

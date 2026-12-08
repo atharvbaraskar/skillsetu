@@ -1,0 +1,118 @@
+{"text": "My ceiling fan is making a grinding noise", "trade": "electrician", "language": "en"}
+{"text": "The switchboard in the bedroom is sparking", "trade": "electrician", "language": "en"}
+{"text": "Lights keep flickering and the MCB trips every evening", "trade": "electrician", "language": "en"}
+{"text": "Need a new socket installed near the TV", "trade": "electrician", "language": "en"}
+{"text": "There is no power in two rooms but the rest of the house is fine", "trade": "electrician", "language": "en"}
+{"text": "Fan regulator not working, fan runs only at full speed", "trade": "electrician", "language": "en"}
+{"text": "pankha bahut slow chal raha hai", "trade": "electrician", "language": "hinglish"}
+{"text": "switch board mein se chingari nikal rahi hai", "trade": "electrician", "language": "hinglish"}
+{"text": "ghar ki wiring purani hai, light baar baar jaati hai", "trade": "electrician", "language": "hinglish"}
+{"text": "मेरा पंखा नहीं चल रहा है", "trade": "electrician", "language": "hi"}
+{"text": "स्विच दबाने पर करंट लगता है", "trade": "electrician", "language": "hi"}
+{"text": "बेडरूम की लाइट बार बार बंद हो जाती है", "trade": "electrician", "language": "hi"}
+{"text": "माझ्या घरातील पंखा चालत नाही", "trade": "electrician", "language": "mr"}
+{"text": "स्विचमधून ठिणगी येत आहे", "trade": "electrician", "language": "mr"}
+{"text": "स्वयंपाकघरातील दिवा लागत नाही", "trade": "electrician", "language": "mr"}
+{"text": "Kitchen tap is leaking all the time", "trade": "plumber", "language": "en"}
+{"text": "The bathroom drain is blocked and water is not going down", "trade": "plumber", "language": "en"}
+{"text": "Toilet flush keeps running after use", "trade": "plumber", "language": "en"}
+{"text": "Water pipe under the sink is dripping", "trade": "plumber", "language": "en"}
+{"text": "Low water pressure in the shower", "trade": "plumber", "language": "en"}
+{"text": "The overhead water tank is overflowing", "trade": "plumber", "language": "en"}
+{"text": "kitchen sink ke niche se pani leak ho raha hai", "trade": "plumber", "language": "hinglish"}
+{"text": "bathroom ka nal tapak raha hai", "trade": "plumber", "language": "hinglish"}
+{"text": "nali block ho gayi hai, paani bhar gaya", "trade": "plumber", "language": "hinglish"}
+{"text": "रसोई का नल टपक रहा है", "trade": "plumber", "language": "hi"}
+{"text": "बाथरूम की नाली जाम हो गई है", "trade": "plumber", "language": "hi"}
+{"text": "टॉयलेट का फ्लश काम नहीं कर रहा", "trade": "plumber", "language": "hi"}
+{"text": "माझ्या घरातील नळातून पाणी गळत आहे", "trade": "plumber", "language": "mr"}
+{"text": "बाथरूमचा पाईप गळत आहे", "trade": "plumber", "language": "mr"}
+{"text": "संडास तुंबले आहे", "trade": "plumber", "language": "mr"}
+{"text": "The bedroom door does not close properly", "trade": "carpenter", "language": "en"}
+{"text": "Cupboard hinge is broken and the door is hanging", "trade": "carpenter", "language": "en"}
+{"text": "Need a wooden shelf fixed on the wall", "trade": "carpenter", "language": "en"}
+{"text": "Drawer of the study table is stuck", "trade": "carpenter", "language": "en"}
+{"text": "Wardrobe door is loose", "trade": "carpenter", "language": "en"}
+{"text": "Chair leg is broken, need wood repair", "trade": "carpenter", "language": "en"}
+{"text": "darwaza band nahi ho raha", "trade": "carpenter", "language": "hinglish"}
+{"text": "almari ka handle toot gaya", "trade": "carpenter", "language": "hinglish"}
+{"text": "bed ki lakdi toot gayi hai, furniture repair chahiye", "trade": "carpenter", "language": "hinglish"}
+{"text": "दरवाज़ा ठीक से बंद नहीं होता", "trade": "carpenter", "language": "hi"}
+{"text": "अलमारी का कब्जा टूट गया है", "trade": "carpenter", "language": "hi"}
+{"text": "लकड़ी की कुर्सी टूट गई है", "trade": "carpenter", "language": "hi"}
+{"text": "कपाटाची बिजागरी तुटली आहे", "trade": "carpenter", "language": "mr"}
+{"text": "दाराची कडी अडकते", "trade": "carpenter", "language": "mr"}
+{"text": "लाकडी खुर्ची तुटली आहे", "trade": "carpenter", "language": "mr"}
+{"text": "Want to repaint the living room walls", "trade": "painter", "language": "en"}
+{"text": "Paint is peeling off the bedroom wall", "trade": "painter", "language": "en"}
+{"text": "Need putty and primer before painting the new flat", "trade": "painter", "language": "en"}
+{"text": "Interior painting for a 2BHK", "trade": "painter", "language": "en"}
+{"text": "Damp patches on the wall need fresh paint", "trade": "painter", "language": "en"}
+{"text": "Whitewash for the whole house before Diwali", "trade": "painter", "language": "en"}
+{"text": "ghar ko rang karwana hai", "trade": "painter", "language": "hinglish"}
+{"text": "deewar ka paint utar raha hai, painter chahiye", "trade": "painter", "language": "hinglish"}
+{"text": "दीवार का पेंट उखड़ रहा है", "trade": "painter", "language": "hi"}
+{"text": "पूरे घर की पुताई करवानी है", "trade": "painter", "language": "hi"}
+{"text": "कमरे का रंग बदलना है", "trade": "painter", "language": "hi"}
+{"text": "भिंतीचा रंग निघत आहे", "trade": "painter", "language": "mr"}
+{"text": "घराचे रंगकाम करायचे आहे", "trade": "painter", "language": "mr"}
+{"text": "भिंतीला पोपडे आले आहेत, रंग द्यायचा आहे", "trade": "painter", "language": "mr"}
+{"text": "My split AC is running but not cooling properly", "trade": "ac-technician", "language": "en"}
+{"text": "AC is making a loud noise from the outdoor unit", "trade": "ac-technician", "language": "en"}
+{"text": "Water is dripping from the indoor AC unit", "trade": "ac-technician", "language": "en"}
+{"text": "Need AC servicing before summer", "trade": "ac-technician", "language": "en"}
+{"text": "Window AC needs gas refill", "trade": "ac-technician", "language": "en"}
+{"text": "Air conditioner not turning on", "trade": "ac-technician", "language": "en"}
+{"text": "AC thandi hawa nahi de raha", "trade": "ac-technician", "language": "hinglish"}
+{"text": "ac ka cooling kam ho gaya hai", "trade": "ac-technician", "language": "hinglish"}
+{"text": "एसी ठंडा नहीं कर रहा है", "trade": "ac-technician", "language": "hi"}
+{"text": "एसी से पानी टपक रहा है", "trade": "ac-technician", "language": "hi"}
+{"text": "एसी की कूलिंग बहुत कम है", "trade": "ac-technician", "language": "hi"}
+{"text": "एसी थंड हवा देत नाही", "trade": "ac-technician", "language": "mr"}
+{"text": "एसीमधून पाणी गळत आहे", "trade": "ac-technician", "language": "mr"}
+{"text": "एसीचा थंडावा कमी झाला आहे", "trade": "ac-technician", "language": "mr"}
+{"text": "My fridge is not cooling", "trade": "appliance-technician", "language": "en"}
+{"text": "Washing machine is leaking water", "trade": "appliance-technician", "language": "en"}
+{"text": "Microwave stopped heating food", "trade": "appliance-technician", "language": "en"}
+{"text": "Geyser is not heating water", "trade": "appliance-technician", "language": "en"}
+{"text": "RO water purifier needs service", "trade": "appliance-technician", "language": "en"}
+{"text": "Mixer grinder jar is not spinning", "trade": "appliance-technician", "language": "en"}
+{"text": "fridge mein cooling nahi ho rahi", "trade": "appliance-technician", "language": "hinglish"}
+{"text": "washing machine ka drum ghoom nahi raha", "trade": "appliance-technician", "language": "hinglish"}
+{"text": "फ्रिज ठंडा नहीं कर रहा", "trade": "appliance-technician", "language": "hi"}
+{"text": "वॉशिंग मशीन से पानी लीक हो रहा है", "trade": "appliance-technician", "language": "hi"}
+{"text": "गीजर गरम नहीं हो रहा", "trade": "appliance-technician", "language": "hi"}
+{"text": "फ्रीज थंड होत नाही", "trade": "appliance-technician", "language": "mr"}
+{"text": "वॉशिंग मशीन चालत नाही", "trade": "appliance-technician", "language": "mr"}
+{"text": "मिक्सर चालू होत नाही", "trade": "appliance-technician", "language": "mr"}
+{"text": "My bike is not starting in the morning", "trade": "mechanic", "language": "en"}
+{"text": "Scooter tyre has a puncture", "trade": "mechanic", "language": "en"}
+{"text": "Car brakes are making a squeaking sound", "trade": "mechanic", "language": "en"}
+{"text": "Motorcycle chain is loose", "trade": "mechanic", "language": "en"}
+{"text": "Need an oil change for my scooter", "trade": "mechanic", "language": "en"}
+{"text": "Car engine overheating", "trade": "mechanic", "language": "en"}
+{"text": "bike ka self start kaam nahi kar raha", "trade": "mechanic", "language": "hinglish"}
+{"text": "gaadi ka tyre puncture ho gaya", "trade": "mechanic", "language": "hinglish"}
+{"text": "मेरी बाइक स्टार्ट नहीं हो रही", "trade": "mechanic", "language": "hi"}
+{"text": "स्कूटर का टायर पंक्चर हो गया", "trade": "mechanic", "language": "hi"}
+{"text": "गाड़ी के ब्रेक ठीक से नहीं लग रहे", "trade": "mechanic", "language": "hi"}
+{"text": "माझी दुचाकी सुरू होत नाही", "trade": "mechanic", "language": "mr"}
+{"text": "गाडीचा टायर पंक्चर झाला", "trade": "mechanic", "language": "mr"}
+{"text": "गाडीचे ब्रेक नीट लागत नाहीत", "trade": "mechanic", "language": "mr"}
+{"text": "There is a big crack in the bedroom wall plaster", "trade": "mason", "language": "en"}
+{"text": "Bathroom floor tiles are broken", "trade": "mason", "language": "en"}
+{"text": "Need cement work for the compound wall", "trade": "mason", "language": "en"}
+{"text": "Kitchen tiles need re-grouting", "trade": "mason", "language": "en"}
+{"text": "Brick wall near the gate collapsed partially", "trade": "mason", "language": "en"}
+{"text": "Terrace needs waterproofing and plaster repair", "trade": "mason", "language": "en"}
+{"text": "deewar mein darar aa gayi hai, plaster karwana hai", "trade": "mason", "language": "hinglish"}
+{"text": "floor ki tile toot gayi", "trade": "mason", "language": "hinglish"}
+{"text": "दीवार में दरार आ गई है", "trade": "mason", "language": "hi"}
+{"text": "बाथरूम की टाइल टूट गई है", "trade": "mason", "language": "hi"}
+{"text": "सीमेंट का प्लास्टर गिर रहा है", "trade": "mason", "language": "hi"}
+{"text": "भिंतीला तडा गेला आहे", "trade": "mason", "language": "mr"}
+{"text": "फरशी तुटली आहे", "trade": "mason", "language": "mr"}
+{"text": "विटांची भिंत दुरुस्त करायची आहे", "trade": "mason", "language": "mr"}
+{"text": "Something is wrong at home, please help", "trade": null, "language": "en"}
+{"text": "Gas smell in the kitchen near the cylinder", "trade": null, "language": "en"}
+{"text": "kuch kharab ho gaya hai", "trade": null, "language": "hinglish"}

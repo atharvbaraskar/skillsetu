@@ -1,13 +1,15 @@
 import {expect,test} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-test('a symptom opens a relevant guide and the language switch preserves it', async ({page},info)=>{
+test('a described problem opens matching, and trade guides switch language', async ({page},info)=>{
   await page.goto('/en');
-  await page.getByLabel('What needs fixing?').fill('kitchen tap leaking');
-  await page.getByRole('button',{name:'Find a guide'}).click();
-  await page.getByRole('status').getByRole('link',{name:'Plumbing'}).click();
-  await expect(page).toHaveURL(/\/en\/services\/plumber$/);
-  await page.getByRole('link',{name:'मराठी',exact:true}).click();
+  await page.getByLabel('Describe your problem').fill('kitchen tap leaking');
+  await page.getByRole('button',{name:'Find help'}).click();
+  await expect(page).toHaveURL(/\/en\/find\?q=kitchen/);
+  await expect(page.getByLabel('Describe your problem')).toHaveValue('kitchen tap leaking');
+  await page.goto('/en/services/plumber');
+  await page.getByRole('button',{name:'Toggle navigation'}).click();
+  await page.getByRole('link',{name:'मरा',exact:true}).click();
   await expect(page.locator('html')).toHaveAttribute('lang','mr');
   await expect(page.getByRole('heading',{level:1})).toHaveText('नळकाम');
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href',/\/mr\/services\/plumber$/);
@@ -18,12 +20,12 @@ test('a symptom opens a relevant guide and the language switch preserves it', as
 });
 
 test('pages have usable landmarks, contrast, titles and language at mobile width',async ({page})=>{
-  for(const path of ['/en','/hi/services','/mr/services/carpenter','/en/privacy','/hi/help']){
+  for(const path of ['/en','/hi/services','/mr/services/carpenter','/en/privacy','/hi/help','/en/find','/en/account','/en/how-it-works']){
     await page.goto(path);
     await expect(page.locator('main h1')).toHaveCount(1);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
     const {violations}=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
-    expect(violations.map(v=>v.id+' '+v.nodes.map(n=>n.target))).toEqual([]);
+    expect(violations.map(v=>path+' '+v.id+' '+v.nodes.map(n=>n.target))).toEqual([]);
   }
 });
 
@@ -49,16 +51,22 @@ test('index, error and offline paths',async ({page,context,request})=>{
   await expect(page.getByText('You’re offline. Reconnect and reload to read the guides.')).toBeVisible();
 });
 
-test('localized account forms expose both registration roles and password recovery', async ({page}) => {
+test('account page offers both roles, verification and password recovery', async ({page}) => {
   await page.goto('/en/account');
-  await page.getByRole('button', {name:'Create account',exact:true}).click();
-  await expect(page.getByLabel('Account type')).toHaveValue('customer');
-  await page.getByLabel('Account type').selectOption('professional');
+  await page.getByRole('tab', {name:'Create account'}).click();
+  await expect(page.getByRole('button',{name:'Customer'})).toHaveAttribute('aria-pressed','true');
+  await page.getByRole('button',{name:'Professional'}).click();
+  await expect(page.getByRole('button',{name:'Professional'})).toHaveAttribute('aria-pressed','true');
   await expect(page.getByRole('checkbox')).not.toBeChecked();
-  await page.getByRole('button',{name:'Reset password',exact:true}).click();
-  await expect(page.getByLabel('Six-digit code')).toBeVisible();
-  await expect(page.getByRole('button',{name:'Send code'})).toBeVisible();
+  await page.getByRole('tab', {name:'Log in'}).click();
+  await page.getByRole('button',{name:'Forgot password?'}).click();
+  await expect(page.getByRole('button',{name:'Send reset code'})).toBeVisible();
   await page.goto('/mr/account');
-  await expect(page.getByRole('heading',{level:1})).toHaveText('तुमचे खाते');
+  await expect(page.getByRole('heading',{level:1})).toHaveText('पुन्हा स्वागत आहे.');
   await expect(page.getByLabel('पासवर्ड')).toBeVisible();
+});
+
+test('staff entry is not linked from the public site', async ({page}) => {
+  await page.goto('/en');
+  expect(await page.locator('a[href*="5174"]').count()).toBe(0);
 });

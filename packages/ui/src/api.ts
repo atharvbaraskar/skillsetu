@@ -1,0 +1,72 @@
+// Browser client for the SkillSetu API. Session cookies are HTTP-only and sent
+// with credentials; state-changing requests carry the CSRF marker header the
+// API requires.
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly reason: string,
+  ) {
+    super(reason);
+  }
+}
+export type Api = <T = unknown>(path: string, options?: { method?: string; body?: unknown }) => Promise<T>;
+
+export function createApi(origin: string): Api {
+  const base = origin.replace(/\/$/, '') + '/api/v1/auth';
+  return async function api<T>(path: string, options: { method?: string; body?: unknown } = {}) {
+    const method = options.method ?? (options.body === undefined ? 'GET' : 'POST');
+    let response: Response;
+    try {
+      response = await fetch(base + path, {
+        method,
+        credentials: 'include',
+        headers: method === 'GET' ? {} : { 'Content-Type': 'application/json', 'X-SkillSetu-Request': '1' },
+        body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      });
+    } catch {
+      throw new ApiError(0, 'network');
+    }
+    const text = await response.text();
+    let payload: unknown = null;
+    try {
+      payload = text ? JSON.parse(text) : null;
+    } catch {
+      payload = null;
+    }
+    if (!response.ok) throw new ApiError(response.status, (payload as { error?: string } | null)?.error ?? 'request_failed');
+    return payload as T;
+  };
+}
+
+const messages: Record<string, string> = {
+  network: 'Cannot reach the SkillSetu service. Check that the API is running and try again.',
+  invalid_credentials: 'Email, password or code is not right. Check the details and try again.',
+  try_later: 'Too many attempts. Please wait a few minutes and try again.',
+  invalid_request: 'Some details are missing or not in the right format.',
+  role_denied: 'This account cannot do that.',
+  origin_denied: 'Open SkillSetu from http://127.0.0.1 (not localhost) so the secure session works.',
+  slot_taken: 'This professional already has a job at that time. Pick another time or professional.',
+  slot_out_of_range: 'Choose a time at least 30 minutes from now and within 30 days.',
+  slot_required: 'Choose a date and time for the visit.',
+  professional_not_eligible: 'This professional is not verified for that trade.',
+  professional_unavailable: 'This professional is not taking jobs right now.',
+  booking_state: 'This booking has already moved on. Refreshing the latest status.',
+  items_pending: 'Approve or decline the extra work before paying.',
+  wrong_code: 'That start code does not match. Ask the customer to read it again.',
+  too_many_attempts: 'Too many wrong codes. Ask the customer to contact support.',
+  review_not_allowed: 'A review can be left once, after a paid job.',
+  unknown_locality: 'Choose a locality from the list.',
+  case_locked: 'This application is already with the reviewers.',
+  version_conflict: 'This page is out of date. Refresh and try again.',
+  decision_conflict: 'Someone else updated this case. Refresh and try again.',
+  invalid_decision: 'Every skill needs an outcome and a reason.',
+  unavailable: 'The service is temporarily unavailable. Try again shortly.',
+};
+export function errorText(error: unknown) {
+  if (error instanceof ApiError) return messages[error.reason] ?? 'Something went wrong (' + error.reason + '). Please try again.';
+  return 'Something went wrong. Please try again.';
+}
+export const rupees = (paise: number) =>
+  '₹' + (paise / 100).toLocaleString('en-IN', { minimumFractionDigits: paise % 100 ? 2 : 0, maximumFractionDigits: 2 });
+export const dateTime = (iso: string) =>
+  new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });

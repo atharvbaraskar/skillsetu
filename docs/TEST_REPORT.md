@@ -48,3 +48,21 @@ Windows Chromium passed both foundation browser tests and all four public tests,
 Both real PostGIS integration scenarios passed locally. The onboarding scenario exercised stale draft writes, invalid signatures, infected and unavailable scanner responses using a test adapter, per-skill video requirements, session-bound grants, rejection of another professional and finance access, restricted reviewer access before submission, resubmission, durable jobs and preserving rollback. A custom-format v2 database backup was saved outside Git before migration. The local scanner and private bucket setup started successfully.
 
 The live Chromium flow passed against local Compose. It signed in with verified synthetic contacts, saved a professional draft, uploaded photo and ID fixtures plus a generated MP4 through ClamAV and MinIO, downloaded matching document bytes through a signed session-bound path, received HTTP 403 for anonymous object access and reloaded the Submitted case. The first test attempts exposed an ambiguous checkbox selector during step changes and an intermittently overlong synthetic phone fixture. Both were corrected before the successful rerun.
+
+## UI alignment and marketplace slice, 9 December 2026
+
+These checks ran in a Linux container with PostgreSQL 16 and PostGIS 3. They have not yet been rerun on the Windows Docker stack.
+
+| Check | Result |
+|---|---|
+| `npm run lint` | 0 errors, 0 warnings |
+| `npm run typecheck` | passed (all workspaces and tests) |
+| `npm test` | contracts 1/1; API health and matching 5/5 |
+| Identity and onboarding PostGIS integration suites | 2/2 passed with migration 004 present, including the preserving rollbacks |
+| `tests/marketplace/flow.mjs` against a live API, AI service and demo seed | 14/14: Marathi and English interpretation, locality hint, eligible-only ranking, pending applicant excluded, visitor booking refused, idempotent booking, double-booking refused, address hidden before acceptance, role isolation, wrong start code refused, extra work blocks payment until approved, payment closes the job, one review only, invalid transition refused |
+| AI service | 12/12 unit tests; ruff and ruff S clean; held-out top-1 0.917 and top-3 0.979 (48 cases) |
+| Public Playwright suite | 5/5, including axe WCAG 2.2 AA on 8 pages at 390 px width |
+| Staff preview Playwright suite | 2/2 |
+| Builds | Next.js (96 static pages) and Vite admin build both succeeded |
+
+With the AI service stopped, `/market/interpret` returned `available:false` and the trade list. The page then falls back to manual trade selection.

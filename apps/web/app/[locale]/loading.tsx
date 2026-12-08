@@ -1,10 +1,6 @@
 'use client';
-import {useParams} from 'next/navigation';
-import {Feedback} from '@skillsetu/ui/feedback';
-import {isLocale, translator} from '../../content/catalog';
+import {Skeleton} from '@skillsetu/ui/kit';
 
 export default function Loading() {
-  const {locale} = useParams<{locale:string}>();
-  const t = translator(isLocale(locale) ? locale : 'en');
-  return <main id="main"><Feedback state="loading" title={t('Loading SkillSetu…','स्किलसेतु लोड हो रहा है…','स्किलसेतू उघडत आहे…')} /></main>;
+  return <div className="dashboard-page"><Skeleton lines={4}/></div>;
 }
