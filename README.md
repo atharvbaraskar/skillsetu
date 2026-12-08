@@ -87,3 +87,15 @@ npx.cmd playwright test -c playwright.public.config.ts
 ```
 
 The public browser suite uses the built web app on loopback port 55176. It covers guide search, translated routes, accessible page samples, responsive width, offline navigation and sitemap/404 behavior. Owner-supplied grievance contact details, operating terms, fees and policy/legal review are required before a transactional launch. [Official DPDP rules and enforcement timeline](https://www.meity.gov.in/documents/act-and-policies/digital-personal-data-protection-rules-2025-gDOxUjMtQWa?pageTitle=Digital-Personal-Data-Protection-Rules-2025)
+
+## Phase 3 local accounts
+
+Run the following from the v2 root. On an existing v2 stack, back up the v2 database before upgrading. The migration runs as a one-shot Compose service.
+
+~~~powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/init-local.ps1
+docker compose -p skillsetu_v2 up -d --build --wait
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-identity.ps1
+~~~
+
+Open http://127.0.0.1:3000/en/account for a customer or professional account and http://127.0.0.1:5174 for staff. The API readiness URL is http://127.0.0.1:4100/api/v1/ready. See [identity operations](docs/PHASE_3_AUTH.md) for local OTP delivery, staff provisioning, test isolation and secure deployment requirements.

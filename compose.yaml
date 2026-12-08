@@ -37,11 +37,35 @@ services:
       interval: 5s
       timeout: 3s
       retries: 12
+  migrate:
+    build: {context: ., target: api}
+    command: ['node','services/api/dist/migrate.mjs']
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      PGHOST: db
+      PGDATABASE: skillsetu_v2
+      PGUSER: skillsetu_v2
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Run scripts/init-local.ps1}
+      RUNTIME_DB_PASSWORD: ${RUNTIME_DB_PASSWORD:?Run scripts/init-identity.ps1}
   api:
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    environment:
+      PGHOST: db
+      PGDATABASE: skillsetu_v2
+      PGUSER: skillsetu_v2_app
+      PGPASSWORD: ${RUNTIME_DB_PASSWORD:?Run scripts/init-identity.ps1}
+      AUTH_KEY: ${AUTH_KEY:?Run scripts/init-identity.ps1}
+      WEB_ORIGIN: http://127.0.0.1:3000
+      STAFF_ORIGIN: http://127.0.0.1:5174
+      NODE_ENV: development
+      OTP_PROVIDER: local-mailbox
+    tmpfs: [/tmp]
     build: {context: ., target: api}
     ports: ['127.0.0.1:4100:4100']
     healthcheck:
-      test: ['CMD','node','-e',"fetch('http://127.0.0.1:4100/api/v1/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      test: ['CMD','node','-e',"fetch('http://127.0.0.1:4100/api/v1/ready').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
       interval: 10s
       timeout: 5s
       retries: 6

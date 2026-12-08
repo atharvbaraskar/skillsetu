@@ -33,3 +33,11 @@ All seven hosted jobs passed for implementation commit `190e6bc`, including both
 Local Docker Desktop restart succeeded, but Windows could not launch Buildx because system resources were insufficient. The local Phase 2 web image and Compose rollout remain unverified.
 
 On the subsequent retry, the isolated v2 web image built successfully with COMPOSE_PARALLEL_LIMIT=1. Compose reported admin, ai, api, db, redis, storage and web healthy. Requests to /en, /mr/services/plumber and /sitemap.xml returned HTTP 200 from the container on port 3000.
+
+## Phase 3 identity and data foundation
+
+The integration suite created a disposable PostgreSQL 16/PostGIS cluster, applied the migration twice, ran the HTTP identity lifecycle, and exercised down/up while retaining the test account. It checked verified contact requirements, challenge replay, staff origin separation, mandatory TOTP, staff code replay, password-reset revocation, logout, throttling and audit-table permissions. All credentials and contact fixtures were generated for the run.
+
+Before local migration, a custom-format v2 backup was saved under the Windows user profile outside Git. A separate restore database accepted the backup with pg_restore --exit-on-error and reported PostGIS 3.5. The migrator completed and the restricted API /ready endpoint returned HTTP 200. Local delivery uses a test mailbox. Staging delivery, cross-device provider performance and production hardening remain open.
+
+Windows Chromium passed both foundation browser tests and all four public tests, including the account form and Marathi account page. The Windows Next.js build initially exhausted memory. A single prerender worker completed all 78 generated pages. All seven hosted jobs passed at e495283, including the real PostGIS integration scenario on Node 22 and 24.

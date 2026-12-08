@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./account": "./src/account.tsx",
     "./feedback": "./src/feedback.tsx",
     "./tokens.css": "./src/tokens.css"
   },
