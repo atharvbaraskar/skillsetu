@@ -8,6 +8,11 @@ export interface Account {
   role: 'customer' | 'professional' | string;
   display_name: string;
 }
+/** A Pune locality the customer chose. Only the public locality is kept, never GPS coordinates. */
+export interface Place {
+  slug: string;
+  name: string;
+}
 interface Session {
   api: Api;
   apiOrigin: string;
@@ -17,13 +22,36 @@ interface Session {
   refresh: () => Promise<Account | null>;
   logout: () => Promise<void>;
   t: (en: string, hi: string, mr: string) => string;
+  place: Place | null;
+  /** True once the saved locality has been read from this browser. */
+  placeReady: boolean;
+  setPlace: (place: Place | null) => void;
+  pickerOpen: boolean;
+  openPicker: (open: boolean) => void;
 }
 const SessionContext = createContext<Session | null>(null);
+const PLACE_KEY = 'skillsetu.locality';
+
+function readPlace(): Place | null {
+  try {
+    const raw = window.localStorage.getItem(PLACE_KEY);
+    if (!raw) return null;
+    const value = JSON.parse(raw) as Partial<Place>;
+    if (typeof value.slug === 'string' && /^[a-z][a-z-]{1,39}$/.test(value.slug) && typeof value.name === 'string' && value.name.length <= 60)
+      return { slug: value.slug, name: value.name };
+  } catch {
+    // Storage blocked (private mode, policy) or corrupt value: start without a locality.
+  }
+  return null;
+}
 
 export function SessionProvider({ apiOrigin, locale, children }: { apiOrigin: string; locale: Locale; children: ReactNode }) {
   const api = useMemo(() => createApi(apiOrigin), [apiOrigin]);
   const [account, setAccount] = useState<Account | null>(null);
   const [ready, setReady] = useState(false);
+  const [place, setPlaceState] = useState<Place | null>(null);
+  const [placeReady, setPlaceReady] = useState(false);
+  const [pickerOpen, openPicker] = useState(false);
   const refresh = useCallback(async () => {
     try {
       const me = await api<Account>('/me');
@@ -43,15 +71,32 @@ export function SessionProvider({ apiOrigin, locale, children }: { apiOrigin: st
       setAccount(null);
     }
   }, [api]);
+  const setPlace = useCallback((next: Place | null) => {
+    setPlaceState(next);
+    try {
+      if (next) window.localStorage.setItem(PLACE_KEY, JSON.stringify(next));
+      else window.localStorage.removeItem(PLACE_KEY);
+    } catch {
+      // Not persisted, but the choice still applies for this visit.
+    }
+  }, []);
   useEffect(() => {
     void refresh();
   }, [refresh]);
+  useEffect(() => {
+    setPlaceState(readPlace());
+    setPlaceReady(true);
+  }, []);
   useEffect(() => {
     if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production')
       navigator.serviceWorker.register('/sw.js').catch(() => undefined); // offline page only
   }, []);
   const t = useCallback((en: string, hi: string, mr: string) => (locale === 'hi' ? hi : locale === 'mr' ? mr : en), [locale]);
-  return <SessionContext.Provider value={{ api, apiOrigin, locale, account, ready, refresh, logout, t }}>{children}</SessionContext.Provider>;
+  return (
+    <SessionContext.Provider value={{ api, apiOrigin, locale, account, ready, refresh, logout, t, place, placeReady, setPlace, pickerOpen, openPicker }}>
+      {children}
+    </SessionContext.Provider>
+  );
 }
 
 export function useSession() {

@@ -48,31 +48,60 @@ interface Pro {
   visitFeePaise: number;
   jobsDone: number;
   trust: { value: number; label: string; isNew: boolean };
+  distanceKm: number | null;
+  coversArea: boolean | null;
 }
 
 export function VerifiedPros({ tradeNames }: { tradeNames: Record<string, string> }) {
-  const { api, locale, t } = useSession();
+  const { api, locale, t, place, placeReady, openPicker } = useSession();
   const [pros, setPros] = useState<Pro[] | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    api<{ professionals: Pro[] }>('/market/professionals')
-      .then((r) => setPros(r.professionals))
-      .catch(() => setFailed(true));
-  }, [api]);
+    if (!placeReady) return;
+    let live = true;
+    setPros(null);
+    setFailed(false);
+    api<{ professionals: Pro[] }>('/market/professionals' + (place ? '?locality=' + encodeURIComponent(place.slug) : ''))
+      .then((r) => live && setPros(r.professionals))
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+    };
+  }, [api, place, placeReady]);
+  const areaLine = (
+    <p className="place-line">
+      <Icon name="MapPin" size={15} />
+      {place ? (
+        <span>
+          {t('Showing professionals near', 'इनके पास के पेशेवर', 'यांच्या जवळचे व्यावसायिक')} <strong>{place.name}</strong>
+        </span>
+      ) : (
+        <span>{t('Choose your area to see who covers it first.', 'अपना इलाका चुनें ताकि पास वाले पहले दिखें।', 'तुमचा परिसर निवडा म्हणजे जवळचे आधी दिसतील.')}</span>
+      )}
+      <button type="button" className="link-button" onClick={() => openPicker(true)}>
+        {place ? t('Change area', 'इलाका बदलें', 'परिसर बदला') : t('Choose area', 'इलाका चुनें', 'परिसर निवडा')}
+      </button>
+    </p>
+  );
   if (failed)
     return (
       <EmptyState icon="AlertTriangle" title={t('Professionals could not load', 'पेशेवर लोड नहीं हुए', 'व्यावसायिक लोड झाले नाहीत')}>
         {t('Start the SkillSetu API to see verified professionals.', 'सत्यापित पेशेवर देखने के लिए API चालू करें।', 'सत्यापित व्यावसायिक पाहण्यासाठी API सुरू करा.')}
       </EmptyState>
     );
-  if (!pros) return <Skeleton lines={4} />;
+  if (!pros) return <>{areaLine}<Skeleton lines={4} /></>;
   if (!pros.length)
     return (
+      <>
+      {areaLine}
       <EmptyState icon="ShieldCheck" title={t('No verified professionals yet', 'अभी कोई सत्यापित पेशेवर नहीं', 'अद्याप सत्यापित व्यावसायिक नाहीत')}>
         {t('Professionals appear here only after a SkillSetu reviewer confirms their skills.', 'समीक्षक द्वारा कौशल की पुष्टि के बाद ही पेशेवर यहाँ दिखते हैं।', 'परीक्षकाने कौशल्याची खात्री केल्यानंतरच व्यावसायिक येथे दिसतात.')}
       </EmptyState>
+      </>
     );
   return (
+    <>
+    {areaLine}
     <div className="worker-grid">
       {pros.slice(0, 6).map((w, i) => {
         const trade = w.trades[0] ?? '';
@@ -108,6 +137,7 @@ export function VerifiedPros({ tradeNames }: { tradeNames: Record<string, string
                 <span>
                   <Icon name="MapPin" size={14} />
                   {w.localityName ?? 'Pune'}
+                  {w.distanceKm !== null && ` · ${w.distanceKm} km`}
                 </span>
                 <span>
                   <Icon name="BriefcaseBusiness" size={14} />
@@ -131,5 +161,6 @@ export function VerifiedPros({ tradeNames }: { tradeNames: Record<string, string
         );
       })}
     </div>
+    </>
   );
 }

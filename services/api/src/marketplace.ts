@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { transaction } from './database.ts';
 import { OnboardingError as ApiError } from './onboarding.ts';
 import type { Brain } from './brain.ts';
-import { MATCH_VERSION, WEIGHTS, rank, trustOf, type Candidate } from './matching.ts';
+import { MATCH_VERSION, WEIGHTS, distanceKm, rank, trustOf, type Candidate } from './matching.ts';
 import { tag } from './security.ts';
 
 type Actor = { id: string; role: string; display_name: string };
@@ -71,7 +71,8 @@ export function marketplace({ pool, key, brain, actor, peekMailbox }: MarketOpti
 
   // ---------- public ----------
   router.get('/catalog', async (_req, res) => {
-    const localities = await pool.query('SELECT slug,name,city FROM marketplace.localities ORDER BY name');
+    // Approximate public locality centres (no personal data) so the browser can pick the nearest area.
+    const localities = await pool.query('SELECT slug,name,city,lat,lng FROM marketplace.localities ORDER BY name');
     res.json({ trades: await catalog(), localities: localities.rows });
   });
 
@@ -171,17 +172,25 @@ export function marketplace({ pool, key, brain, actor, peekMailbox }: MarketOpti
   });
 
   router.get('/professionals', async (req, res) => {
-    const { trade } = z.strictObject({ trade: slug.optional() }).parse(req.query);
-    const filter = trade ? (await tradeSkills(trade)).map((s) => s.slug) : null;
+    const q = z.strictObject({ trade: slug.optional(), locality: slug.optional() }).parse(req.query);
+    const filter = q.trade ? (await tradeSkills(q.trade)).map((s) => s.slug) : null;
+    const place = await locality(q.locality);
     const { rows } = await pool.query(
       `SELECT d.*, (SELECT json_agg(json_build_object('slug',s.slug,'label',s.label,'trade',s.trade) ORDER BY s.label)
         FROM onboarding.skills s WHERE s.slug=ANY(d.skills)) AS skill_info
        FROM marketplace.professional_directory d WHERE $1::text[] IS NULL OR d.skills && $1::text[]
-       ORDER BY d.jobs_done DESC, d.display_name LIMIT 12`,
+       ORDER BY d.jobs_done DESC, d.display_name LIMIT 200`,
       [filter],
     );
+    const listed = rows.map((r) => {
+      const km = place && r.lat !== null && r.lng !== null ? distanceKm(place.lat, place.lng, r.lat, r.lng) : null;
+      return { r, km, covers: km !== null && km <= (r.radius_km ?? 8) };
+    });
+    // With an area chosen, professionals who cover it come first, then the nearest.
+    if (place) listed.sort((a, b) => Number(b.covers) - Number(a.covers) || (a.km ?? 1e9) - (b.km ?? 1e9) || b.r.jobs_done - a.r.jobs_done);
     res.json({
-      professionals: rows.map((r) => ({
+      locality: place ? { slug: place.slug, name: place.name } : null,
+      professionals: listed.slice(0, 12).map(({ r, km, covers }) => ({
         id: r.owner,
         name: r.display_name,
         initials: initials(r.display_name),
@@ -193,6 +202,8 @@ export function marketplace({ pool, key, brain, actor, peekMailbox }: MarketOpti
         visitFeePaise: r.visit_fee_paise ?? 29900,
         jobsDone: r.jobs_done,
         trust: trustOf(r.review_count, r.rating_sum),
+        distanceKm: km === null ? null : Math.round(km * 10) / 10,
+        coversArea: place ? covers : null,
       })),
     });
   });

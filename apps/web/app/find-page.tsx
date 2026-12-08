@@ -56,15 +56,15 @@ const examples = [
 const languageNames: Record<string, string> = { en: 'English', hi: 'Hindi', mr: 'Marathi', hinglish: 'Hinglish' };
 
 export function FindPage() {
-  const { api, account, locale, t } = useSession();
+  const { api, account, locale, t, place, placeReady, setPlace, openPicker } = useSession();
   const params = useSearchParams();
   const [catalog, setCatalog] = useState<{ trades: Trade[]; localities: Locality[] } | null>(null);
   const [text, setText] = useState(params.get('q') ?? '');
   const [interp, setInterp] = useState<Interpretation | null>(null);
   const [trade, setTrade] = useState<string>(params.get('trade') ?? '');
   const [skills, setSkills] = useState<string[]>([]);
-  const [locality, setLocality] = useState('');
-  const [gps, setGps] = useState<{ lat: number; lng: number } | null>(null);
+  // The area comes from the header location selector (session + localStorage), so it is shared site-wide.
+  const locality = place?.slug ?? '';
   const [match, setMatch] = useState<MatchResponse | null>(null);
   const [busy, setBusy] = useState<'interpret' | 'match' | null>(null);
   const [error, setError] = useState('');
@@ -76,14 +76,13 @@ export function FindPage() {
   }, [api]);
 
   const runMatch = useCallback(
-    async (tradeSlug: string, skillList: string[], place: string, coords: { lat: number; lng: number } | null, requestId?: string) => {
+    async (tradeSlug: string, skillList: string[], area: string, requestId?: string) => {
       if (!tradeSlug) return;
       setBusy('match');
       setError('');
       try {
         const body: Record<string, unknown> = { trade: tradeSlug, skills: skillList };
-        if (place) body.locality = place;
-        if (coords) Object.assign(body, coords);
+        if (area) body.locality = area;
         if (requestId) body.requestId = requestId;
         setMatch(await api<MatchResponse>('/market/match', { body }));
       } catch (e) {
@@ -106,28 +105,38 @@ export function FindPage() {
         setInterp(r);
         const nextTrade = r.available && r.trade ? r.trade : '';
         const nextSkills = r.skills?.map((s) => s.slug) ?? [];
-        const place = r.localityHint?.slug ?? locality;
-        if (r.localityHint) setLocality(r.localityHint.slug);
+        const area = r.localityHint?.slug ?? locality;
+        // "I live in Kothrud" in the text updates the shared area too, so the header stays in sync.
+        if (r.localityHint && r.localityHint.slug !== locality) setPlace(r.localityHint);
         setTrade(nextTrade);
         setSkills(nextSkills);
-        if (nextTrade) await runMatch(nextTrade, nextSkills, place, gps, r.requestId);
+        if (nextTrade) await runMatch(nextTrade, nextSkills, area, r.requestId);
       } catch (e) {
         setError(errorText(e));
       } finally {
         setBusy((b) => (b === 'interpret' ? null : b));
       }
     },
-    [api, gps, locality, runMatch],
+    [api, locality, runMatch, setPlace],
   );
 
   useEffect(() => {
-    if (started.current) return;
+    if (started.current || !placeReady) return; // wait for the saved area before the first search
     started.current = true;
     const q = params.get('q');
     const tr = params.get('trade');
     if (q) void interpret(q);
-    else if (tr) void runMatch(tr, [], '', null);
-  }, [params, interpret, runMatch]);
+    else if (tr) void runMatch(tr, [], locality);
+  }, [params, interpret, runMatch, placeReady, locality]);
+
+  // Re-rank when the customer changes the area in the header.
+  const lastArea = useRef<string | null>(null);
+  useEffect(() => {
+    if (!placeReady) return;
+    if (lastArea.current !== null && lastArea.current !== locality && trade) void runMatch(trade, skills, locality, interp?.requestId);
+    lastArea.current = locality;
+    // Deliberately keyed on the area only: a trade or skill change runs its own search.
+  }, [locality, placeReady]);
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -136,28 +145,7 @@ export function FindPage() {
   function chooseTrade(slug: string) {
     setTrade(slug);
     setSkills([]);
-    void runMatch(slug, [], locality, gps, interp?.requestId);
-  }
-  function chooseLocality(slug: string) {
-    setLocality(slug);
-    setGps(null);
-    if (trade) void runMatch(trade, skills, slug, null, interp?.requestId);
-  }
-  function useLocation() {
-    if (!navigator.geolocation) {
-      setError(t('Location is not supported by this browser.', 'यह ब्राउज़र लोकेशन सपोर्ट नहीं करता।', 'हा ब्राउझर लोकेशनला समर्थन देत नाही.'));
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (p) => {
-        const coords = { lat: p.coords.latitude, lng: p.coords.longitude };
-        setGps(coords);
-        setLocality('');
-        if (trade) void runMatch(trade, skills, '', coords, interp?.requestId);
-      },
-      () => setError(t('Location permission was denied. Choose your locality instead.', 'लोकेशन अनुमति नहीं मिली। अपना इलाका चुनें।', 'लोकेशन परवानगी मिळाली नाही. तुमचा परिसर निवडा.')),
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
-    );
+    void runMatch(slug, [], locality, interp?.requestId);
   }
   const tradeName = useMemo(() => catalog?.trades.find((x) => x.slug === trade)?.name ?? '', [catalog, trade]);
   const strength = (c = 0) => (c >= 0.75 ? t('Strong match', 'मज़बूत मिलान', 'ठाम जुळणी') : c >= 0.5 ? t('Likely match', 'संभावित मिलान', 'संभाव्य जुळणी') : t('Possible match', 'शायद मिलान', 'कदाचित जुळणी'));
@@ -189,14 +177,6 @@ export function FindPage() {
               aria-label={t('Describe your problem', 'अपनी समस्या लिखें', 'तुमची समस्या लिहा')}
               placeholder={t('e.g. My split AC is running but not cooling', 'जैसे, एसी ठंडा नहीं कर रहा', 'उदा. एसी थंड हवा देत नाही')}
             />
-            <select value={locality} onChange={(e) => chooseLocality(e.target.value)} aria-label={t('Your locality', 'आपका इलाका', 'तुमचा परिसर')}>
-              <option value="">{gps ? t('Using my location', 'मेरी लोकेशन', 'माझे लोकेशन') : t('Locality (Pune)', 'इलाका (पुणे)', 'परिसर (पुणे)')}</option>
-              {catalog?.localities.map((l) => (
-                <option key={l.slug} value={l.slug}>
-                  {l.name}
-                </option>
-              ))}
-            </select>
             <button className="btn btn-primary" type="submit" disabled={busy !== null}>
               {busy === 'interpret' ? t('Understanding…', 'समझ रहे हैं…', 'समजून घेत आहे…') : t('Find help', 'मदद खोजें', 'मदत शोधा')} <Icon name="Sparkles" size={16} />
             </button>
@@ -278,10 +258,14 @@ export function FindPage() {
               )) ?? <Skeleton />}
             </div>
             <h3 style={{ marginTop: 18 }}>{t('Where?', 'कहाँ?', 'कुठे?')}</h3>
-            <button className="btn btn-outline btn-small btn-full" type="button" onClick={useLocation}>
-              <Icon name="MapPin" size={15} /> {gps ? t('Location captured', 'लोकेशन मिली', 'लोकेशन मिळाले') : t('Use my location', 'मेरी लोकेशन', 'माझे लोकेशन वापरा')}
+            <p className="place-line" style={{ margin: '0 0 8px' }}>
+              <Icon name="MapPin" size={15} />
+              {place ? <strong>{place.name}, {t('Pune', 'पुणे', 'पुणे')}</strong> : t('No area chosen yet', 'अभी इलाका नहीं चुना', 'अद्याप परिसर निवडला नाही')}
+            </p>
+            <button className="btn btn-outline btn-small btn-full" type="button" onClick={() => openPicker(true)}>
+              <Icon name="Navigation" size={15} /> {place ? t('Change area', 'इलाका बदलें', 'परिसर बदला') : t('Choose area or use my location', 'इलाका चुनें या लोकेशन दें', 'परिसर निवडा किंवा लोकेशन वापरा')}
             </button>
-            <p>{t('Or pick a Pune locality above. Distance only counts inside each professional’s service area.', 'या ऊपर पुणे का इलाका चुनें।', 'किंवा वर पुण्याचा परिसर निवडा.')}</p>
+            <p>{t('Distance only counts inside each professional’s service area.', 'दूरी केवल पेशेवर के सेवा क्षेत्र के भीतर गिनी जाती है।', 'अंतर फक्त व्यावसायिकाच्या सेवा क्षेत्रातच मोजले जाते.')}</p>
             <details>
               <summary className="muted" style={{ cursor: 'pointer', fontWeight: 700 }}>{t('How ranking works', 'रैंकिंग कैसे होती है', 'क्रमवारी कशी ठरते')}</summary>
               <p>
@@ -296,7 +280,7 @@ export function FindPage() {
 
           <section aria-live="polite">
             <div className="panel-heading" style={{ marginTop: 0 }}>
-              <h2>{trade ? `${tradeName} · ${t('verified professionals', 'सत्यापित पेशेवर', 'सत्यापित व्यावसायिक')}` : t('Choose or describe a problem to see professionals', 'पेशेवर देखने के लिए समस्या बताएँ या सेवा चुनें', 'व्यावसायिक पाहण्यासाठी समस्या सांगा किंवा सेवा निवडा')}</h2>
+              <h2>{trade ? `${tradeName} · ${t('verified professionals', 'सत्यापित पेशेवर', 'सत्यापित व्यावसायिक')}${place ? ' · ' + t('near', 'पास', 'जवळ') + ' ' + place.name : ''}` : t('Choose or describe a problem to see professionals', 'पेशेवर देखने के लिए समस्या बताएँ या सेवा चुनें', 'व्यावसायिक पाहण्यासाठी समस्या सांगा किंवा सेवा निवडा')}</h2>
               {match && <span className="muted">{match.results.length} {t('matched', 'मिले', 'जुळले')} · {match.version}</span>}
             </div>
             {busy === 'match' && <Skeleton lines={5} />}

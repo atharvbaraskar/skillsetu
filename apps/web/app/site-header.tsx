@@ -5,9 +5,10 @@ import { useState } from 'react';
 import { Icon, useToast, type IconName } from '@skillsetu/ui/kit';
 import { locales } from '../content/catalog';
 import { useSession } from './session';
+import { LocationButton, LocationModal } from './location';
 
 export function SiteHeader() {
-  const { account, logout, locale, t } = useSession();
+  const { account, logout, locale, t, pickerOpen } = useSession();
   const pathname = usePathname() ?? '/' + locale;
   const router = useRouter();
   const toast = useToast();
@@ -33,8 +34,10 @@ export function SiteHeader() {
     router.push(href(''));
   }
   return (
+    <>
     <header className="topbar">
       <div className="nav-inner">
+        <div className="brand-group">
         <Link className="brand" href={href('')}>
           <img src="/brand/skillsetu-mark.png" alt="" className="brand-logo" width={75} height={40} />
           <span className="brand-text">
@@ -42,6 +45,8 @@ export function SiteHeader() {
             <small>{t('Trusted help, closer to home', 'भरोसेमंद मदद, घर के पास', 'विश्वासू मदत, घराजवळ')}</small>
           </span>
         </Link>
+        <LocationButton className="location-desktop" />
+        </div>
         <nav className={`nav-links ${open ? 'open' : ''}`} aria-label={t('Main menu', 'मुख्य मेनू', 'मुख्य मेनू')}>
           {items.map(([path, label, icon]) => (
             <Link key={path} href={href(path)} className={active(path) ? 'nav-link active' : 'nav-link'} onClick={() => setOpen(false)} aria-current={active(path) ? 'page' : undefined}>
@@ -79,6 +84,12 @@ export function SiteHeader() {
           </button>
         </div>
       </div>
+      <div className="location-row">
+        <LocationButton className="location-mobile" />
+      </div>
     </header>
+    {/* Outside the header: its backdrop filter would trap a fixed-position dialog. */}
+    {pickerOpen && <LocationModal />}
+    </>
   );
 }
