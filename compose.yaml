@@ -76,7 +76,13 @@ services:
       WEB_ORIGIN: http://127.0.0.1:3000
       STAFF_ORIGIN: http://127.0.0.1:5174
       NODE_ENV: development
-      OTP_PROVIDER: local-mailbox
+      # local-mailbox (default) or smtp. With smtp, email codes go through SMTP_*; phone codes stay in the dev mailbox.
+      OTP_PROVIDER: ${OTP_PROVIDER:-local-mailbox}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-}
       AI_ORIGIN: http://ai:8100
       DEV_MAILBOX: 'on'
     tmpfs: [/tmp]

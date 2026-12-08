@@ -32,9 +32,10 @@ export interface MarketOptions {
   brain: Brain;
   actor: (req: Request) => Promise<Actor>;
   peekMailbox?: (destination: string) => { channel: string; code: string; expiresAt: number } | undefined;
+  emailProvider?: 'local-mailbox' | 'smtp';
 }
 
-export function marketplace({ pool, key, brain, actor, peekMailbox }: MarketOptions) {
+export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvider = 'local-mailbox' }: MarketOptions) {
   const router = express.Router();
   const optional = async (req: Request) => {
     try {
@@ -555,7 +556,8 @@ export function marketplace({ pool, key, brain, actor, peekMailbox }: MarketOpti
         rows: [acc],
       } = await pool.query("SELECT email,phone FROM identity_v3.accounts WHERE email=$1 AND role IN ('customer','professional')", [email.toLowerCase()]);
       const messages = acc ? [peekMailbox(acc.email), peekMailbox(acc.phone)].filter(Boolean) : [];
-      res.json({ development: true, messages });
+      // With SMTP the email code is in the real inbox and never appears here; phone codes always do.
+      res.json({ development: true, emailProvider, messages: messages.map((m) => ({ channel: m!.channel, code: m!.code, expiresAt: m!.expiresAt })) });
     });
   }
   return router;

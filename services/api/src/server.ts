@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { createApp } from './app.ts';
 import { database } from './database.ts';
 import { identity } from './identity.ts';
-import { localDelivery, peekLocalMailbox } from './provider.ts';
+import { localDelivery, peekLocalMailbox, routedDelivery, smtpDelivery } from './provider.ts';
 import { brainClient } from './brain.ts';
 
 const env = z
@@ -15,12 +15,18 @@ const env = z
     AUTH_KEY: z.string().regex(/^[0-9a-f]{64}$/),
     WEB_ORIGIN: z.url(),
     STAFF_ORIGIN: z.url(),
-    OTP_PROVIDER: z.literal('local-mailbox'),
+    OTP_PROVIDER: z.enum(['local-mailbox', 'smtp']),
+    SMTP_HOST: z.string().max(253).optional(),
+    SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+    SMTP_USER: z.string().max(254).optional(),
+    SMTP_PASS: z.string().max(512).optional(),
+    MAIL_FROM: z.string().max(254).optional(),
     PGPASSWORD: z.string().min(32),
     AI_ORIGIN: z.url().default('http://127.0.0.1:8100'),
     DEV_MAILBOX: z.enum(['on', 'off']).default('off'),
   })
-  .safeParse(process.env);
+  .refine((e) => e.OTP_PROVIDER !== 'smtp' || (Boolean(e.SMTP_HOST) && Boolean(e.MAIL_FROM)), { message: 'smtp_settings' })
+  .safeParse(Object.fromEntries(Object.entries(process.env).filter(([, v]) => v !== ''))); // empty compose values count as unset
 if (!env.success) {
   console.error('Invalid API configuration');
   process.exit(1);
@@ -32,6 +38,13 @@ const loopback = (s: string) => {
 };
 if (!loopback(c.WEB_ORIGIN) || !loopback(c.STAFF_ORIGIN))
   throw Error('Local provider requires loopback origins');
+// Email codes go through SMTP when configured. Phone codes stay in the local
+// development mailbox: SMS in India needs a paid, DLT-registered provider.
+const local = localDelivery();
+const delivery =
+  c.OTP_PROVIDER === 'smtp'
+    ? routedDelivery(smtpDelivery({ host: c.SMTP_HOST!, port: c.SMTP_PORT, user: c.SMTP_USER, pass: c.SMTP_PASS, from: c.MAIL_FROM! }), local)
+    : local;
 const pool = database();
 pool.on('error', () =>
   console.error(JSON.stringify({ event: 'database_connection_error' })),
@@ -43,7 +56,8 @@ const auth = await identity({
     Buffer.from(c.EVIDENCE_KEY, 'hex'),
     c.EVIDENCE_STORE_PASSWORD,
   ),
-  delivery: localDelivery(),
+  delivery,
+  emailProvider: c.OTP_PROVIDER,
   brain: brainClient(c.AI_ORIGIN),
   peekMailbox: c.DEV_MAILBOX === 'on' && process.env.NODE_ENV !== 'production' ? peekLocalMailbox : undefined,
   webOrigin: c.WEB_ORIGIN,

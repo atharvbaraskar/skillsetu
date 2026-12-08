@@ -61,6 +61,10 @@ const messages: Record<string, string> = {
   decision_conflict: 'Someone else updated this case. Refresh and try again.',
   invalid_decision: 'Every skill needs an outcome and a reason.',
   unavailable: 'The service is temporarily unavailable. Try again shortly.',
+  code_expired: 'This code has expired or was replaced by a newer one. Tap “Resend code” to get a fresh code.',
+  code_wrong: 'That code is not right. Check the latest message and type all 6 digits.',
+  code_locked: 'Too many wrong codes. Tap “Resend code” to get a new one.',
+  delivery_failed: 'We could not send the code just now. Wait a moment and tap “Resend code”.',
 };
 export function errorText(error: unknown) {
   if (error instanceof ApiError) return messages[error.reason] ?? 'Something went wrong (' + error.reason + '). Please try again.';

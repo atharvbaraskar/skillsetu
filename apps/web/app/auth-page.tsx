@@ -23,7 +23,10 @@ export function AuthPage() {
   const [channel, setChannel] = useState<Channel>('email');
   const [code, setCode] = useState('');
   const [resetSent, setResetSent] = useState(false);
-  const [devCode, setDevCode] = useState('');
+  // Development mailbox (DEV_MAILBOX=on, local only). null = disabled on this server.
+  const [devBox, setDevBox] = useState<{ code: string; emailProvider: string } | null>(null);
+  const [resendAt, setResendAt] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
   const [busy, setBusy] = useState(false);
@@ -36,18 +39,27 @@ export function AuthPage() {
   useEffect(() => {
     if (ready && account && mode === 'login') router.replace(destination(account));
   }, [ready, account]);
+  // Ticks only while a resend countdown is running.
+  useEffect(() => {
+    if (resendAt <= Date.now()) return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [resendAt]);
+  const wait = Math.max(0, Math.ceil((resendAt - now) / 1000));
 
   async function peekDevMailbox(target: string, wanted: Channel | 'email') {
     try {
-      const box = await api<{ messages: { channel: string; code: string }[] }>('/market/dev/mailbox?email=' + encodeURIComponent(target));
+      const box = await api<{ emailProvider: string; messages: { channel: string; code: string }[] }>('/market/dev/mailbox?email=' + encodeURIComponent(target));
       const message = box.messages.find((m) => m.channel === wanted);
-      setDevCode(message?.code ?? '');
+      setDevBox({ code: message?.code ?? '', emailProvider: box.emailProvider });
     } catch {
-      setDevCode(''); // development mailbox disabled: codes go to the configured provider
+      setDevBox(null); // development mailbox disabled: codes go to the configured provider
     }
   }
   async function sendCode(purpose: Channel | 'reset') {
     await api('/challenge', { body: { email, purpose } });
+    setResendAt(Date.now() + 30000);
+    setNow(Date.now());
     await peekDevMailbox(email, purpose === 'phone' ? 'phone' : 'email');
   }
   async function signIn() {
@@ -63,9 +75,21 @@ export function AuthPage() {
     try {
       await fn();
     } catch (e) {
+      const reason = e instanceof ApiError ? e.reason : '';
       if (mode === 'login' && e instanceof ApiError && e.status === 401)
         setError(t('Email or password is not right, or your email and phone are not verified yet. Use “Verify my account” below if you just registered.', 'ईमेल या पासवर्ड गलत है, या खाता अभी सत्यापित नहीं है।', 'ईमेल किंवा पासवर्ड चुकीचा आहे, किंवा खाते अद्याप सत्यापित नाही.'));
+      else if (mode === 'verify' && e instanceof ApiError && e.status === 401)
+        setError(t('The email or password does not match the account you registered. Check both and try again.', 'ईमेल या पासवर्ड आपके खाते से मेल नहीं खाता। दोनों जाँचें।', 'ईमेल किंवा पासवर्ड तुमच्या खात्याशी जुळत नाही. दोन्ही तपासा.'));
+      else if (mode === 'reset' && e instanceof ApiError && e.status === 401)
+        setError(t('The reset code is wrong or has expired. Tap “Resend code” for a new one.', 'रीसेट कोड गलत है या समाप्त हो गया। नया कोड मँगाएँ।', 'रीसेट कोड चुकीचा आहे किंवा कालबाह्य झाला. नवीन कोड मागवा.'));
+      else if (reason === 'code_expired')
+        setError(t('This code has expired or was replaced by a newer one. Tap “Resend code” for a fresh code.', 'यह कोड समाप्त हो गया या नया कोड भेजा गया है। “कोड फिर भेजें” दबाएँ।', 'हा कोड कालबाह्य झाला किंवा नवीन कोड पाठवला आहे. “कोड पुन्हा पाठवा” दाबा.'));
+      else if (reason === 'code_wrong')
+        setError(t('That code is not right. Check the latest message and type all 6 digits.', 'कोड सही नहीं है। नया संदेश देखकर 6 अंक डालें।', 'कोड बरोबर नाही. नवीन संदेश पाहून 6 अंक टाका.'));
+      else if (reason === 'code_locked')
+        setError(t('Too many wrong codes. Tap “Resend code” to get a new one.', 'बहुत बार गलत कोड। नया कोड मँगाएँ।', 'खूप वेळा चुकीचा कोड. नवीन कोड मागवा.'));
       else setError(errorText(e));
+      if (reason === 'code_expired' || reason === 'code_locked') setCode('');
     } finally {
       setBusy(false);
     }
@@ -139,10 +163,33 @@ export function AuthPage() {
         )}
         {error && <div className="form-error" role="alert">{error}</div>}
         {info && <div className="form-ok" role="status">{info}</div>}
-        {devCode && (mode === 'verify' || mode === 'reset') && (
-          <div className="dev-note" role="note">
-            <Icon name="Info" size={16} />
-            <span>{t('Development mailbox (local only): your code is', 'डेवलपमेंट मेलबॉक्स (केवल लोकल): आपका कोड', 'डेव्हलपमेंट मेलबॉक्स (फक्त लोकल): तुमचा कोड')} <strong>{devCode}</strong></span>
+        {devBox && (mode === 'verify' || (mode === 'reset' && resetSent)) && (
+          <div className="dev-mailbox" role="note" aria-label={t('Development mailbox', 'डेवलपमेंट मेलबॉक्स', 'डेव्हलपमेंट मेलबॉक्स')}>
+            <div className="dev-mailbox-head">
+              <Icon name="Info" size={15} /> {t('DEVELOPMENT MAILBOX · LOCAL TESTING ONLY', 'डेवलपमेंट मेलबॉक्स · केवल लोकल टेस्ट', 'डेव्हलपमेंट मेलबॉक्स · फक्त लोकल चाचणी')}
+            </div>
+            {mode === 'verify' && channel === 'email' && devBox.emailProvider === 'smtp' ? (
+              <p>{t('Your email code was sent to your real inbox. Check spam if it does not arrive in a minute.', 'ईमेल कोड आपके असली इनबॉक्स में भेजा गया है। एक मिनट में न आए तो स्पैम देखें।', 'ईमेल कोड तुमच्या खऱ्या इनबॉक्समध्ये पाठवला आहे. मिनिटभरात न आल्यास स्पॅम पहा.')}</p>
+            ) : devBox.code ? (
+              <>
+                <p>
+                  {mode === 'verify' && channel === 'phone'
+                    ? t('SMS is not connected yet (it needs a DLT-registered provider), so your phone code appears here:', 'SMS अभी जुड़ा नहीं है (DLT-पंजीकृत प्रदाता चाहिए), इसलिए फ़ोन कोड यहाँ दिखता है:', 'SMS अद्याप जोडलेले नाही (DLT-नोंदणीकृत प्रदाता हवा), म्हणून फोन कोड येथे दिसतो:')
+                    : t('Email is not sent in local mode, so your email code appears here:', 'लोकल मोड में ईमेल नहीं जाता, इसलिए ईमेल कोड यहाँ दिखता है:', 'लोकल मोडमध्ये ईमेल जात नाही, म्हणून ईमेल कोड येथे दिसतो:')}
+                </p>
+                <div className="dev-mailbox-code">
+                  <span>
+                    <small>{mode === 'verify' && channel === 'phone' ? t('Phone (SMS) code', 'फ़ोन (SMS) कोड', 'फोन (SMS) कोड') : t('Email code', 'ईमेल कोड', 'ईमेल कोड')}</small>
+                    <strong>{devBox.code}</strong>
+                  </span>
+                  <button type="button" className="btn btn-outline btn-small" onClick={() => setCode(devBox.code)}>
+                    {t('Fill code', 'कोड भरें', 'कोड भरा')}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <p>{t('No code is waiting yet. Tap “Resend code” when the timer ends.', 'अभी कोई कोड नहीं है। टाइमर खत्म होने पर “कोड फिर भेजें” दबाएँ।', 'अद्याप कोड नाही. टायमर संपल्यावर “कोड पुन्हा पाठवा” दाबा.')}</p>
+            )}
           </div>
         )}
         <form onSubmit={submit} className="modal-form" style={{ marginTop: 6 }}>
@@ -180,7 +227,14 @@ export function AuthPage() {
           </button>
         </form>
         <p className="modal-switch" style={{ display: 'flex', justifyContent: 'center', gap: 14, flexWrap: 'wrap' }}>
-          {mode === 'verify' && <button className="link-button" onClick={() => run(() => sendCode(channel))}>{t('Resend code', 'कोड फिर भेजें', 'कोड पुन्हा पाठवा')}</button>}
+          {(mode === 'verify' || (mode === 'reset' && resetSent)) && (
+            <button className="link-button" disabled={wait > 0 || busy} aria-live="polite" onClick={() => run(async () => {
+              await sendCode(mode === 'reset' ? 'reset' : channel);
+              setInfo(t('A new code is on its way. Only the newest code works.', 'नया कोड भेजा गया। केवल नया कोड चलेगा।', 'नवीन कोड पाठवला. फक्त नवीन कोड चालेल.'));
+            })}>
+              {wait > 0 ? t(`Resend code in ${wait}s`, `${wait} सेकंड में कोड फिर भेजें`, `${wait} सेकंदात कोड पुन्हा पाठवा`) : t('Resend code', 'कोड फिर भेजें', 'कोड पुन्हा पाठवा')}
+            </button>
+          )}
           {mode === 'login' && <button className="link-button" onClick={() => { setMode('verify'); setChannel('email'); setInfo(t('Enter your email and password, then tap “Resend code”.', 'ईमेल और पासवर्ड डालें, फिर “कोड फिर भेजें” दबाएँ।', 'ईमेल व पासवर्ड टाका, मग “कोड पुन्हा पाठवा” दाबा.')); }}>{t('Verify my account', 'खाता सत्यापित करें', 'खाते सत्यापित करा')}</button>}
           {mode === 'login' && <button className="link-button" onClick={() => { setMode('reset'); setResetSent(false); }}>{t('Forgot password?', 'पासवर्ड भूल गए?', 'पासवर्ड विसरलात?')}</button>}
           {(mode === 'verify' || mode === 'reset') && <button className="link-button" onClick={() => setMode('login')}>{t('Back to log in', 'लॉग इन पर लौटें', 'लॉग इनकडे परत')}</button>}

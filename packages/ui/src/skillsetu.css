@@ -221,3 +221,14 @@ a.btn{text-decoration:none}
 @media(max-width:1180px){.brand-text small{display:none}}
 @media(max-width:1000px){.location-button{max-width:170px}}
 @media(max-width:760px){.nav-inner{height:60px}.location-desktop{display:none}.location-row{display:block;padding:0 17px 9px}.location-row .location-button{max-width:none;width:100%}.location-row .location-text{flex:1}.nav-links{top:58px}.locality-list{grid-template-columns:1fr}}
+
+/* Development mailbox: local testing only, shown on the email and phone code steps. */
+.dev-mailbox{background:#fff6e2;border:1px dashed #d9b45f;color:#6b4d10;border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:12px;line-height:1.6}
+.dev-mailbox-head{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;letter-spacing:1px;color:#7c5a16}
+.dev-mailbox p{margin:6px 0}
+.dev-mailbox-code{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid #efd9a6;border-radius:10px;padding:9px 12px}
+.dev-mailbox-code small{display:block;font-size:10px;color:#7c5a16;font-weight:700}
+.dev-mailbox-code strong{font-family:Manrope,sans-serif;font-size:22px;letter-spacing:5px;color:#4a3408}
+.dev-mailbox-code .btn{margin:0;flex-shrink:0}
+.link-button:disabled{color:#566864;cursor:default;opacity:1;font-weight:700}
+:lang(hi) .dev-mailbox-head,:lang(mr) .dev-mailbox-head{letter-spacing:0}

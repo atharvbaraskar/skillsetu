@@ -32,6 +32,8 @@ export interface IdentityConfig {
   pool: pg.Pool;
   key: Buffer;
   delivery: Delivery;
+  /** How email codes travel; phone codes always use the local development mailbox for now. */
+  emailProvider?: 'local-mailbox' | 'smtp';
   evidence?: EvidenceStore;
   brain?: Brain;
   peekMailbox?: (destination: string) => { channel: string; code: string; expiresAt: number } | undefined;
@@ -133,7 +135,7 @@ export async function identity(config: IdentityConfig) {
     router.use('/onboarding', onboarding(pool, config.evidence, key, actor));
   router.use('/verification',verification(pool,actor,sessionKey));
   if (config.brain)
-    router.use('/market', marketplace({ pool, key, brain: config.brain, actor, peekMailbox: config.peekMailbox }));
+    router.use('/market', marketplace({ pool, key, brain: config.brain, actor, peekMailbox: config.peekMailbox, emailProvider: config.emailProvider ?? 'local-mailbox' }));
   router.post('/register', async (req, res) => {
     if (staff(req)) throw new HttpError(403, 'role_denied');
     const data = z
@@ -186,15 +188,19 @@ export async function identity(config: IdentityConfig) {
       const r = await db.query(
         `INSERT INTO challenges(account_id,purpose,digest,expires_at) VALUES($1,$2,$3,now()+interval '10 minutes')
         ON CONFLICT(account_id,purpose) DO UPDATE SET digest=excluded.digest,expires_at=excluded.expires_at,sent_at=now(),attempts=0
-        WHERE challenges.sent_at<=now()-interval '1 minute'`,
+        WHERE challenges.sent_at<=now()-interval '30 seconds'`,
         [a.id, d.purpose, digest],
       );
-      if (r.rowCount)
-        await delivery.send(
-          d.purpose === 'phone' ? a.phone : a.email,
-          d.purpose === 'phone' ? 'phone' : 'email',
-          otp,
-        );
+      if (r.rowCount) {
+        const channel = d.purpose === 'phone' ? 'phone' : 'email';
+        try {
+          await delivery.send(channel === 'phone' ? a.phone : a.email, channel, otp);
+        } catch {
+          // Rolls the challenge back so the customer can retry at once. No code, address or provider error is logged.
+          console.error(JSON.stringify({ event: 'otp_delivery_failed', channel }));
+          throw new HttpError(503, 'delivery_failed');
+        }
+      }
     });
     res.sendStatus(202);
   });
@@ -215,32 +221,38 @@ export async function identity(config: IdentityConfig) {
     )
       throw new HttpError(400, 'invalid_request');
     await limit(pool, tag(key, 'verify:' + d.email), 15, 900);
-    const ok = await transaction(pool, async (db) => {
+    // 'ok' | 'denied' | 'expired' | 'wrong' | 'locked'. Specific reasons are only
+    // returned after the password matched, so they reveal nothing to a stranger.
+    const outcome = await transaction(pool, async (db) => {
       const {
         rows: [a],
       } = await db.query(
-        'SELECT id,password_hash FROM accounts WHERE email=$1 AND enabled FOR UPDATE',
+        'SELECT id,password_hash,email_verified,phone_verified FROM accounts WHERE email=$1 AND enabled FOR UPDATE',
         [d.email],
       );
       if (
         !a ||
         (d.password && !(await verifyPassword(d.password, a.password_hash)))
       )
-        return false;
+        return 'denied';
+      // Already verified (for example from "Verify my account"): nothing left to do.
+      if ((d.purpose === 'email' && a.email_verified) || (d.purpose === 'phone' && a.phone_verified)) return 'ok';
       const {
         rows: [c],
       } = await db.query(
-        'UPDATE challenges SET attempts=attempts+1 WHERE account_id=$1 AND purpose=$2 AND expires_at>now() AND attempts<5 RETURNING digest',
+        'SELECT digest,attempts,expires_at>now() AS live FROM challenges WHERE account_id=$1 AND purpose=$2 FOR UPDATE',
         [a.id, d.purpose],
       );
+      if (!c || !c.live) return 'expired';
+      if (c.attempts >= 5) return 'locked';
+      await db.query('UPDATE challenges SET attempts=attempts+1 WHERE account_id=$1 AND purpose=$2', [a.id, d.purpose]);
       if (
-        !c ||
         !timingSafeEqual(
           Buffer.from(c.digest),
           Buffer.from(tag(key, [a.id, d.purpose, d.code].join('/'))),
         )
       )
-        return false;
+        return c.attempts + 1 >= 5 ? 'locked' : 'wrong';
       await db.query(
         'DELETE FROM challenges WHERE account_id=$1 AND purpose=$2',
         [a.id, d.purpose],
@@ -261,9 +273,13 @@ export async function identity(config: IdentityConfig) {
         a.id,
         d.purpose + '_verified',
       ]);
-      return true;
+      return 'ok';
     });
-    if (!ok) deny();
+    // Password reset has no password check, so it keeps one generic answer.
+    if (outcome !== 'ok' && (outcome === 'denied' || d.purpose === 'reset')) deny();
+    if (outcome === 'expired') throw new HttpError(400, 'code_expired');
+    if (outcome === 'locked') throw new HttpError(429, 'code_locked');
+    if (outcome === 'wrong') throw new HttpError(400, 'code_wrong');
     res.sendStatus(204);
   });
   router.post('/login', async (req, res) => {
