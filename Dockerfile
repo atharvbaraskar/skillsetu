@@ -45,5 +45,6 @@ ENV HOST=0.0.0.0
 COPY --from=api-dependencies /app/node_modules ./node_modules
 COPY --from=build /app/packages/contracts ./packages/contracts
 COPY --from=build /app/services/api/dist ./services/api/dist
+COPY infra/migrations ./infra/migrations
 EXPOSE 4100
 CMD ["node","services/api/dist/server.mjs"]

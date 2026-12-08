@@ -25,3 +25,5 @@
   .skeleton { animation: loading-pulse 1.4s ease-in-out infinite alternate; }
   @keyframes loading-pulse { to { opacity: .4; } }
 }
+
+.account-panel { max-width: 32rem; } .account-panel form, .account-panel label { display: grid; gap: .4rem; } .account-panel form { gap: 1rem; } .account-panel nav { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; } .account-panel input:not([type=checkbox]), .account-panel select, .account-panel button { font: inherit; min-height: 44px; padding: .5rem .8rem; border: 1px solid #526271; border-radius: .5rem; } .account-panel button { cursor: pointer; background: white; color: #173959; }

@@ -1,11 +1,11 @@
 # SkillSetu 2.0 project state
 
-Phase 0 audit and Phase 1 foundation are complete. PR #22 merged at a8e7286. The earlier scaffold remains on archive/pre-v2-ae70b7d.
+Phase 0 and Phase 1 are accepted. PR #22 merged at a8e7286. Phase 2 has 69 verified public pages in three languages on feat/phase-2-public-web. PR #32 was open when Phase 3 began.
 
-Phase 2 is in PR #32 on feat/phase-2-public-web. The Pune public site has 69 English, Hindi and Marathi pages covering eight trades. Guide search runs locally. The self-hosted photograph is credited in ASSET_REGISTER.md.
+Phase 3 was separately approved. feat/phase-3-backend starts from the verified Phase 2 commit 67f329a. Customer and professional registration, email and phone verification, password reset, revocable sessions and staff TOTP are implemented locally. OTP delivery uses a private development mailbox. Staff accounts require the provisioning CLI.
 
-Five JavaScript, two Python and five browser tests passed locally. The public suite checked 69 URLs and five accessibility samples. Hosted CI passed on 2ca20e9. The local web image rebuilt successfully. All seven v2 Compose services reported healthy, and the English home page, Marathi plumbing guide and sitemap returned HTTP 200 on port 3000.
+The local migration ran after a v2 backup. Seven Compose services became healthy and API readiness returned HTTP 200. A disposable PostgreSQL 16/PostGIS server passed the identity integration scenario, the preserving rollback and an actual restore of the pre-migration backup. See TEST_REPORT.md, PHASE_3_AUTH.md and SYS-02 in VISION_TRACEABILITY.md.
 
-Follow MASTER_REQUIREMENTS.md and VISION_TRACEABILITY.md. Verification decisions require a human. Platform billing is separate from informational estimates. Evaluated core AI modules stand at 0/5 and verified staging scenarios at 0/10.
+Use MASTER_REQUIREMENTS.md and VISION_TRACEABILITY.md for scope. Staff make verification decisions. Platform billing stays separate from estimates. No core AI module has completed evaluation (0/5), and no staging journey has completed acceptance (0/10).
 
-Next gate is teammate review of PR #32 and separate approval for Phase 3 accounts, roles, migrations, seeds and observability. Launch inputs include the public origin, grievance contacts, legal review, approved pricing and provider credentials.
+Next gates are review of Phase 2 and Phase 3, then separate approval for Phase 4 professional onboarding. Launch inputs include email/SMS providers, production HTTPS origins, legal and grievance contacts, approved pricing and payment credentials.

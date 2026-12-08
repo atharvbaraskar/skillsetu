@@ -36,7 +36,7 @@ export default async function PublicPage(props:Params) {
   return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(structured).replace(/</g,'\\u003c')}}/>
   <a className="skip" href="#main">{t('Skip to content','सामग्री पर जाएँ','मजकुरावर जा')}</a>
   <header><div className="bar"><Link className="brand" href={home}><Image src="/brand/skillsetu-logo.png" width={50} height={50} alt=""/><b>SkillSetu</b></Link>
-  <nav aria-label={t('Main menu','मुख्य मेनू','मुख्य मेनू')}>{nav('services')}{nav('trust')}{nav('professionals')}</nav>
+  <nav aria-label={t('Main menu','मुख्य मेनू','मुख्य मेनू')}>{nav('services')}{nav('trust')}{nav('professionals')}<Link href={href(locale,'account')}>{t('Account','खाता','खाते')}</Link></nav>
   <div className="languages" aria-label={t('Language','भाषा','भाषा')}>{locales.map(l=><Link key={l} lang={l} hrefLang={l} aria-current={locale===l?'true':undefined} href={href(l,path)}>{l==='en'?'English':l==='hi'?'हिन्दी':'मराठी'}</Link>)}</div></div></header>
   <main id="main" className="wrap">{!path ? <>
   <div className="hero"><div className="intro"><Link className="place" href={href(locale,'coverage')}>● {t('Pune pilot','पुणे पायलट','पुणे पायलट')}</Link><h1>{title}</h1><p>{summary}</p><GuideSearch locale={locale}/></div>

@@ -48,3 +48,17 @@ test('index, error and offline paths',async ({page,context,request})=>{
   await page.goto('/en/help');
   await expect(page.getByText('You’re offline. Reconnect and reload to read the guides.')).toBeVisible();
 });
+
+test('localized account forms expose both registration roles and password recovery', async ({page}) => {
+  await page.goto('/en/account');
+  await page.getByRole('button', {name:'Create account',exact:true}).click();
+  await expect(page.getByLabel('Account type')).toHaveValue('customer');
+  await page.getByLabel('Account type').selectOption('professional');
+  await expect(page.getByRole('checkbox')).not.toBeChecked();
+  await page.getByRole('button',{name:'Reset password',exact:true}).click();
+  await expect(page.getByLabel('Six-digit code')).toBeVisible();
+  await expect(page.getByRole('button',{name:'Send code'})).toBeVisible();
+  await page.goto('/mr/account');
+  await expect(page.getByRole('heading',{level:1})).toHaveText('तुमचे खाते');
+  await expect(page.getByLabel('पासवर्ड')).toBeVisible();
+});
