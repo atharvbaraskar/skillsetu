@@ -64,6 +64,7 @@ services:
     depends_on:
       evidence-setup: {condition: service_completed_successfully}
       migrate: {condition: service_completed_successfully}
+      ai: {condition: service_healthy}
     environment:
       PGHOST: db
       PGDATABASE: skillsetu_v2
@@ -75,7 +76,15 @@ services:
       WEB_ORIGIN: http://127.0.0.1:3000
       STAFF_ORIGIN: http://127.0.0.1:5174
       NODE_ENV: development
-      OTP_PROVIDER: local-mailbox
+      # local-mailbox (default) or smtp. With smtp, email codes go through SMTP_*; phone codes stay in the dev mailbox.
+      OTP_PROVIDER: ${OTP_PROVIDER:-local-mailbox}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      AI_ORIGIN: http://ai:8100
+      DEV_MAILBOX: 'on'
     tmpfs: [/tmp]
     build: {context: ., target: api}
     ports: ['127.0.0.1:4100:4100']
@@ -84,6 +93,23 @@ services:
       interval: 10s
       timeout: 5s
       retries: 6
+  seed:
+    # Local demo data only: docker compose --profile demo run --rm seed
+    profiles: [demo]
+    build: {context: ., target: api}
+    command: ['node','services/api/dist/seed.mjs']
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    environment:
+      NODE_ENV: development
+      SEED_DEMO: 'yes'
+      PGHOST: db
+      PGDATABASE: skillsetu_v2
+      PGUSER: skillsetu_v2
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Run scripts/init-local.ps1}
+      AUTH_KEY: ${AUTH_KEY:?Run scripts/init-identity.ps1}
+      # Optional so the rest of the stack starts without it; scripts/init-demo.ps1 sets it.
+      DEMO_STAFF_TOTP_SEED: ${DEMO_STAFF_TOTP_SEED:-}
   web:
     build: {context: ., target: web}
     ports: ['127.0.0.1:3000:3000']
@@ -103,6 +129,11 @@ services:
   ai:
     build: {context: services/ai}
     ports: ['127.0.0.1:8100:8100']
+    environment:
+      # Optional local LLM second stage for AI-03 (off when empty). From Docker, an Ollama
+      # running on this computer is http://host.docker.internal:11434.
+      OLLAMA_URL: ${OLLAMA_URL:-}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
     healthcheck:
       test: ['CMD','python','-c',"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/health',timeout=3)"]
       interval: 10s

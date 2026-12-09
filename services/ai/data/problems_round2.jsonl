@@ -1,0 +1,78 @@
+{"text": "my water motor is not working", "trade": "plumber", "language": "en"}
+{"text": "borewell pump not lifting water to the tank", "trade": "plumber", "language": "en"}
+{"text": "submersible pump runs but no water comes up", "trade": "plumber", "language": "en"}
+{"text": "the monoblock motor makes a humming sound and does not start", "trade": "plumber", "language": "en"}
+{"text": "motor starter keeps tripping when the pump starts", "trade": "plumber", "language": "en"}
+{"text": "overhead tank is overflowing and the float valve is stuck", "trade": "plumber", "language": "en"}
+{"text": "very low water pressure in all the bathrooms", "trade": "plumber", "language": "en"}
+{"text": "main pipeline outside the house is leaking", "trade": "plumber", "language": "en"}
+{"text": "the geyser is leaking from the bottom", "trade": "appliance-technician", "language": "en"}
+{"text": "RO purifier is giving bad tasting water", "trade": "appliance-technician", "language": "en"}
+{"text": "kitchen chimney suction is very weak", "trade": "appliance-technician", "language": "en"}
+{"text": "gas stove burner flame is uneven and yellow", "trade": "appliance-technician", "language": "en"}
+{"text": "exhaust fan in the bathroom is not running", "trade": "electrician", "language": "en"}
+{"text": "inverter battery drains in one hour", "trade": "electrician", "language": "en"}
+{"text": "CCTV camera at the gate shows no picture", "trade": "electrician", "language": "en"}
+{"text": "termites are eating the wooden door frame", "trade": "carpenter", "language": "en"}
+{"text": "my fridg is not cooling since yesterday", "trade": "appliance-technician", "language": "en"}
+{"text": "aircondition is blowing warm air", "trade": "ac-technician", "language": "en"}
+{"text": "motor chal nahi rahi hai", "trade": "plumber", "language": "hinglish"}
+{"text": "tullu pump se pani upar nahi ja raha", "trade": "plumber", "language": "hinglish"}
+{"text": "borewell ka motor jal gaya lagta hai", "trade": "plumber", "language": "hinglish"}
+{"text": "motor ka capacitor kharab ho gaya hai", "trade": "plumber", "language": "hinglish"}
+{"text": "tanki bhar ke overflow ho rahi hai", "trade": "plumber", "language": "hinglish"}
+{"text": "nal mein pressure bahut kam hai", "trade": "plumber", "language": "hinglish"}
+{"text": "pipeline mein leakage hai ghar ke bahar", "trade": "plumber", "language": "hinglish"}
+{"text": "geyser se pani tapak raha hai", "trade": "appliance-technician", "language": "hinglish"}
+{"text": "RO ka pani bahut dheere aa raha hai", "trade": "appliance-technician", "language": "hinglish"}
+{"text": "chimney ki awaaz bahut zyada hai", "trade": "appliance-technician", "language": "hinglish"}
+{"text": "gas chulhe ka burner jal nahi raha", "trade": "appliance-technician", "language": "hinglish"}
+{"text": "UPS beep kar raha hai aur backup nahi de raha", "trade": "electrician", "language": "hinglish"}
+{"text": "doorbell baj nahi rahi hai", "trade": "electrician", "language": "hinglish"}
+{"text": "sofa ka spring toot gaya hai", "trade": "carpenter", "language": "hinglish"}
+{"text": "bed ka plank toot gaya, mattress beech mein dhans raha hai", "trade": "carpenter", "language": "hinglish"}
+{"text": "chhat se seepage ho raha hai baarish mein", "trade": "mason", "language": "hinglish"}
+{"text": "bike start nahi ho rahi subah se", "trade": "mechanic", "language": "hinglish"}
+{"text": "scooty ka tyre puncture ho gaya", "trade": "mechanic", "language": "hinglish"}
+{"text": "मोटर नहीं चल रही", "trade": "plumber", "language": "hi"}
+{"text": "बोरवेल का पंप पानी नहीं खींच रहा", "trade": "plumber", "language": "hi"}
+{"text": "पानी की मोटर से आवाज़ आ रही है पर पानी नहीं चढ़ रहा", "trade": "plumber", "language": "hi"}
+{"text": "मोटर की वाइंडिंग जल गई है", "trade": "plumber", "language": "hi"}
+{"text": "छत की टंकी ओवरफ्लो हो रही है", "trade": "plumber", "language": "hi"}
+{"text": "नल में पानी का प्रेशर बहुत कम है", "trade": "plumber", "language": "hi"}
+{"text": "वाल्व से पानी रिस रहा है", "trade": "plumber", "language": "hi"}
+{"text": "गीजर से पानी लीक हो रहा है", "trade": "appliance-technician", "language": "hi"}
+{"text": "आरओ से पानी नहीं निकल रहा", "trade": "appliance-technician", "language": "hi"}
+{"text": "किचन की चिमनी धुआँ नहीं खींच रही", "trade": "appliance-technician", "language": "hi"}
+{"text": "गैस चूल्हे का बर्नर ठीक से नहीं जल रहा", "trade": "appliance-technician", "language": "hi"}
+{"text": "एग्जॉस्ट फैन बंद पड़ा है", "trade": "electrician", "language": "hi"}
+{"text": "इन्वर्टर की बैटरी जल्दी खत्म हो जाती है", "trade": "electrician", "language": "hi"}
+{"text": "सीसीटीवी कैमरा काम नहीं कर रहा", "trade": "electrician", "language": "hi"}
+{"text": "लकड़ी के दरवाज़े में दीमक लग गई है", "trade": "carpenter", "language": "hi"}
+{"text": "सोफे का एक पैर टूट गया है", "trade": "carpenter", "language": "hi"}
+{"text": "छत से सीलन आ रही है", "trade": "mason", "language": "hi"}
+{"text": "स्कूटी स्टार्ट नहीं हो रही", "trade": "mechanic", "language": "hi"}
+{"text": "पाण्याची मोटर चालत नाही", "trade": "plumber", "language": "mr"}
+{"text": "मोटर चालत नाही", "trade": "plumber", "language": "mr"}
+{"text": "बोअरवेलचा पंप पाणी वर चढवत नाही", "trade": "plumber", "language": "mr"}
+{"text": "मोटार गुणगुणते पण पाणी येत नाही", "trade": "plumber", "language": "mr"}
+{"text": "टाकी भरून पाणी वाहून जात आहे", "trade": "plumber", "language": "mr"}
+{"text": "नळाला पाण्याचा दाब खूप कमी आहे", "trade": "plumber", "language": "mr"}
+{"text": "पाइपलाइन फुटली आहे", "trade": "plumber", "language": "mr"}
+{"text": "गिझरमधून पाणी गळत आहे", "trade": "appliance-technician", "language": "mr"}
+{"text": "आरओ फिल्टरचे पाणी खराब येत आहे", "trade": "appliance-technician", "language": "mr"}
+{"text": "स्वयंपाकघरातील चिमणी नीट ओढत नाही", "trade": "appliance-technician", "language": "mr"}
+{"text": "गॅसच्या शेगडीचा बर्नर पेटत नाही", "trade": "appliance-technician", "language": "mr"}
+{"text": "बाथरूमचा एक्झॉस्ट फॅन बंद आहे", "trade": "electrician", "language": "mr"}
+{"text": "इन्व्हर्टरची बॅटरी लगेच संपते", "trade": "electrician", "language": "mr"}
+{"text": "दारावरची बेल वाजत नाही", "trade": "electrician", "language": "mr"}
+{"text": "कपाटाला वाळवी लागली आहे", "trade": "carpenter", "language": "mr"}
+{"text": "छताला ओल येत आहे", "trade": "mason", "language": "mr"}
+{"text": "माझी गाडी सुरू होत नाही", "trade": "mechanic", "language": "mr"}
+{"text": "दुचाकीचे चाक पंक्चर झाले", "trade": "mechanic", "language": "mr"}
+{"text": "frige making loud noise", "trade": "appliance-technician", "language": "en"}
+{"text": "washingmachine not spinning", "trade": "appliance-technician", "language": "en"}
+{"text": "a.c not cooling properly", "trade": "ac-technician", "language": "en"}
+{"text": "asdf qwerty zxcv", "trade": null, "language": "en"}
+{"text": "help please", "trade": null, "language": "en"}
+{"text": "kuch toh gadbad hai", "trade": null, "language": "hinglish"}

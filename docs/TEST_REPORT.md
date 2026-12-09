@@ -48,3 +48,55 @@ Windows Chromium passed both foundation browser tests and all four public tests,
 Both real PostGIS integration scenarios passed locally. The onboarding scenario exercised stale draft writes, invalid signatures, infected and unavailable scanner responses using a test adapter, per-skill video requirements, session-bound grants, rejection of another professional and finance access, restricted reviewer access before submission, resubmission, durable jobs and preserving rollback. A custom-format v2 database backup was saved outside Git before migration. The local scanner and private bucket setup started successfully.
 
 The live Chromium flow passed against local Compose. It signed in with verified synthetic contacts, saved a professional draft, uploaded photo and ID fixtures plus a generated MP4 through ClamAV and MinIO, downloaded matching document bytes through a signed session-bound path, received HTTP 403 for anonymous object access and reloaded the Submitted case. The first test attempts exposed an ambiguous checkbox selector during step changes and an intermittently overlong synthetic phone fixture. Both were corrected before the successful rerun.
+
+## UI alignment and marketplace slice, 9 December 2026
+
+These checks ran in a Linux container with PostgreSQL 16 and PostGIS 3. They have not yet been rerun on the Windows Docker stack.
+
+| Check | Result |
+|---|---|
+| `npm run lint` | 0 errors, 0 warnings |
+| `npm run typecheck` | passed (all workspaces and tests) |
+| `npm test` | contracts 1/1; API health and matching 5/5 |
+| Identity and onboarding PostGIS integration suites | 2/2 passed with migration 004 present, including the preserving rollbacks |
+| `tests/marketplace/flow.mjs` against a live API, AI service and demo seed | 14/14: Marathi and English interpretation, locality hint, eligible-only ranking, pending applicant excluded, visitor booking refused, idempotent booking, double-booking refused, address hidden before acceptance, role isolation, wrong start code refused, extra work blocks payment until approved, payment closes the job, one review only, invalid transition refused |
+| AI service | 12/12 unit tests; ruff and ruff S clean; held-out top-1 0.917 and top-3 0.979 (48 cases) |
+| Public Playwright suite | 5/5, including axe WCAG 2.2 AA on 8 pages at 390 px width |
+| Staff preview Playwright suite | 2/2 |
+| Builds | Next.js (96 static pages) and Vite admin build both succeeded |
+
+With the AI service stopped, `/market/interpret` returned `available:false` and the trade list. The page then falls back to manual trade selection.
+
+## UI polish, OTP and booking care on Windows, 9 December 2026 (feat/ui-polish-and-otp)
+
+Setup: an 8 GB Windows laptop. PostgreSQL/PostGIS and the AI service ran in Docker. The API, web and staff apps ran on the host (DEMO_SCRIPT.md §1b). Chromium ran via Playwright.
+
+| Check | Result |
+|---|---|
+| `npm run lint`, `npm run typecheck`, `npm test` at debc6d6 | All exited 0 |
+| AI unit tests (`services/ai/.venv`, Python 3.13) | 28/28; ruff and ruff S clean |
+| AI evaluation | Development 1.000/1.000, held-out 0.958/0.979, round 2 1.000/1.000 (top-1/top-3). Caveats in AI_EVALUATION_REPORT.md. |
+| Public suite (`playwright.public.config.ts`) at 8f01f04 | 5/5, including axe WCAG 2.2 AA on 11 pages at 390 px |
+| `tests/e2e/find-ai.spec.ts` | 4/4: motor search in English, Hindi and Marathi; gibberish; localhost redirect |
+| Stack specs at their own commits | location 3, otp 2, profile 3, customer-profile 3, notifications 4, booking-care 2. Each passed when its item was committed. |
+| Full stack run, all specs together | 14 passed, 2 failed, 1 flaky (17 tests). All failures were HTTP 429 from the per-IP sign-in and request limits. The fixes were saved test sessions, 429-aware retries and `scripts/run-e2e-stack.sh` running one file at a time. See the reruns below. |
+| `tests/e2e/a11y-signed-in.spec.ts` (after the Docker restart) | 2/2: zero axe violations on the customer profile, bookings and notification panel, and the professional overview, jobs and profile pages, in en, hi and mr at 390 px |
+| Full stack rerun (`scripts/run-e2e-stack.sh`), first attempt | 23 passed, 1 flaky: the booking-care journey passed only on retry. Rerun alone with no retries it failed 1 time in 3: after a reload the customer saw "Sign in with a customer account". |
+| Full stack rerun after the session fix | **24/24 passed with no retries needed** (9 min 33 s with 61 s pauses between files) |
+
+**Bugs found and fixed:**
+
+- **Reschedule (found by tests).** The time input had `step=900` with a minimum that was not on a 15-minute boundary, so the browser silently refused to submit.
+- **Find page (found by tests).** Trade names showed in English on the Hindi and Marathi pages. The motor sentence returned no trade, and gibberish left no way forward.
+- **Accessibility (found by axe).**
+  - The area button's spoken name did not contain its visible text.
+  - The professional cards' "View & book" button had the same problem.
+  - Rating text had 3.9:1 contrast against white.
+  - These issues showed only on the server at port 3000. The public suite's server origin is not on the API allowlist, so its home page never loads the professional cards.
+- **Session (found by the flaky test).** Any failure of `/me` cleared the signed-in account on screen. That included a 429 from the per-IP limit (19 in the API log), a 503 or a network error. `session.tsx` now signs out only on 401/403 and retries other failures for about 9 s. A new test fakes a 429 and a 503 and expects the customer to stay signed in, then fakes a 401 and expects the sign-in prompt.
+- **Pre-existing test fragility.** For about 400 ms during load the home page contains a hidden second copy of the search form: React's streaming placeholder from `loading.tsx`. The test now uses role queries, which skip hidden elements.
+
+**Environment failures:**
+
+- Browser tests crashed several times on low memory: `ERR_INSUFFICIENT_RESOURCES` and Windows exit code 0xC0000409. A 300 MB `NODE_OPTIONS` heap limit also killed the Playwright runner itself. The axe test now opens a fresh tab per page.
+- At the end of the audit the database container stopped answering. Every API request took 10 s and returned 503, and Postgres logged statement timeouts on `throttle` and `sessions`. `pg_isready`, `docker compose restart db` and `docker kill` all hung. The fix was a full Docker Desktop and WSL restart, done by the user. Postgres then ran crash recovery from its write-ahead log and reported a clean redo. The data was intact: 46 accounts, 12 professional profiles, 45 bookings, 3 addresses and 7 problem reports.

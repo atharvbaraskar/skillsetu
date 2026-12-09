@@ -1,5 +1,63 @@
 # SkillSetu 2.0 project state
 
+## 9 December 2026: UI polish, OTP and booking care (feat/ui-polish-and-otp)
+
+This branch builds on the UI-alignment slice below. One commit per work item:
+
+| Item | Commit | What changed |
+|---|---|---|
+| 1. Area selector | b07f8fd | A header "Select area" button and modal shared by Home and Find. The chosen Pune locality persists. |
+| 2. Email codes | 2be5d5b | SMTP delivery when `SMTP_HOST` is set, a clearer development mailbox, a resend timer and specific code errors. Phone codes stay local because SMS needs a paid provider. |
+| 3. Public professional profile | d62073a | `/[locale]/professionals/[id]` shows verified skills, reviews and a Book button. |
+| 4. Customer profile | c4146b0 | Display name and up to 10 saved addresses (migration 005). The booking form can pick a saved address. |
+| 5. Notifications | 055ba50 | Header bell built from booking events, polled every 20 s, with "Mark all read" (migration 006). |
+| 6. Booking care | b417606 | Reschedule; "Report a problem / SOS", which shows 112 and claims no dispatch; staff Reports tab; trip stages "On my way" and "Arrived" with an ETA labelled "Estimated without GPS" (migration 007). |
+| 9. AI-03 round 2 | debc6d6 | Lexicon v2, motor/pump rule, three trade choices on every answer, and an optional Ollama stage off by default. See AI_EVALUATION_REPORT.md. |
+| 7. Accessibility audit | 8f01f04 | Three axe findings fixed: the area button's spoken name, the "View & book" button name, and the rating colour contrast. The Find page shows trade names in Hindi and Marathi. Opening `localhost:3000` redirects to `127.0.0.1:3000` in local development. |
+
+**Team setup:** `scripts/setup-dev.ps1` and `scripts/start-dev.ps1` take a fresh clone to a running stack (docs/TEAM_SETUP.md). A fresh clone from GitHub was checked end to end against an empty database.
+
+Migrations 005 to 007 only add tables and columns. Their down scripts revoke access and keep the rows.
+
+**Measured:**
+
+- Lint, type checks and unit tests pass. AI has 28 unit tests.
+- The public Playwright suite passes 5/5. Its axe sweep covers 11 pages at 390 px.
+- Find AI browser tests pass 4/4.
+- The full stack suite passes 24/24 with no retries, including the signed-in axe checks.
+- A flaky test exposed a real bug: any `/me` failure, such as a 429, showed a signed-in user as signed out. It is fixed in `session.tsx` and covered by a new test. See TEST_REPORT.md.
+
+**Not done or not verified:**
+
+- **Ollama.** Tested only against a fake server.
+- **SMTP.** Tested only against a fake local SMTP server.
+- **Docker images.** The api, web and admin images were not rebuilt: `npm ci` inside the image build runs out of memory on this laptop. Those apps run on the host instead (DEMO_SCRIPT.md §1b).
+- **Per-IP throttle.** The limits were kept, but customers behind one mobile-carrier IP (CGNAT) share them. Revisit before a pilot.
+- **Support contact.** There is no real support phone number or email address yet.
+
+## 9 December 2026 — UI alignment and working marketplace (feat/phase-5-staff-verification working tree)
+
+The web and staff apps now use the Review-2 prototype's design (teal and cream, Manrope and DM Sans), shared through `packages/ui` (`skillsetu.css`, `kit.tsx`, `icons.tsx`, `api.ts`). The phases 3 and 4 identity, onboarding and verification APIs were kept unchanged. A marketplace slice was added around them to match the Phase-I report (FR-05 to FR-10, FR-17, FR-19, FR-22, FR-23, FR-25 to FR-31, FR-36, FR-37, FR-39 and FR-40):
+
+- **AI-03**: multilingual problem-to-trade service (`services/ai`) with safety guidance and fallback to manual trade selection.
+- **Matching**: explainable `match-v1` ranking over human-approved, skill-specific eligibility only.
+- **Bookings**: a database-enforced state machine (Requested, Accepted, Declined, InProgress, Completed, Closed, Cancelled, Disputed), a double-booking guard, idempotent creation, a 4-digit start code at the door, extra work that needs customer approval, an itemised bill, cash or simulated UPI payment, one review per paid job and staff dispute resolution.
+- **Professional workspace**: summary, jobs and service profile.
+- **Staff console**: TOTP sign-in, overview, verification queue and decisions, bookings and directory.
+- **Migration 004** (`marketplace` schema) with a preserving rollback, plus a development-only demo seed and mailbox.
+
+**Verified in a Linux container on PostgreSQL 16 and PostGIS 3:**
+
+- lint (0 warnings), type checks, unit tests (API 5, AI 12), both existing PostGIS integration suites
+- the 14-step marketplace flow (`tests/marketplace/flow.mjs`)
+- 5 public Playwright tests, including axe on 8 pages
+- 2 staff preview tests
+- Next and Vite production builds
+
+Not yet verified on the Windows Docker stack. Payments are simulated; no gateway is connected. AI-01, AI-02, AI-04 and live tracking are not implemented. See DEMO_SCRIPT.md for how to run it.
+
+## Earlier record
+
 Phases 0 through 3 are integrated. PR #22 delivered the foundation. PR #32 delivered 69 verified public pages in three languages and included the Phase 3 changes.
 
 Phase 3 was separately approved. PR #33 merged into the Phase 2 branch. The reviewed PR #32 then merged into main at 23d3275 with a file tree identical to the verified Phase 3 commit acf57f4. Customer and professional registration, email and phone verification, password reset, revocable sessions and staff TOTP are implemented locally. OTP delivery uses a private development mailbox. Staff accounts require the provisioning CLI.

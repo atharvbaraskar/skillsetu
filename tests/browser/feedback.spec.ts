@@ -2,11 +2,11 @@ import {test, expect} from '@playwright/test';
 
 test('staff preview responds to loss and recovery of connectivity', async ({page, context}) => {
   await page.goto('/staff.html');
-  await expect(page.getByRole('heading', {name: 'Sign in'})).toBeVisible();
+  await expect(page.getByRole('heading', {name: 'Staff sign-in'})).toBeVisible();
   await context.setOffline(true);
   await expect(page.getByRole('status')).toContainText('You’re offline');
   await context.setOffline(false);
-  await expect(page.getByRole('heading', {name:'Sign in'})).toBeVisible();
+  await expect(page.getByRole('heading', {name:'Staff sign-in'})).toBeVisible();
 });
 
 test('reduced-motion loading and keyboard retry', async ({page}) => {

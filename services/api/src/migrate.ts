@@ -15,7 +15,26 @@ try {
     } = await db.query(
       "SELECT to_regnamespace('onboarding') AS live,to_regnamespace('onboarding_archived') AS archive",
     );
-    if (['down', 'down-onboarding'].includes(process.argv[2])) {
+    const {rows:[review]}=await db.query("SELECT to_regnamespace('verification') AS live,to_regnamespace('verification_archived') AS archive");
+    const {rows:[market]}=await db.query("SELECT to_regnamespace('marketplace') AS live,to_regnamespace('marketplace_archived') AS archive");
+    // Additive marketplace extensions (005+). Each up file is idempotent and is
+    // replayed on every "up"; each down file only withdraws runtime access.
+    const extensions = [
+      { table: 'marketplace.addresses', up: () => readFile('infra/migrations/005_addresses.up.sql', 'utf8'), down: () => readFile('infra/migrations/005_addresses.down.sql', 'utf8') },
+      { table: 'marketplace.notification_reads', up: () => readFile('infra/migrations/006_notifications.up.sql', 'utf8'), down: () => readFile('infra/migrations/006_notifications.down.sql', 'utf8') },
+      { table: 'marketplace.complaints', up: () => readFile('infra/migrations/007_booking_care.up.sql', 'utf8'), down: () => readFile('infra/migrations/007_booking_care.down.sql', 'utf8') },
+    ];
+    if (['down','down-onboarding','down-verification','down-marketplace','down-extensions'].includes(process.argv[2])) {
+      if (market.live)
+        for (const ext of [...extensions].reverse()) {
+          const {rows:[t]} = await db.query('SELECT to_regclass($1) AS live', [ext.table]);
+          if (t.live) await db.query(await ext.down());
+        }
+      if (process.argv[2] === 'down-extensions') return;
+      if(market.live) await db.query(await readFile('infra/migrations/004_marketplace.down.sql','utf8'));
+      if(process.argv[2]==='down-marketplace')return;
+      if(review.live) await db.query(await readFile('infra/migrations/003_verification.down.sql','utf8'));
+      if(process.argv[2]==='down-verification')return;
       if (onboard.live)
         await db.query(
           await readFile('infra/migrations/002_onboarding.down.sql', 'utf8'),
@@ -57,6 +76,15 @@ try {
       await db.query(
         await readFile('infra/migrations/002_onboarding.up.sql', 'utf8'),
       );
+    if (!review.live && review.archive) {
+      await db.query('ALTER SCHEMA verification_archived RENAME TO verification');
+      await db.query('GRANT USAGE ON SCHEMA verification TO skillsetu_v2_app');
+    } else if (!review.live) await db.query(await readFile('infra/migrations/003_verification.up.sql','utf8'));
+    if (!market.live && market.archive) {
+      await db.query('ALTER SCHEMA marketplace_archived RENAME TO marketplace');
+      await db.query('GRANT USAGE ON SCHEMA marketplace TO skillsetu_v2_app');
+    } else if (!market.live) await db.query(await readFile('infra/migrations/004_marketplace.up.sql','utf8'));
+    for (const ext of extensions) await db.query(await ext.up());
   });
   console.log('Identity migration complete');
 } catch {

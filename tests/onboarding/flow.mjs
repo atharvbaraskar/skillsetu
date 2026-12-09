@@ -63,11 +63,12 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   page.setDefaultTimeout(45000);
-  await page.goto(site + '/en/account');
-  await page.getByLabel('Email', { exact: true }).fill(email);
+  // Review-2 account page: "Email address" and "Log in"; ?next= opens the application after sign-in.
+  await page.goto(site + '/en/account?next=/en/professional/application');
+  await page.getByLabel('Email address', { exact: true }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await page.getByRole('link', { name: 'Professional application' }).click();
+  await page.getByRole('button', { name: 'Log in', exact: true }).click();
+  await page.waitForURL((url) => url.pathname === '/en/professional/application');
   await page.getByLabel('City', { exact: true }).fill('Pune');
   await page.getByLabel('Service area', { exact: true }).fill('Model Colony');
   await page.getByLabel('Service radius (km)', { exact: true }).fill('8');

@@ -112,6 +112,7 @@ export function onboarding(
       },
       evidence: files.rows,
       skills: skills.rows,
+      skillResults:c?.revision?(await pool.query('SELECT skill,outcome,reason FROM verification.skill_results WHERE owner=$1 AND revision=$2 ORDER BY skill',[owner,c.revision])).rows:[],
     });
   });
   router.patch('/draft', async (req, res) => {
