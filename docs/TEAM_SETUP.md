@@ -123,4 +123,5 @@ Set-Location services/ai; py -3.13 -m venv .venv; .venv\Scripts\python -m pip in
 | Port 3000, 4100, 5174, 5433 or 8100 is in use | Another program or an old SkillSetu container holds the port. Stop it (see section 2). |
 | Signed in, then signed out after a refresh | Open the site on `127.0.0.1`, not `localhost`. |
 | Browser tests fail with 429 or "Too many attempts" | Per-IP limits. Wait 15 minutes, or run `scripts/run-e2e-stack.sh` instead of all files at once. |
+| setup-dev says "This laptop already has a SkillSetu database", or migrations fail with "password authentication failed" | An older copy of the project created the database with its own `.env` password. Run setup in that older folder (`git fetch; git switch feat/ui-polish-and-otp`), or copy its `.env` into the new folder. Do not delete the volume. |
 | Out of memory on an 8 GB laptop | Close other browsers. Use `start-dev.ps1` without `-Dev`. |

@@ -22,6 +22,16 @@ foreach ($port in 3000, 4100, 5174, 5433, 8100) {
   }
 }
 
+if (-not (Test-Path .env) -and (docker volume ls -q --filter name=^skillsetu_v2_v2_db$)) {
+  throw @'
+This laptop already has a SkillSetu database (Docker volume skillsetu_v2_v2_db) from an
+older copy of the project. That database only accepts the password in the older copy's .env.
+Either run this script inside that older folder (git fetch; git switch feat/ui-polish-and-otp),
+or copy the older folder's .env into this folder, then run this script again.
+Do not delete the volume unless you are sure its data is not needed.
+'@
+}
+
 Step 'Local secrets (.env) and npm packages'
 & "$PSScriptRoot\init-local.ps1"          # creates .env if missing, runs npm ci, adds identity secrets
 & "$PSScriptRoot\init-demo.ps1" -SecretOnly  # adds the demo staff sign-in secret if missing
