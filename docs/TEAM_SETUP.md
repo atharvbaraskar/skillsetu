@@ -1,0 +1,124 @@
+# Developer setup on a new Windows laptop
+
+This guide covers setting up the current SkillSetu work for development. It was checked on a fresh clone of `feat/ui-polish-and-otp`. On an empty database, migrations 001–007 applied, demo data loaded (and re-ran without errors), demo login, AI and new endpoints worked, both apps built, and type checks and unit tests passed.
+
+The newest work is on the **`feat/ui-polish-and-otp`** branch, not on `main`. `main` still has the older Phase 4 code. This branch contains all of `main` plus the new work.
+
+## 1. Install once
+
+- Git, and Git Bash (installed with Git for Windows)
+- Node.js 22 or 24 LTS (`node --version`)
+- Docker Desktop. Start it and wait for **Engine running**.
+- Optional: Python 3.13, only to run the AI unit tests outside Docker
+
+## 2. Get the code
+
+New clone:
+
+```powershell
+git clone https://github.com/atharvbaraskar/skillsetu.git
+Set-Location skillsetu
+git switch feat/ui-polish-and-otp
+```
+
+Existing clone:
+
+```powershell
+git fetch origin
+git switch feat/ui-polish-and-otp
+git pull
+```
+
+If you previously ran the full Docker stack, stop only its app containers. They use the same ports. This keeps your database:
+
+```powershell
+docker compose -p skillsetu_v2 stop api web admin
+```
+
+## 3. One-time setup (about 5–10 minutes)
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-dev.ps1
+```
+
+The script does the following:
+
+- Creates `.env` with random local secrets. It never prints them, and it keeps an existing `.env`.
+- Runs `npm ci`.
+- Starts **only** the database and AI service in Docker.
+- Applies migrations and loads demo data.
+- Builds the website and staff console.
+
+You can run it again safely. It keeps your data.
+
+## 4. Start it (every day)
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-dev.ps1        # built apps, lighter on memory
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-dev.ps1 -Dev   # hot reload while you edit code
+```
+
+Three windows open: API (:4100), website (:3000) and staff console (:5174). Close a window to stop that app.
+
+- Website: http://127.0.0.1:3000/en. Use **127.0.0.1**; `localhost` redirects there because the session cookie belongs to 127.0.0.1.
+- Staff console: http://127.0.0.1:5174
+
+| Role | Email | Password |
+|---|---|---|
+| Customer | customer.demo@skillsetu.local | DemoCustomer123! |
+| Professional | rahul.patil.demo@skillsetu.local | DemoWorker123! |
+| Staff | admin.demo@skillsetu.local | DemoAdminPass2026! |
+
+For the staff sign-in code, run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/demo-staff-code.ps1`. Each code is valid for about 30 seconds.
+
+Sign-up codes do not go to a real inbox. They appear in the yellow **Development mailbox** box on the account page. Each phone number can belong to only one account. If no code ever appears after you register, that email or phone already has an account.
+
+## 5. After pulling new commits
+
+```powershell
+npm ci                                                                                   # if package-lock.json changed
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-api-host.ps1 -Migrate    # if infra/migrations changed
+npm run build --workspace @skillsetu/web; npm run build --workspace @skillsetu/admin      # not needed with -Dev
+docker compose -p skillsetu_v2 up -d --no-deps --build ai                                # if services/ai changed
+```
+
+## 6. Checks before you push
+
+```powershell
+npm run lint; npm run typecheck; npm test
+npx playwright install chromium                     # first time only
+npx playwright test -c playwright.public.config.ts  # public pages and accessibility (starts its own server)
+```
+
+The full-stack browser tests need the app running (`start-dev.ps1`). Run them in Git Bash:
+
+```sh
+sh scripts/run-e2e-stack.sh     # one file at a time with a pause between files, about 10 minutes
+```
+
+The pause keeps one laptop under the API's per-IP limits (120 requests a minute). Do not raise those limits to make tests pass.
+
+AI tests (optional, needs Python 3.13):
+
+```powershell
+Set-Location services/ai; py -3.13 -m venv .venv; .venv\Scripts\python -m pip install -r requirements-dev-lock.txt
+.venv\Scripts\python -m unittest discover -s tests
+```
+
+## 7. Rules
+
+- Never commit `.env`. It holds your local secrets. Each laptop has its own.
+- Never run `docker compose down -v`. It deletes the database volume. Use `docker compose -p skillsetu_v2 stop`.
+- Work on a feature branch and open a pull request. Read AGENTS.md and docs/PROJECT_STATE.md first.
+- Each laptop has its own local data. Accounts you create are not shared with teammates. The demo accounts are recreated by setup.
+
+## 8. Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| "Cannot reach the SkillSetu service" | The API window is closed or crashed. Run `start-dev.ps1` again. |
+| Every page waits about 10 s, then fails (API log shows 503) | The database is stuck in Docker. Quit Docker Desktop, run `wsl --shutdown`, then start Docker again. Your data is kept. |
+| Port 3000, 4100, 5174, 5433 or 8100 is in use | Another program or an old SkillSetu container holds the port. Stop it (see section 2). |
+| Signed in, then signed out after a refresh | Open the site on `127.0.0.1`, not `localhost`. |
+| Browser tests fail with 429 or "Too many attempts" | Per-IP limits. Wait 15 minutes, or run `scripts/run-e2e-stack.sh` instead of all files at once. |
+| Out of memory on an 8 GB laptop | Close other browsers. Use `start-dev.ps1` without `-Dev`. |
