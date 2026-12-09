@@ -1,0 +1,28 @@
+# Use images built by GitHub Actions (.github/workflows/images.yml) instead of building on this laptop.
+#
+#   $env:SKILLSETU_IMAGE_TAG = 'feat-phase-0-stabilise'   # a branch name with / replaced by -, sha-<7 chars>, or latest
+#   docker compose -p skillsetu_v2 -f compose.yaml -f compose.images.yaml pull migrate api web admin ai
+#   docker compose -p skillsetu_v2 -f compose.yaml -f compose.images.yaml up -d --no-build db migrate ai
+#
+# The low-memory host workflow (scripts/start-dev.ps1) keeps working without this file.
+# If pull says "unauthorized", the repository owner makes each skillsetu-* package public once
+# (GitHub, Packages, package settings), or runs docker login ghcr.io with a read:packages token.
+services:
+  migrate:
+    image: ghcr.io/${SKILLSETU_IMAGE_OWNER:-atharvbaraskar}/skillsetu-api:${SKILLSETU_IMAGE_TAG:-latest}
+    pull_policy: missing
+  api:
+    image: ghcr.io/${SKILLSETU_IMAGE_OWNER:-atharvbaraskar}/skillsetu-api:${SKILLSETU_IMAGE_TAG:-latest}
+    pull_policy: missing
+  seed:
+    image: ghcr.io/${SKILLSETU_IMAGE_OWNER:-atharvbaraskar}/skillsetu-api:${SKILLSETU_IMAGE_TAG:-latest}
+    pull_policy: missing
+  web:
+    image: ghcr.io/${SKILLSETU_IMAGE_OWNER:-atharvbaraskar}/skillsetu-web:${SKILLSETU_IMAGE_TAG:-latest}
+    pull_policy: missing
+  admin:
+    image: ghcr.io/${SKILLSETU_IMAGE_OWNER:-atharvbaraskar}/skillsetu-admin:${SKILLSETU_IMAGE_TAG:-latest}
+    pull_policy: missing
+  ai:
+    image: ghcr.io/${SKILLSETU_IMAGE_OWNER:-atharvbaraskar}/skillsetu-ai:${SKILLSETU_IMAGE_TAG:-latest}
+    pull_policy: missing

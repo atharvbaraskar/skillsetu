@@ -1,0 +1,8 @@
+# Session log
+
+One line when a task starts and "done, commit <sha>" when it ends, so a crashed session can resume.
+
+| Date | Phase | Task | Branch | Result |
+|---|---|---|---|---|
+| 2026-12-09 | 0 | 0.1 Check PR #36 CI | feat/ui-polish-and-otp | done: all 7 checks green on 4c5c1b4 (changes, node 22, node 24, ai, secrets, containers, ci-gate); waiting for one teammate approval |
+| 2026-12-09 | 0 | 0.2 Images built in GitHub Actions, compose.images.yaml | feat/phase-0-stabilise | in progress |
