@@ -237,7 +237,10 @@ Each screen must design every state on the right. "Standard states" means:
   - Each trade has a published band, for example ₹149–₹299, editable by super-admin.
   - Each worker sets their own charge within the band.
   - The charge is shown on every card and on the review screen.
-  - It is **adjusted against the labour total** if the customer approves work on that visit.
+  - **Team decision (9 Dec 2026): the visit charge is waived when work is done.** It is charged only when the visit ends without work: inspection only, the customer declines the quote, or the customer cancels after the professional set out (§7.4).
+  - Example with a ₹199 visit charge, ₹500 labour and a ₹300 part:
+    - inspection only: ₹199;
+    - work done: ₹500 + ₹300 = **₹800**, with no visit charge on the bill.
 - **Rate card.**
   - Common jobs per trade have a fixed labour price or a "from" price, for example fan installation or tap replacement.
   - Rate cards are labelled **indicative, set by SkillSetu staff for the pilot**.
@@ -246,7 +249,7 @@ Each screen must design every state on the right. "Standard states" means:
   - Itemised, with quantity and unit price.
   - Each needs customer approval before work continues.
   - Lines over ₹500 need a photo of the bill or part.
-- **The bill always equals the sum of the approved lines** plus the visit charge, minus its adjustment. No other fees.
+- **The bill always equals the sum of the approved lines.** The visit charge appears only when no work was done. No other fees.
 - **Platform fee: ₹0 during the pilot**, stated on the review screen as "Platform fee ₹0".
 
 ### 7.2 Booking modes
@@ -634,7 +637,7 @@ Each migration is numbered from 008 and has a down script that keeps the data.
 
 1. Do you approve the numbers in §7 (offer windows, cancellation and lateness, 24 h auto-confirm, 7-day rework, 48 h rating window, ₹0 platform fee)?
 2. Glossary: "professional / पेशेवर / व्यावसायिक" everywhere, retiring "worker" and "कारीगर" in customer copy?
-3. Is the visit charge adjusted against labour when work goes ahead (proposed: yes)?
+3. ~~Is the visit charge adjusted against labour when work goes ahead?~~ **Decided:** the visit charge is waived when work is done (§7.1).
 4. Should support hours be published (proposed: 9 AM–9 PM IST for the pilot, with SOS always pointing to 112)?
 
 ---
@@ -644,4 +647,5 @@ Each migration is numbered from 008 and has a down script that keeps the data.
 | Date | Decision | Reason |
 |---|---|---|
 | 2026-12-09 | Draft v0.1 written from the code audit and pattern study; waiting for approval | Phase P |
+| 2026-12-09 | Visit charge waived when work is done; charged only for inspection-only visits and late cancellations | Team decision (open question 3) |
 | 2026-12-09 | AI-03 stays `problem-lexicon-v2`; the hybrid with `problem-ml-v1` is not shipped | Blind set: +2.2 points top-1 but 9/33 out-of-scope requests given a trade (AI_EVALUATION_REPORT) |
