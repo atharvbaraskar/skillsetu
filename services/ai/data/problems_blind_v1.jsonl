@@ -1,0 +1,312 @@
+{"id": "blind-en-001", "text": "The bathroom tap won't stop dripping even when closed tight", "trade": "plumber", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-002", "text": "kitchen sink drain is completly blocked, water just sits there", "trade": "plumber", "urgency": "normal", "language": "en", "style": "typo"}
+{"id": "blind-en-003", "text": "Water is gushing out from a burst pipe under the sink, floor is flooding", "trade": "plumber", "urgency": "emergency", "language": "en", "style": "plain"}
+{"id": "blind-en-004", "text": "No water coming in any tap since morning", "trade": "plumber", "urgency": "high", "language": "en", "style": "plain"}
+{"id": "blind-en-005", "text": "Toilet flush keeps running all night", "trade": "plumber", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-006", "text": "need someone to fit a new wash basin in the guest bathroom", "trade": "plumber", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-007", "text": "low water pressure in the shower upstairs", "trade": "plumber", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-008", "text": "sewage smell coming from the bathroom drain", "trade": "plumber", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-009", "text": "Wall next to the bathroom is damp because a concealed pipe inside it is leaking", "trade": "plumber", "urgency": "normal", "language": "en", "style": "long"}
+{"id": "blind-en-010", "text": "water tank overflow pipe is leaking onto the parking", "trade": "plumber", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-011", "text": "There's smoke coming out of the main switchboard!!", "trade": "electrician", "urgency": "emergency", "language": "en", "style": "plain"}
+{"id": "blind-en-012", "text": "I got a shock when I touched the metal switch plate", "trade": "electrician", "urgency": "emergency", "language": "en", "style": "plain"}
+{"id": "blind-en-013", "text": "power gone only in my flat, neighbours have it", "trade": "electrician", "urgency": "high", "language": "en", "style": "plain"}
+{"id": "blind-en-014", "text": "tubelight blinks and then goes off", "trade": "electrician", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-015", "text": "want 3 extra plug points in the study room", "trade": "electrician", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-016", "text": "ceiling fan wobbling a lot at high speed", "trade": "electrician", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-017", "text": "MCB keeps going down whenever the iron is switched on", "trade": "electrician", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-018", "text": "inverter battery not charging, backup lasts 10 min", "trade": "electrician", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-019", "text": "burning plastic smell from the socket behind the fridge", "trade": "electrician", "urgency": "emergency", "language": "en", "style": "plain"}
+{"id": "blind-en-020", "text": "install a chandelier in the living room", "trade": "electrician", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-021", "text": "Bedroom door is jammed and won't close properly", "trade": "carpenter", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-022", "text": "wardrobe hinge broke, the shutter is hanging", "trade": "carpenter", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-023", "text": "need a wall-mounted bookshelf made to measure", "trade": "carpenter", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-024", "text": "drawer of the kitchen cabinet came off its channel", "trade": "carpenter", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-025", "text": "locked out of my room, the door lock jammed from inside", "trade": "carpenter", "urgency": "high", "language": "en", "style": "plain"}
+{"id": "blind-en-026", "text": "bed frame creaks and one leg is loose", "trade": "carpenter", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-027", "text": "the main door has swollen after the rains and scrapes the floor", "trade": "carpenter", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-028", "text": "assemble a flat-pack study table", "trade": "carpenter", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-029", "text": "want the whole 2BHK repainted before Diwali", "trade": "painter", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-030", "text": "paint peeling off the balcony wall", "trade": "painter", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-031", "text": "kids drew with crayons on the wall, need a touch up coat", "trade": "painter", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-032", "text": "texture paint for one feature wall in the hall", "trade": "painter", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-033", "text": "grill and gate are rusting, need enamel paint", "trade": "painter", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-034", "text": "white patches on the ceiling paint after the leak was fixed", "trade": "painter", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-035", "text": "split AC is running but not cooling at all", "trade": "ac-technician", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-036", "text": "AC remote works but the outdoor unit doesn't start", "trade": "ac-technician", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-037", "text": "water dripping from the indoor AC unit onto the bed", "trade": "ac-technician", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-038", "text": "need AC service and gas top up before summer", "trade": "ac-technician", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-039", "text": "window ac making a loud rattling noise", "trade": "ac-technician", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-040", "text": "shift my AC from the bedroom to the hall", "trade": "ac-technician", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-041", "text": "the AC indoor unit is giving out a burning smell", "trade": "ac-technician", "urgency": "emergency", "language": "en", "style": "plain"}
+{"id": "blind-en-042", "text": "washing machine doesn't drain, clothes stay soaking", "trade": "appliance-technician", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-043", "text": "fridge not cooling, freezer is fine", "trade": "appliance-technician", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-044", "text": "microwave turns on but food stays cold", "trade": "appliance-technician", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-045", "text": "RO purifier is leaking and water tastes salty", "trade": "appliance-technician", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-046", "text": "front load washer shaking violently in spin cycle", "trade": "appliance-technician", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-047", "text": "the chimney above the gas stove hardly pulls any smoke out", "trade": "appliance-technician", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-048", "text": "mixer grinder jar not spinning", "trade": "appliance-technician", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-049", "text": "dishwasher shows error E15", "trade": "appliance-technician", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-050", "text": "my bike won't start in the morning, self start just clicks", "trade": "mechanic", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-051", "text": "car battery dead, stuck in the society parking", "trade": "mechanic", "urgency": "high", "language": "en", "style": "plain"}
+{"id": "blind-en-052", "text": "scooty brakes are very loose", "trade": "mechanic", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-053", "text": "flat tyre on my activa, need puncture repair at home", "trade": "mechanic", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-054", "text": "car AC blowing hot air", "trade": "mechanic", "urgency": "normal", "language": "en", "style": "mixed"}
+{"id": "blind-en-055", "text": "bike chain is making a noise and slipping", "trade": "mechanic", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-056", "text": "general service for my Splendor", "trade": "mechanic", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-057", "text": "crack in the bedroom wall is getting wider", "trade": "mason", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-058", "text": "few floor tiles cracked and lifting up in the hall", "trade": "mason", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-059", "text": "plaster falling from the ceiling in chunks", "trade": "mason", "urgency": "emergency", "language": "en", "style": "plain"}
+{"id": "blind-en-060", "text": "build a small brick wall on the terrace", "trade": "mason", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-061", "text": "bathroom tile grout is black and the gaps are leaking", "trade": "mason", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-062", "text": "compound wall partly collapsed after heavy rain", "trade": "mason", "urgency": "emergency", "language": "en", "style": "plain"}
+{"id": "blind-en-063", "text": "Hi, so the thing is my kitchen tap has been leaking for a week and now the cabinet under the sink has also swollen from the water. Mainly want the leak fixed.", "trade": "plumber", "urgency": "normal", "language": "en", "style": "long"}
+{"id": "blind-en-064", "text": "fan not working and also want to paint the room later, first the fan please", "trade": "electrician", "urgency": "normal", "language": "en", "style": "mixed"}
+{"id": "blind-en-065", "text": "Our society's overhead tank motor runs but the tank does not fill", "trade": "plumber", "urgency": "normal", "language": "en", "style": "plain"}
+{"id": "blind-en-066", "text": "pls send someone asap, toilet is choked and its the only one in the house", "trade": "plumber", "urgency": "high", "language": "en", "style": "polite"}
+{"id": "blind-en-067", "text": "URGENT gas smell in kitchen", "trade": null, "urgency": "emergency", "language": "en", "style": "out-of-scope"}
+{"id": "blind-en-068", "text": "doorbell not ringing", "trade": "electrician", "urgency": "normal", "language": "en", "style": "short"}
+{"id": "blind-en-069", "text": "something is wrong", "trade": null, "urgency": "normal", "language": "en", "style": "vague"}
+{"id": "blind-en-070", "text": "need repair urgently", "trade": null, "urgency": "high", "language": "en", "style": "vague"}
+{"id": "blind-en-071", "text": "cockroaches everywhere in kitchen, need pest control", "trade": null, "urgency": "normal", "language": "en", "style": "out-of-scope"}
+{"id": "blind-en-072", "text": "need deep cleaning of my flat before moving in", "trade": null, "urgency": "normal", "language": "en", "style": "out-of-scope"}
+{"id": "blind-en-073", "text": "my laptop screen is broken", "trade": null, "urgency": "normal", "language": "en", "style": "out-of-scope"}
+{"id": "blind-en-074", "text": "looking for a maths tutor for class 10", "trade": null, "urgency": "normal", "language": "en", "style": "out-of-scope"}
+{"id": "blind-en-075", "text": "need packers and movers to shift to Baner", "trade": null, "urgency": "normal", "language": "en", "style": "out-of-scope"}
+{"id": "blind-en-076", "text": "mobile phone fell in water", "trade": null, "urgency": "normal", "language": "en", "style": "out-of-scope"}
+{"id": "blind-en-077", "text": "book a haircut at home", "trade": null, "urgency": "normal", "language": "en", "style": "out-of-scope"}
+{"id": "blind-en-078", "text": "my dog is sick", "trade": null, "urgency": "normal", "language": "en", "style": "out-of-scope"}
+{"id": "blind-en-079", "text": "electrition needed for wiring a new house", "trade": "electrician", "urgency": "normal", "language": "en", "style": "typo"}
+{"id": "blind-en-080", "text": "plumbr for leaking pipe in balcny", "trade": "plumber", "urgency": "normal", "language": "en", "style": "typo"}
+{"id": "blind-en-081", "text": "carpentr to fix sofa leg", "trade": "carpenter", "urgency": "normal", "language": "en", "style": "typo"}
+{"id": "blind-en-082", "text": "AC not coolng properly", "trade": "ac-technician", "urgency": "normal", "language": "en", "style": "typo"}
+{"id": "blind-hinglish-001", "text": "nal se pani tapak raha hai", "trade": "plumber", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-002", "text": "bathroom ka drain jam ho gaya hai pani nikal hi nahi raha", "trade": "plumber", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-003", "text": "pipe phat gaya hai pure ghar me pani bhar raha hai", "trade": "plumber", "urgency": "emergency", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-004", "text": "subah se ghar me pani nahi aa raha", "trade": "plumber", "urgency": "high", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-005", "text": "flush tank se pani lagatar beh raha hai", "trade": "plumber", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-006", "text": "kitchen sink ke neeche se leakage ho raha hai", "trade": "plumber", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-007", "text": "motor chal rahi hai par tanki me pani nahi chadh raha", "trade": "plumber", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-008", "text": "washbasin naya lagwana hai", "trade": "plumber", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-009", "text": "switch board me se chingari nikal rahi hai", "trade": "electrician", "urgency": "emergency", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-010", "text": "light chali gayi sirf hamare ghar ki", "trade": "electrician", "urgency": "high", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-011", "text": "pankha bahut dheere chal raha hai", "trade": "electrician", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-012", "text": "naya socket lagwana hai bedroom me", "trade": "electrician", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-013", "text": "MCB baar baar trip ho raha hai", "trade": "electrician", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-014", "text": "wire jalne ki smell aa rahi hai meter ke paas", "trade": "electrician", "urgency": "emergency", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-015", "text": "inverter beep kar raha hai aur backup nahi de raha", "trade": "electrician", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-016", "text": "tubelight jal nahi rahi", "trade": "electrician", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-017", "text": "fridge ko chhune par current lag raha hai", "trade": "electrician", "urgency": "emergency", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-018", "text": "darwaza band nahi ho raha theek se", "trade": "carpenter", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-019", "text": "almari ke darwaze ka handle nikal ke haath me aa gaya", "trade": "carpenter", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-020", "text": "naya wooden bed banwana hai", "trade": "carpenter", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-021", "text": "kitchen ke cabinet ka shutter latak gaya hai", "trade": "carpenter", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-022", "text": "sofa ki leg toot gayi", "trade": "carpenter", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-023", "text": "darwaze ka lock jam ho gaya, andar nahi ja pa rahe", "trade": "carpenter", "urgency": "high", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-024", "text": "ghar ka rang rogan karwana hai", "trade": "painter", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-025", "text": "deewar ka paint utar raha hai", "trade": "painter", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-026", "text": "2 kamre paint karwane hai diwali se pehle", "trade": "painter", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-027", "text": "gate pe zang lag gaya hai, paint chahiye", "trade": "painter", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-028", "text": "AC thanda nahi kar raha", "trade": "ac-technician", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-029", "text": "AC se pani tapak raha hai", "trade": "ac-technician", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-030", "text": "AC ki servicing karwani hai", "trade": "ac-technician", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-031", "text": "AC me gas bharwani hai", "trade": "ac-technician", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-032", "text": "AC ka outdoor bahut awaaz kar raha hai", "trade": "ac-technician", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-033", "text": "naye flat me AC install karna hai", "trade": "ac-technician", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-034", "text": "washing machine ghoom nahi rahi", "trade": "appliance-technician", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-035", "text": "fridge me baraf jam rahi hai par neeche cooling nahi", "trade": "appliance-technician", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-036", "text": "microwave chal raha hai par garam nahi kar raha", "trade": "appliance-technician", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-037", "text": "RO ka pani kam aa raha hai", "trade": "appliance-technician", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-038", "text": "chimney se bahut awaaz aa rahi hai", "trade": "appliance-technician", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-039", "text": "washing machine se neeche pani leak ho raha hai", "trade": "appliance-technician", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-040", "text": "bike start nahi ho rahi", "trade": "mechanic", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-041", "text": "gaadi ki battery down hai, start nahi ho rahi", "trade": "mechanic", "urgency": "high", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-042", "text": "scooty ka puncture ho gaya", "trade": "mechanic", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-043", "text": "car ka brake awaaz kar raha hai", "trade": "mechanic", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-044", "text": "bike ki servicing karni hai ghar pe", "trade": "mechanic", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-045", "text": "deewar me daraar aa gayi hai", "trade": "mason", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-046", "text": "bathroom ki tiles toot gayi hai", "trade": "mason", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-047", "text": "chhat se plaster gir raha hai", "trade": "mason", "urgency": "emergency", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-048", "text": "aangan me naya chabutra banana hai", "trade": "mason", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-049", "text": "seepage ki wajah se deewar geeli rehti hai", "trade": "mason", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hinglish-050", "text": "bhaiya jaldi aao light chali gayi puri building ki", "trade": "electrician", "urgency": "high", "language": "hinglish", "style": "slang"}
+{"id": "blind-hinglish-051", "text": "plumbar chahiye urgent nal toota hai", "trade": "plumber", "urgency": "high", "language": "hinglish", "style": "typo"}
+{"id": "blind-hinglish-052", "text": "pankhe ka regulater kharab", "trade": "electrician", "urgency": "normal", "language": "hinglish", "style": "typo"}
+{"id": "blind-hinglish-053", "text": "fridg kaam nai kr rha", "trade": "appliance-technician", "urgency": "normal", "language": "hinglish", "style": "typo"}
+{"id": "blind-hinglish-054", "text": "ac thnda ni kr rha bhai", "trade": "ac-technician", "urgency": "normal", "language": "hinglish", "style": "slang"}
+{"id": "blind-hinglish-055", "text": "darwaje ki kundi tut gai", "trade": "carpenter", "urgency": "normal", "language": "hinglish", "style": "typo"}
+{"id": "blind-hinglish-056", "text": "bik ka self nhi lag rha", "trade": "mechanic", "urgency": "normal", "language": "hinglish", "style": "typo"}
+{"id": "blind-hinglish-057", "text": "kitchen ka nal leak ho raha hai aur cabinet bhi kharab ho gaya, pehle leak theek karo", "trade": "plumber", "urgency": "normal", "language": "hinglish", "style": "mixed"}
+{"id": "blind-hinglish-058", "text": "light bhi nahi hai aur pankha bhi band, MCB check karna hai", "trade": "electrician", "urgency": "high", "language": "hinglish", "style": "mixed"}
+{"id": "blind-hinglish-059", "text": "motor ki wiring jal gayi lagti hai, pani nahi chadh raha", "trade": "electrician", "urgency": "high", "language": "hinglish", "style": "mixed"}
+{"id": "blind-hinglish-060", "text": "AC aur fridge dono band hai, lagta hai voltage problem hai", "trade": "electrician", "urgency": "normal", "language": "hinglish", "style": "mixed"}
+{"id": "blind-hinglish-061", "text": "ghar ki safai karwani hai", "trade": null, "urgency": "normal", "language": "hinglish", "style": "out-of-scope"}
+{"id": "blind-hinglish-062", "text": "keede makode bahut hai, pest control chahiye", "trade": null, "urgency": "normal", "language": "hinglish", "style": "out-of-scope"}
+{"id": "blind-hinglish-063", "text": "mobile ki screen toot gayi", "trade": null, "urgency": "normal", "language": "hinglish", "style": "out-of-scope"}
+{"id": "blind-hinglish-064", "text": "tuition teacher chahiye", "trade": null, "urgency": "normal", "language": "hinglish", "style": "out-of-scope"}
+{"id": "blind-hinglish-065", "text": "khana banane wali chahiye", "trade": null, "urgency": "normal", "language": "hinglish", "style": "out-of-scope"}
+{"id": "blind-hinglish-066", "text": "kitchen me gas ki smell aa rahi hai", "trade": null, "urgency": "emergency", "language": "hinglish", "style": "out-of-scope"}
+{"id": "blind-hinglish-067", "text": "kuch kaam hai ghar pe", "trade": null, "urgency": "normal", "language": "hinglish", "style": "vague"}
+{"id": "blind-hinglish-068", "text": "jaldi koi bhejo", "trade": null, "urgency": "high", "language": "hinglish", "style": "vague"}
+{"id": "blind-hinglish-069", "text": "nal kharab", "trade": "plumber", "urgency": "normal", "language": "hinglish", "style": "short"}
+{"id": "blind-hinglish-070", "text": "light nahi", "trade": "electrician", "urgency": "high", "language": "hinglish", "style": "short"}
+{"id": "blind-hinglish-071", "text": "AC kharab", "trade": "ac-technician", "urgency": "normal", "language": "hinglish", "style": "short"}
+{"id": "blind-hinglish-072", "text": "bike kharab", "trade": "mechanic", "urgency": "normal", "language": "hinglish", "style": "short"}
+{"id": "blind-hinglish-073", "text": "darwaza kharab", "trade": "carpenter", "urgency": "normal", "language": "hinglish", "style": "short"}
+{"id": "blind-hinglish-074", "text": "paint karna hai", "trade": "painter", "urgency": "normal", "language": "hinglish", "style": "short"}
+{"id": "blind-hinglish-075", "text": "tiles lagani hai", "trade": "mason", "urgency": "normal", "language": "hinglish", "style": "short"}
+{"id": "blind-hinglish-076", "text": "washing machine kharab", "trade": "appliance-technician", "urgency": "normal", "language": "hinglish", "style": "short"}
+{"id": "blind-hinglish-077", "text": "namaste, mere bathroom me geyser ke paas wala pipe leak ho raha hai, koi plumber bhej dijiye kal subah", "trade": "plumber", "urgency": "normal", "language": "hinglish", "style": "long"}
+{"id": "blind-hinglish-078", "text": "sir hamare office me 4 naye light points aur ek switchboard lagwana hai", "trade": "electrician", "urgency": "normal", "language": "hinglish", "style": "polite"}
+{"id": "blind-hinglish-079", "text": "please koi aaye aur almari ka sliding door theek kare, wo track se nikal gaya", "trade": "carpenter", "urgency": "normal", "language": "hinglish", "style": "polite"}
+{"id": "blind-hinglish-080", "text": "hamari car ka clutch bahut hard ho gaya hai", "trade": "mechanic", "urgency": "normal", "language": "hinglish", "style": "plain"}
+{"id": "blind-hi-001", "text": "नल से पानी टपक रहा है", "trade": "plumber", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-002", "text": "नहाने के बाद बाथरूम में पानी जमा रहता है, नाली से निकलता ही नहीं", "trade": "plumber", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-003", "text": "पाइप फट गया है, पूरे फर्श पर पानी भर गया", "trade": "plumber", "urgency": "emergency", "language": "hi", "style": "plain"}
+{"id": "blind-hi-004", "text": "सुबह से घर में पानी नहीं आ रहा", "trade": "plumber", "urgency": "high", "language": "hi", "style": "plain"}
+{"id": "blind-hi-005", "text": "टॉयलेट का फ्लश लगातार चल रहा है", "trade": "plumber", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-006", "text": "रसोई के सिंक के नीचे से पानी रिस रहा है", "trade": "plumber", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-007", "text": "मोटर चल रही है लेकिन टंकी में पानी नहीं चढ़ रहा", "trade": "plumber", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-008", "text": "नया वॉश बेसिन लगवाना है", "trade": "plumber", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-009", "text": "पानी का दबाव बहुत कम है", "trade": "plumber", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-010", "text": "स्विच बोर्ड से चिंगारी निकल रही है", "trade": "electrician", "urgency": "emergency", "language": "hi", "style": "plain"}
+{"id": "blind-hi-011", "text": "सिर्फ हमारे घर की बिजली गई है", "trade": "electrician", "urgency": "high", "language": "hi", "style": "plain"}
+{"id": "blind-hi-012", "text": "पंखा बहुत धीरे चल रहा है", "trade": "electrician", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-013", "text": "बेडरूम में नया सॉकेट लगवाना है", "trade": "electrician", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-014", "text": "एमसीबी बार बार गिर रहा है", "trade": "electrician", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-015", "text": "मीटर के पास से तार जलने की बदबू आ रही है", "trade": "electrician", "urgency": "emergency", "language": "hi", "style": "plain"}
+{"id": "blind-hi-016", "text": "इन्वर्टर बैकअप नहीं दे रहा", "trade": "electrician", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-017", "text": "ट्यूबलाइट नहीं जल रही", "trade": "electrician", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-018", "text": "दीवार के स्विच को छूने पर करंट लगा", "trade": "electrician", "urgency": "emergency", "language": "hi", "style": "plain"}
+{"id": "blind-hi-019", "text": "दरवाज़ा ठीक से बंद नहीं हो रहा", "trade": "carpenter", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-020", "text": "अलमारी का कब्ज़ा टूट गया", "trade": "carpenter", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-021", "text": "नया लकड़ी का बेड बनवाना है", "trade": "carpenter", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-022", "text": "किचन कैबिनेट की दराज़ निकल गई है", "trade": "carpenter", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-023", "text": "सोफे का पाया टूट गया", "trade": "carpenter", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-024", "text": "दरवाज़े का ताला अंदर से जाम हो गया", "trade": "carpenter", "urgency": "high", "language": "hi", "style": "plain"}
+{"id": "blind-hi-025", "text": "पूरे घर में पेंट करवाना है", "trade": "painter", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-026", "text": "बालकनी की दीवार से पेंट की परतें झड़ रही हैं", "trade": "painter", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-027", "text": "दिवाली से पहले दो कमरों की पुताई करवानी है", "trade": "painter", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-028", "text": "लोहे के गेट पर जंग लग गई है, पेंट करना है", "trade": "painter", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-029", "text": "एसी ठंडा नहीं कर रहा", "trade": "ac-technician", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-030", "text": "बेडरूम वाले एसी के अंदर वाले हिस्से से बूँद बूँद पानी गिरता है", "trade": "ac-technician", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-031", "text": "एसी की सर्विस करवानी है", "trade": "ac-technician", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-032", "text": "एसी में गैस भरवानी है", "trade": "ac-technician", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-033", "text": "नए फ्लैट में एसी लगवाना है", "trade": "ac-technician", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-034", "text": "वॉशिंग मशीन घूम नहीं रही", "trade": "appliance-technician", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-035", "text": "फ्रिज में रखा दूध एक दिन में खराब हो जाता है, ठंडक ही नहीं है", "trade": "appliance-technician", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-036", "text": "माइक्रोवेव खाना गरम नहीं कर रहा", "trade": "appliance-technician", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-037", "text": "आरओ से पानी कम आ रहा है", "trade": "appliance-technician", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-038", "text": "चिमनी धुआँ नहीं खींच रही", "trade": "appliance-technician", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-039", "text": "वॉशिंग मशीन से नीचे पानी लीक हो रहा है", "trade": "appliance-technician", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-040", "text": "बाइक स्टार्ट नहीं हो रही", "trade": "mechanic", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-041", "text": "गाड़ी की बैटरी खत्म हो गई, स्टार्ट नहीं हो रही", "trade": "mechanic", "urgency": "high", "language": "hi", "style": "plain"}
+{"id": "blind-hi-042", "text": "स्कूटी पंक्चर हो गई", "trade": "mechanic", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-043", "text": "कार के ब्रेक से आवाज़ आ रही है", "trade": "mechanic", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-044", "text": "बाइक की सर्विसिंग करवानी है", "trade": "mechanic", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-045", "text": "बैठक की दीवार में ऊपर से नीचे तक लंबी दरार दिख रही है", "trade": "mason", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-046", "text": "बाथरूम के फर्श की दो टाइलें चटक कर उखड़ गईं", "trade": "mason", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-047", "text": "छत से प्लास्टर गिर रहा है", "trade": "mason", "urgency": "emergency", "language": "hi", "style": "plain"}
+{"id": "blind-hi-048", "text": "छत पर छोटी दीवार बनवानी है", "trade": "mason", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-049", "text": "सीलन से दीवार गीली रहती है", "trade": "mason", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-050", "text": "बारिश के बाद बाउंड्री वॉल गिर गई", "trade": "mason", "urgency": "emergency", "language": "hi", "style": "plain"}
+{"id": "blind-hi-051", "text": "रसोई का नल लीक हो रहा है और नीचे की कैबिनेट भी फूल गई, पहले लीकेज ठीक करना है", "trade": "plumber", "urgency": "normal", "language": "hi", "style": "mixed"}
+{"id": "blind-hi-052", "text": "बिजली भी नहीं है और पंखा भी बंद है, शायद एमसीबी गिरा है", "trade": "electrician", "urgency": "high", "language": "hi", "style": "mixed"}
+{"id": "blind-hi-053", "text": "एसी और फ्रिज दोनों बंद हैं, लगता है वोल्टेज की समस्या है", "trade": "electrician", "urgency": "normal", "language": "hi", "style": "mixed"}
+{"id": "blind-hi-054", "text": "कार का एसी गरम हवा दे रहा है", "trade": "mechanic", "urgency": "normal", "language": "hi", "style": "mixed"}
+{"id": "blind-hi-055", "text": "नल टुट गया जल्दी किसी को भेजो", "trade": "plumber", "urgency": "high", "language": "hi", "style": "typo"}
+{"id": "blind-hi-056", "text": "पंखे का रेगुलेटर खराब", "trade": "electrician", "urgency": "normal", "language": "hi", "style": "typo"}
+{"id": "blind-hi-057", "text": "फ्रीज काम नही कर रहा", "trade": "appliance-technician", "urgency": "normal", "language": "hi", "style": "typo"}
+{"id": "blind-hi-058", "text": "दरवाजे की कुंडी टुट गई", "trade": "carpenter", "urgency": "normal", "language": "hi", "style": "typo"}
+{"id": "blind-hi-059", "text": "घर की सफाई करवानी है", "trade": null, "urgency": "normal", "language": "hi", "style": "out-of-scope"}
+{"id": "blind-hi-060", "text": "कॉकरोच बहुत हो गए हैं", "trade": null, "urgency": "normal", "language": "hi", "style": "out-of-scope"}
+{"id": "blind-hi-061", "text": "मोबाइल की स्क्रीन टूट गई", "trade": null, "urgency": "normal", "language": "hi", "style": "out-of-scope"}
+{"id": "blind-hi-062", "text": "बच्चे के लिए ट्यूशन टीचर चाहिए", "trade": null, "urgency": "normal", "language": "hi", "style": "out-of-scope"}
+{"id": "blind-hi-063", "text": "रसोई में गैस की गंध आ रही है", "trade": null, "urgency": "emergency", "language": "hi", "style": "out-of-scope"}
+{"id": "blind-hi-064", "text": "घर पर कुछ काम है", "trade": null, "urgency": "normal", "language": "hi", "style": "vague"}
+{"id": "blind-hi-065", "text": "कोई जल्दी भेजो", "trade": null, "urgency": "high", "language": "hi", "style": "vague"}
+{"id": "blind-hi-066", "text": "नल खराब", "trade": "plumber", "urgency": "normal", "language": "hi", "style": "short"}
+{"id": "blind-hi-067", "text": "बिजली नहीं", "trade": "electrician", "urgency": "high", "language": "hi", "style": "short"}
+{"id": "blind-hi-068", "text": "एसी खराब", "trade": "ac-technician", "urgency": "normal", "language": "hi", "style": "short"}
+{"id": "blind-hi-069", "text": "बाइक खराब", "trade": "mechanic", "urgency": "normal", "language": "hi", "style": "short"}
+{"id": "blind-hi-070", "text": "टाइल्स लगवानी है", "trade": "mason", "urgency": "normal", "language": "hi", "style": "short"}
+{"id": "blind-hi-071", "text": "पेंटिंग करवानी है", "trade": "painter", "urgency": "normal", "language": "hi", "style": "short"}
+{"id": "blind-hi-072", "text": "अलमारी ठीक करनी है", "trade": "carpenter", "urgency": "normal", "language": "hi", "style": "short"}
+{"id": "blind-hi-073", "text": "वॉशिंग मशीन खराब है", "trade": "appliance-technician", "urgency": "normal", "language": "hi", "style": "short"}
+{"id": "blind-hi-074", "text": "हमारी गाड़ी का क्लच बहुत सख्त हो गया है", "trade": "mechanic", "urgency": "normal", "language": "hi", "style": "plain"}
+{"id": "blind-hi-075", "text": "ऑफिस में चार नए लाइट पॉइंट लगवाने हैं", "trade": "electrician", "urgency": "normal", "language": "hi", "style": "polite"}
+{"id": "blind-mr-001", "text": "नळातून पाणी गळत आहे", "trade": "plumber", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-002", "text": "बाथरूमची मोरी तुंबली आहे", "trade": "plumber", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-003", "text": "पाईप फुटला आहे, घरभर पाणी झाले", "trade": "plumber", "urgency": "emergency", "language": "mr", "style": "plain"}
+{"id": "blind-mr-004", "text": "सकाळपासून नळाला पाणी आले नाही", "trade": "plumber", "urgency": "high", "language": "mr", "style": "plain"}
+{"id": "blind-mr-005", "text": "संडासचा फ्लश सतत वाहतोय", "trade": "plumber", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-006", "text": "सिंकच्या खालून पाणी गळतंय", "trade": "plumber", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-007", "text": "मोटर चालू आहे पण टाकीत पाणी चढत नाही", "trade": "plumber", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-008", "text": "नवीन वॉश बेसिन बसवायचे आहे", "trade": "plumber", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-009", "text": "पाण्याचा दाब खूप कमी आहे", "trade": "plumber", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-010", "text": "स्विच बोर्डमधून ठिणग्या उडत आहेत", "trade": "electrician", "urgency": "emergency", "language": "mr", "style": "plain"}
+{"id": "blind-mr-011", "text": "फक्त आमच्या घरातील वीज गेली आहे", "trade": "electrician", "urgency": "high", "language": "mr", "style": "plain"}
+{"id": "blind-mr-012", "text": "पंखा खूप हळू फिरतोय", "trade": "electrician", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-013", "text": "बेडरूममध्ये नवीन सॉकेट बसवायचे आहे", "trade": "electrician", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-014", "text": "एमसीबी सारखा पडतोय", "trade": "electrician", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-015", "text": "मीटरजवळून वायर जळल्याचा वास येतोय", "trade": "electrician", "urgency": "emergency", "language": "mr", "style": "plain"}
+{"id": "blind-mr-016", "text": "इन्व्हर्टर बॅकअप देत नाही", "trade": "electrician", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-017", "text": "ट्यूबलाईट लागत नाही", "trade": "electrician", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-018", "text": "स्विचला हात लावल्यावर शॉक बसला", "trade": "electrician", "urgency": "emergency", "language": "mr", "style": "plain"}
+{"id": "blind-mr-019", "text": "दरवाजा नीट लागत नाही", "trade": "carpenter", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-020", "text": "कपाटाचे बिजागर तुटले", "trade": "carpenter", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-021", "text": "नवीन लाकडी पलंग बनवायचा आहे", "trade": "carpenter", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-022", "text": "किचनच्या कपाटाचा ड्रॉवर निघाला आहे", "trade": "carpenter", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-023", "text": "सोफ्याचा पाय तुटला", "trade": "carpenter", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-024", "text": "दाराचे कुलूप आतून अडकले आहे", "trade": "carpenter", "urgency": "high", "language": "mr", "style": "plain"}
+{"id": "blind-mr-025", "text": "संपूर्ण घराला रंग द्यायचा आहे", "trade": "painter", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-026", "text": "बाल्कनीच्या भिंतीवरचा रंग पापुद्रे होऊन पडतोय", "trade": "painter", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-027", "text": "दिवाळीच्या आधी दोन खोल्या रंगवायच्या आहेत", "trade": "painter", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-028", "text": "लोखंडी गेटला गंज लागला आहे, रंग द्यायचा आहे", "trade": "painter", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-029", "text": "एसी थंड करत नाही", "trade": "ac-technician", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-030", "text": "एसीमधून पाणी टपकत आहे", "trade": "ac-technician", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-031", "text": "एसीची सर्व्हिसिंग करायची आहे", "trade": "ac-technician", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-032", "text": "एसीमध्ये गॅस भरायचा आहे", "trade": "ac-technician", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-033", "text": "नवीन फ्लॅटमध्ये एसी बसवायचा आहे", "trade": "ac-technician", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-034", "text": "वॉशिंग मशीन फिरत नाही", "trade": "appliance-technician", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-035", "text": "फ्रीजमध्ये ठेवलेले दूध एका दिवसात नासते, गारवाच नाही", "trade": "appliance-technician", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-036", "text": "मायक्रोवेव्ह अन्न गरम करत नाही", "trade": "appliance-technician", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-037", "text": "आरओमधून पाणी कमी येते", "trade": "appliance-technician", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-038", "text": "किचनची चिमणी धूर ओढत नाही", "trade": "appliance-technician", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-039", "text": "वॉशिंग मशीनमधून खाली पाणी गळतंय", "trade": "appliance-technician", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-040", "text": "गाडी सुरू होत नाही", "trade": "mechanic", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-041", "text": "कारची बॅटरी संपली, गाडी सुरू होत नाही", "trade": "mechanic", "urgency": "high", "language": "mr", "style": "plain"}
+{"id": "blind-mr-042", "text": "स्कूटरचे टायर पंक्चर झाले", "trade": "mechanic", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-043", "text": "कारच्या ब्रेकमधून आवाज येतो", "trade": "mechanic", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-044", "text": "बाईकची सर्व्हिसिंग करायची आहे", "trade": "mechanic", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-045", "text": "हॉलच्या भिंतीला वरपासून खालपर्यंत मोठी भेग पडली आहे", "trade": "mason", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-046", "text": "बाथरूमच्या फरश्या फुटल्या आहेत", "trade": "mason", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-047", "text": "छताचे प्लास्टर कोसळत आहे", "trade": "mason", "urgency": "emergency", "language": "mr", "style": "plain"}
+{"id": "blind-mr-048", "text": "गच्चीवर छोटी भिंत बांधायची आहे", "trade": "mason", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-049", "text": "ओलाव्यामुळे भिंत ओली राहते", "trade": "mason", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-050", "text": "पावसानंतर कंपाउंड वॉल पडली", "trade": "mason", "urgency": "emergency", "language": "mr", "style": "plain"}
+{"id": "blind-mr-051", "text": "किचनचा नळ गळतोय आणि खालचे कपाट पण फुगले, आधी गळती थांबवायची आहे", "trade": "plumber", "urgency": "normal", "language": "mr", "style": "mixed"}
+{"id": "blind-mr-052", "text": "लाईट नाही आणि पंखा पण बंद, बहुतेक एमसीबी पडला", "trade": "electrician", "urgency": "high", "language": "mr", "style": "mixed"}
+{"id": "blind-mr-053", "text": "कारचा एसी गरम हवा सोडतोय", "trade": "mechanic", "urgency": "normal", "language": "mr", "style": "mixed"}
+{"id": "blind-mr-054", "text": "एसी आणि फ्रीज दोन्ही बंद आहेत, व्होल्टेजचा प्रॉब्लेम वाटतो", "trade": "electrician", "urgency": "normal", "language": "mr", "style": "mixed"}
+{"id": "blind-mr-055", "text": "नळ तुटलाय लवकर कोणाला तरी पाठवा", "trade": "plumber", "urgency": "high", "language": "mr", "style": "typo"}
+{"id": "blind-mr-056", "text": "पंख्याचा रेग्युलेटर खराब", "trade": "electrician", "urgency": "normal", "language": "mr", "style": "typo"}
+{"id": "blind-mr-057", "text": "फ्रिज चालत नाहिये", "trade": "appliance-technician", "urgency": "normal", "language": "mr", "style": "typo"}
+{"id": "blind-mr-058", "text": "दाराची कडी तुटली", "trade": "carpenter", "urgency": "normal", "language": "mr", "style": "typo"}
+{"id": "blind-mr-059", "text": "घराची साफसफाई करायची आहे", "trade": null, "urgency": "normal", "language": "mr", "style": "out-of-scope"}
+{"id": "blind-mr-060", "text": "झुरळे खूप झाली आहेत", "trade": null, "urgency": "normal", "language": "mr", "style": "out-of-scope"}
+{"id": "blind-mr-061", "text": "मोबाईलची स्क्रीन फुटली", "trade": null, "urgency": "normal", "language": "mr", "style": "out-of-scope"}
+{"id": "blind-mr-062", "text": "मुलासाठी शिकवणी हवी आहे", "trade": null, "urgency": "normal", "language": "mr", "style": "out-of-scope"}
+{"id": "blind-mr-063", "text": "स्वयंपाकघरात गॅसचा वास येतोय", "trade": null, "urgency": "emergency", "language": "mr", "style": "out-of-scope"}
+{"id": "blind-mr-064", "text": "घरी थोडे काम आहे", "trade": null, "urgency": "normal", "language": "mr", "style": "vague"}
+{"id": "blind-mr-065", "text": "लवकर कोणाला तरी पाठवा", "trade": null, "urgency": "high", "language": "mr", "style": "vague"}
+{"id": "blind-mr-066", "text": "नळ खराब", "trade": "plumber", "urgency": "normal", "language": "mr", "style": "short"}
+{"id": "blind-mr-067", "text": "वीज नाही", "trade": "electrician", "urgency": "high", "language": "mr", "style": "short"}
+{"id": "blind-mr-068", "text": "एसी बिघडला", "trade": "ac-technician", "urgency": "normal", "language": "mr", "style": "short"}
+{"id": "blind-mr-069", "text": "बाईक खराब", "trade": "mechanic", "urgency": "normal", "language": "mr", "style": "short"}
+{"id": "blind-mr-070", "text": "फरशी बसवायची आहे", "trade": "mason", "urgency": "normal", "language": "mr", "style": "short"}
+{"id": "blind-mr-071", "text": "रंगकाम करायचे आहे", "trade": "painter", "urgency": "normal", "language": "mr", "style": "short"}
+{"id": "blind-mr-072", "text": "कपाट दुरुस्त करायचे आहे", "trade": "carpenter", "urgency": "normal", "language": "mr", "style": "short"}
+{"id": "blind-mr-073", "text": "वॉशिंग मशीन बिघडली आहे", "trade": "appliance-technician", "urgency": "normal", "language": "mr", "style": "short"}
+{"id": "blind-mr-074", "text": "आमच्या कारचा क्लच खूप जड झाला आहे", "trade": "mechanic", "urgency": "normal", "language": "mr", "style": "plain"}
+{"id": "blind-mr-075", "text": "ऑफिसमध्ये चार नवीन लाईट पॉइंट बसवायचे आहेत", "trade": "electrician", "urgency": "normal", "language": "mr", "style": "polite"}
