@@ -100,7 +100,8 @@ export async function customer(page: Page, key: string, name = 'E2E Customer') {
         {url: API + '/api/v1/auth/me', name},
       );
       await page.goto('/en/find');
-      await expect(page.locator('.user-name')).toHaveText(name.split(' ')[0]!);
+      // The app retries /me for up to ~9 s after a rate limit, so allow for that.
+      await expect(page.locator('.user-name')).toHaveText(name.split(' ')[0]!, {timeout: 15000});
       return email;
     }
   }

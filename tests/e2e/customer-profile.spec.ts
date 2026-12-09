@@ -89,3 +89,25 @@ test('profile page at 390px in Hindi and Marathi has no horizontal overflow', as
     expect(overflow).toBeLessThanOrEqual(0);
   }
 });
+
+test('a rate limit or server error on /me does not sign the customer out; a real 401 does', async ({page}) => {
+  test.setTimeout(90000);
+  await customer(page, 'profile');
+  let failures = 2;
+  await page.route('**/api/v1/auth/me', async (route) => {
+    if (route.request().method() === 'GET' && failures > 0) {
+      failures -= 1;
+      await route.fulfill({status: failures ? 429 : 503, contentType: 'application/json', body: '{"error":"try_later"}'});
+    } else await route.fallback();
+  });
+  await page.goto('/en/bookings');
+  await expect(page.getByRole('heading', {level: 1})).toBeVisible();
+  await expect(page.getByText('Sign in with a customer account')).toHaveCount(0);
+  await expect(page.locator('.user-name')).toHaveText('E2E');
+  expect(failures).toBe(0);
+
+  await page.unroute('**/api/v1/auth/me');
+  await page.route('**/api/v1/auth/me', (route) => route.fulfill({status: 401, contentType: 'application/json', body: '{"error":"unauthenticated"}'}));
+  await page.reload();
+  await expect(page.getByText('Sign in with a customer account')).toBeVisible();
+});

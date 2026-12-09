@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { createApi, type Api } from '@skillsetu/ui/api';
+import { ApiError, createApi, type Api } from '@skillsetu/ui/api';
 import type { Locale } from '../content/catalog';
 
 export interface Account {
@@ -53,13 +53,25 @@ export function SessionProvider({ apiOrigin, locale, children }: { apiOrigin: st
   const [placeReady, setPlaceReady] = useState(false);
   const [pickerOpen, openPicker] = useState(false);
   const refresh = useCallback(async () => {
+    // Only 401/403 mean "not signed in". A rate limit (429), a server error or a
+    // network blip must not sign the person out on screen, so retry those briefly
+    // and keep the account already known.
     try {
-      const me = await api<Account>('/me');
-      setAccount(me);
-      return me;
-    } catch {
-      setAccount(null);
-      return null;
+      for (let attempt = 0; ; attempt++) {
+        try {
+          const me = await api<Account>('/me');
+          setAccount(me);
+          return me;
+        } catch (error) {
+          const signedOut = error instanceof ApiError && (error.status === 401 || error.status === 403);
+          if (signedOut) {
+            setAccount(null);
+            return null;
+          }
+          if (attempt >= 3) return null;
+          await new Promise((resolve) => setTimeout(resolve, 1500 * (attempt + 1)));
+        }
+      }
     } finally {
       setReady(true);
     }

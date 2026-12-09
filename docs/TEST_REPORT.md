@@ -79,8 +79,10 @@ Setup: an 8 GB Windows laptop. PostgreSQL/PostGIS and the AI service ran in Dock
 | Public suite (`playwright.public.config.ts`) at 8f01f04 | 5/5, including axe WCAG 2.2 AA on 11 pages at 390 px |
 | `tests/e2e/find-ai.spec.ts` | 4/4: motor search in English, Hindi and Marathi; gibberish; localhost redirect |
 | Stack specs at their own commits | location 3, otp 2, profile 3, customer-profile 3, notifications 4, booking-care 2. Each passed when its item was committed. |
-| Full stack run, all specs together | 14 passed, 2 failed, 1 flaky (17 tests). All failures were HTTP 429 from the per-IP sign-in and request limits. The fixes were saved test sessions, 429-aware retries and `scripts/run-e2e-stack.sh` running one file at a time. A complete rerun has not been done since. |
-| `tests/e2e/a11y-signed-in.spec.ts` | Not run (see below) |
+| Full stack run, all specs together | 14 passed, 2 failed, 1 flaky (17 tests). All failures were HTTP 429 from the per-IP sign-in and request limits. The fixes were saved test sessions, 429-aware retries and `scripts/run-e2e-stack.sh` running one file at a time. See the reruns below. |
+| `tests/e2e/a11y-signed-in.spec.ts` (after the Docker restart) | 2/2: zero axe violations on the customer profile, bookings and notification panel, and the professional overview, jobs and profile pages, in en, hi and mr at 390 px |
+| Full stack rerun (`scripts/run-e2e-stack.sh`), first attempt | 23 passed, 1 flaky: the booking-care journey passed only on retry. Rerun alone with no retries it failed 1 time in 3: after a reload the customer saw "Sign in with a customer account". |
+| Full stack rerun after the session fix | **24/24 passed with no retries needed** (9 min 33 s with 61 s pauses between files) |
 
 **Bugs found and fixed:**
 
@@ -91,9 +93,10 @@ Setup: an 8 GB Windows laptop. PostgreSQL/PostGIS and the AI service ran in Dock
   - The professional cards' "View & book" button had the same problem.
   - Rating text had 3.9:1 contrast against white.
   - These issues showed only on the server at port 3000. The public suite's server origin is not on the API allowlist, so its home page never loads the professional cards.
+- **Session (found by the flaky test).** Any failure of `/me` cleared the signed-in account on screen. That included a 429 from the per-IP limit (19 in the API log), a 503 or a network error. `session.tsx` now signs out only on 401/403 and retries other failures for about 9 s. A new test fakes a 429 and a 503 and expects the customer to stay signed in, then fakes a 401 and expects the sign-in prompt.
 - **Pre-existing test fragility.** For about 400 ms during load the home page contains a hidden second copy of the search form: React's streaming placeholder from `loading.tsx`. The test now uses role queries, which skip hidden elements.
 
 **Environment failures:**
 
 - Browser tests crashed several times on low memory: `ERR_INSUFFICIENT_RESOURCES` and Windows exit code 0xC0000409. A 300 MB `NODE_OPTIONS` heap limit also killed the Playwright runner itself. The axe test now opens a fresh tab per page.
-- At the end of the audit the database container stopped answering. Every API request took 10 s and returned 503, and Postgres logged statement timeouts on `throttle` and `sessions`. `pg_isready`, `docker compose restart db` and `docker kill` all hung. The fix is to restart Docker Desktop. This was not done automatically because it also stops other projects' containers.
+- At the end of the audit the database container stopped answering. Every API request took 10 s and returned 503, and Postgres logged statement timeouts on `throttle` and `sessions`. `pg_isready`, `docker compose restart db` and `docker kill` all hung. The fix was a full Docker Desktop and WSL restart, done by the user. Postgres then ran crash recovery from its write-ahead log and reported a clean redo. The data was intact: 46 accounts, 12 professional profiles, 45 bookings, 3 addresses and 7 problem reports.

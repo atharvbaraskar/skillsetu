@@ -26,7 +26,8 @@ test('customer pages pass automated accessibility checks at phone width', async 
   found.push(...(await check(page, '/hi/profile', '.profile-card')));
   found.push(...(await check(page, '/en/bookings', '.booking-card, .empty-state')));
   found.push(...(await check(page, '/mr/bookings', '.booking-card, .empty-state')));
-  // The notification panel is checked open.
+  // The notification panel is checked open (English page, so the bell's name is known).
+  await page.goto('/en/bookings');
   await page.getByRole('button', {name: /^Notifications/}).click();
   await expect(page.getByRole('region', {name: 'Notifications'})).toBeVisible();
   const {violations} = await new AxeBuilder({page}).include('.notif-panel').withTags(TAGS).analyze();

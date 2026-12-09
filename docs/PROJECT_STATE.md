@@ -22,12 +22,11 @@ Migrations 005 to 007 only add tables and columns. Their down scripts revoke acc
 - Lint, type checks and unit tests pass. AI has 28 unit tests.
 - The public Playwright suite passes 5/5. Its axe sweep covers 11 pages at 390 px.
 - Find AI browser tests pass 4/4.
-- Each stack spec passed when its item was committed. See TEST_REPORT.md.
+- The full stack suite passes 24/24 with no retries, including the signed-in axe checks.
+- A flaky test exposed a real bug: any `/me` failure, such as a 429, showed a signed-in user as signed out. It is fixed in `session.tsx` and covered by a new test. See TEST_REPORT.md.
 
 **Not done or not verified:**
 
-- **Full stack e2e rerun.** The file-by-file rerun after the rate-limit fixes was not completed.
-- **Signed-in accessibility test.** `tests/e2e/a11y-signed-in.spec.ts` is written but has not run. The local database hung in Docker's VM during the audit (see TEST_REPORT.md).
 - **Ollama.** Tested only against a fake server.
 - **SMTP.** Tested only against a fake local SMTP server.
 - **Docker images.** The api, web and admin images were not rebuilt: `npm ci` inside the image build runs out of memory on this laptop. Those apps run on the host instead (DEMO_SCRIPT.md §1b).
