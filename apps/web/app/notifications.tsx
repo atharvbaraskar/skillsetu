@@ -88,6 +88,9 @@ export function NotificationBell() {
       ['paid', t(`${ref} was paid.`, `${ref} का भुगतान हुआ।`, `${ref} चे पैसे मिळाले.`)],
       ['reviewed', t(`You received a review for ${ref}.`, `${ref} के लिए आपको समीक्षा मिली।`, `${ref} साठी तुम्हाला अभिप्राय मिळाला.`)],
       ['dispute', t(`A dispute was raised on ${ref}. Support will review it.`, `${ref} पर विवाद दर्ज हुआ। सहायता टीम देखेगी।`, `${ref} वर तक्रार नोंदवली. सहाय्य टीम पाहील.`)],
+      ['rescheduled', t(`The customer moved ${ref} to a new time. Check My jobs.`, `ग्राहक ने ${ref} का समय बदला। मेरे काम देखें।`, `ग्राहकाने ${ref} ची वेळ बदलली. माझी कामे पहा.`)],
+      ['on_the_way', t(`Your professional is on the way for ${ref}.`, `${ref} के लिए आपके पेशेवर रास्ते में हैं।`, `${ref} साठी तुमचे व्यावसायिक वाटेत आहेत.`)],
+      ['arrived', t(`Your professional has arrived for ${ref}. Share the start code at the door.`, `${ref} के लिए आपके पेशेवर पहुँच गए हैं। दरवाज़े पर स्टार्ट कोड बताएँ।`, `${ref} साठी तुमचे व्यावसायिक पोहोचले आहेत. दारात स्टार्ट कोड सांगा.`)],
       ['dispute_resolved', t(`The dispute on ${ref} was resolved by support.`, `${ref} का विवाद सहायता टीम ने सुलझाया।`, `${ref} ची तक्रार सहाय्य टीमने सोडवली.`)],
     ]);
     return messages.get(n.kind) ?? t(`Update on ${ref}`, `${ref} पर अपडेट`, `${ref} वर अपडेट`);

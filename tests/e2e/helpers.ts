@@ -34,6 +34,15 @@ export async function signUpCustomer(page: Page, name = 'E2E Customer') {
 
 /** Calls the API from inside the page, the way the web app does (cookie, origin and CSRF header). */
 export async function apiCall(page: Page, path: string, body?: unknown) {
+  // The API allows 120 requests a minute per IP and 32 sign-ins per 15 minutes. A whole
+  // suite from one machine can reach that; a 429 means "wait", never "signed out".
+  for (let attempt = 0; ; attempt++) {
+    const r = await rawCall(page, path, body);
+    if (r.status !== 429 || attempt >= 4) return r;
+    await page.waitForTimeout(20000);
+  }
+}
+async function rawCall(page: Page, path: string, body?: unknown) {
   return page.evaluate(
     async ({url, body}) => {
       const r = await fetch(url, {
@@ -56,14 +65,33 @@ const CACHE = 'node_modules/.cache/skillsetu-e2e';
 const ACCOUNTS = CACHE + '/customers.json';
 const PASSWORD = 'E2eCustomerPass1!';
 
+// Session cookies are reused while valid (8 hours) because the API allows only
+// 32 sign-ins per IP every 15 minutes. Files are local-only, in the git-ignored cache.
+const statePath = (key: string) => `${CACHE}/${key.replace(/[^a-z0-9.-]/gi, '_')}.state.json`;
+async function reuseSession(page: Page, key: string) {
+  const path = statePath(key);
+  if (!existsSync(path)) return false;
+  await page.context().addCookies(JSON.parse(readFileSync(path, 'utf8')).cookies);
+  await page.goto('/en');
+  return (await apiCall(page, '/me')).status === 200;
+}
+async function saveSession(page: Page, key: string) {
+  mkdirSync(CACHE, {recursive: true});
+  writeFileSync(statePath(key), JSON.stringify(await page.context().storageState()));
+}
+
 /** Signs in as a named throwaway customer, registering it once if needed. */
 export async function customer(page: Page, key: string, name = 'E2E Customer') {
   const saved: Record<string, string> = existsSync(ACCOUNTS) ? JSON.parse(readFileSync(ACCOUNTS, 'utf8')) : {};
   const email = new Map(Object.entries(saved)).get(key);
   if (email) {
-    await page.goto('/en');
-    const r = await apiCall(page, '/login', {email, password: PASSWORD});
-    if (r.status === 204) {
+    let ok = await reuseSession(page, 'customer-' + key);
+    if (!ok) {
+      await page.goto('/en');
+      ok = (await apiCall(page, '/login', {email, password: PASSWORD})).status === 204;
+      if (ok) await saveSession(page, 'customer-' + key);
+    }
+    if (ok) {
       // Restore the expected display name in case an earlier run renamed it.
       await page.evaluate(
         async ({url, name}) => {
@@ -79,6 +107,7 @@ export async function customer(page: Page, key: string, name = 'E2E Customer') {
   const fresh = await signUpCustomer(page, name);
   mkdirSync(CACHE, {recursive: true});
   writeFileSync(ACCOUNTS, JSON.stringify({...saved, [key]: fresh}));
+  await saveSession(page, 'customer-' + key);
   return fresh;
 }
 
@@ -90,22 +119,31 @@ export async function clearAddresses(page: Page) {
 
 /** Signs in with a documented local demo account (docs/DEMO_SCRIPT.md). */
 export async function demoLogin(page: Page, email: string, password: string) {
+  if (await reuseSession(page, 'demo-' + email)) return;
   await page.goto('/en');
   const r = await apiCall(page, '/login', {email, password});
   expect(r.status).toBe(204);
+  await saveSession(page, 'demo-' + email);
 }
 
 /** Books a professional for a random future 15-minute slot, retrying if that slot is already taken. */
-export async function bookScheduled(page: Page, professional: string, trade: string, problem: string) {
+export async function bookScheduled(page: Page, professional: string, trade: string, problem: string, locality = 'kothrud') {
   for (let attempt = 0; attempt < 6; attempt++) {
     const slot = new Date(Date.now() + (2 + Math.floor(Math.random() * 26)) * 86400000);
     slot.setUTCHours(3 + Math.floor(Math.random() * 10), [0, 15, 30, 45][Math.floor(Math.random() * 4)]!, 0, 0);
     const r = await apiCall(page, '/market/bookings', {
-      professional, trade, problem, address: 'E2E test address, not a real home', mode: 'scheduled',
+      professional, trade, problem, address: 'E2E test address, not a real home', locality, mode: 'scheduled',
       slot: slot.toISOString(), idempotencyKey: crypto.randomUUID(),
     });
     if (r.status === 201) return r.json as {id: string; ref: string};
     if (r.json?.error !== 'slot_taken') throw new Error('Booking failed: ' + JSON.stringify(r.json));
   }
   throw new Error('No free slot found');
+}
+
+/** Cancels the signed-in customer's open (Requested/Accepted) bookings, e.g. left by a failed earlier run. */
+export async function cancelOpenBookings(page: Page) {
+  const list = await apiCall(page, '/market/bookings');
+  for (const b of (list.json?.bookings ?? []) as {id: string; status: string}[])
+    if (b.status === 'Requested' || b.status === 'Accepted') await apiCall(page, `/market/bookings/${b.id}/cancel`, {});
 }

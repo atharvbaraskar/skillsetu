@@ -251,6 +251,7 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
   async function bookingsFor(where: string, args: unknown[], viewer: 'customer' | 'professional' | 'staff') {
     const { rows } = await pool.query(
       `SELECT b.*, pa.display_name AS professional_name, ca.display_name AS customer_name, l.name AS locality_name,
+        l.lat AS job_lat, l.lng AS job_lng, pl.lat AS base_lat, pl.lng AS base_lng,
         (SELECT json_agg(json_build_object('id',i.id,'kind',i.kind,'label',i.label,'quantity',i.quantity,
           'unitPaise',i.unit_paise,'approval',i.approval) ORDER BY i.created_at) FROM marketplace.bill_items i WHERE i.booking=b.id) AS items,
         (SELECT json_build_object('rating',r.rating,'comment',r.comment) FROM marketplace.reviews r WHERE r.booking=b.id) AS review,
@@ -258,6 +259,8 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
        FROM marketplace.bookings b
        JOIN identity_v3.accounts pa ON pa.id=b.professional JOIN identity_v3.accounts ca ON ca.id=b.customer
        LEFT JOIN marketplace.localities l ON l.slug=b.locality
+       LEFT JOIN marketplace.pro_profiles pp ON pp.owner=b.professional
+       LEFT JOIN marketplace.localities pl ON pl.slug=pp.locality
        WHERE ${where} ORDER BY b.created_at DESC LIMIT 100`,
       args,
     );
@@ -265,6 +268,13 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
       const items = (b.items ?? []) as { approval: string; quantity: number; unitPaise: number }[];
       const total = items.filter((i) => ['Included', 'Approved'].includes(i.approval)).reduce((n, i) => n + i.quantity * i.unitPaise, 0);
       const addressVisible = viewer !== 'professional' || !['Requested', 'Declined', 'Cancelled'].includes(b.status);
+      // Simulated tracking: travel time is estimated from the distance between the
+      // professional's base area and the job area (city speed ~18 km/h + 5 min). No GPS.
+      const km = b.job_lat != null && b.base_lat != null ? distanceKm(b.base_lat, b.base_lng, b.job_lat, b.job_lng) : null;
+      const travelMinutes = km === null ? null : Math.min(120, Math.max(10, Math.round((km / 18) * 60) + 5));
+      const tripStage = b.status === 'Accepted' ? (b.trip_stage as string | null) : null;
+      const etaAt = tripStage === 'OnTheWay' && travelMinutes !== null && b.trip_updated_at
+        ? new Date(new Date(b.trip_updated_at).getTime() + travelMinutes * 60000).toISOString() : null;
       return {
         id: b.id,
         ref: b.ref,
@@ -291,8 +301,15 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
         review: b.review,
         events: b.events ?? [],
         startCode: viewer === 'customer' && b.status === 'Accepted' ? b.start_code : undefined,
+        trip: { stage: tripStage, updatedAt: tripStage ? b.trip_updated_at : null, travelMinutes, etaAt, distanceKm: km === null ? null : Math.round(km * 10) / 10 },
       };
     });
+  }
+  /** A scheduled visit: 30 minutes to 30 days ahead, on a 15-minute boundary. */
+  function scheduledSlot(iso: string) {
+    const slot = new Date(iso);
+    if (slot.getTime() < Date.now() + 30 * 60000 || slot.getTime() > Date.now() + 30 * 86400000) fail(400, 'slot_out_of_range');
+    return new Date(Math.round(slot.getTime() / 900000) * 900000);
   }
   const settable = ['start_code', 'payment_status', 'payment_method'] as const;
   async function move(id: string, owner: { column: 'customer' | 'professional'; id: string } | null, from: string[], to: string, actorId: string, event: string, note: string | null, set: Partial<Record<(typeof settable)[number], string>> = {}) {
@@ -357,9 +374,7 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
       slot = new Date(Math.ceil(Date.now() / 900000) * 900000);
     } else {
       if (!d.slot) fail(400, 'slot_required');
-      slot = new Date(d.slot!);
-      if (slot.getTime() < Date.now() + 30 * 60000 || slot.getTime() > Date.now() + 30 * 86400000) fail(400, 'slot_out_of_range');
-      slot = new Date(Math.round(slot.getTime() / 900000) * 900000);
+      slot = scheduledSlot(d.slot!);
     }
     const fee = pro.visit_fee_paise ?? 29900;
     const ref = 'SS-' + Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[randomInt(32)]).join('');
@@ -437,6 +452,60 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
     res.json((await bookingsFor('b.id=$1', [id], 'customer'))[0]);
   });
 
+  // ---------- reschedule (customer, before work starts) ----------
+  router.post('/bookings/:id/reschedule', async (req, res) => {
+    const a = await as(req, ['customer']);
+    const { slot } = z.strictObject({ slot: z.iso.datetime({ offset: true }) }).parse(req.body);
+    const id = uuid.parse(req.params.id);
+    const at = scheduledSlot(slot);
+    try {
+      const r = await pool.query(
+        `UPDATE marketplace.bookings SET slot_start=$3,mode='scheduled',trip_stage=NULL,trip_updated_at=NULL,updated_at=now()
+         WHERE id=$1 AND customer=$2 AND status IN ('Requested','Accepted') AND slot_start<>$3 RETURNING id`,
+        [id, a.id, at],
+      );
+      if (!r.rowCount) fail(409, 'booking_state');
+    } catch (e) {
+      if ((e as { code?: string }).code === '23505') fail(409, 'slot_taken');
+      throw e;
+    }
+    await pool.query("INSERT INTO marketplace.booking_events(booking,actor,event,note) VALUES($1,$2,'Rescheduled',$3)", [id, a.id, at.toISOString()]);
+    res.json((await bookingsFor('b.id=$1', [id], 'customer'))[0]);
+  });
+
+  // ---------- report a problem / safety (either party; private to support) ----------
+  router.post('/bookings/:id/report', async (req, res) => {
+    const a = await as(req, ['customer', 'professional']);
+    const d = z
+      .strictObject({
+        kind: z.enum(['safety', 'no_show', 'quality', 'behaviour', 'billing', 'other']),
+        urgent: z.boolean().default(false),
+        note: z.string().trim().max(500).default(''),
+      })
+      .parse(req.body);
+    const id = uuid.parse(req.params.id);
+    const party = a.role === 'customer' ? 'customer' : 'professional';
+    const result = await transaction(pool, async (db) => {
+      const { rows: [b] } = await db.query(
+        `SELECT id FROM marketplace.bookings WHERE id=$1 AND ${party === 'customer' ? 'customer' : 'professional'}=$2
+         AND status IN ('Requested','Accepted','InProgress','Completed','Disputed') FOR UPDATE`,
+        [id, a.id],
+      );
+      if (!b) fail(409, 'booking_state');
+      const { rows: [n] } = await db.query(
+        "SELECT count(*)::int AS n FROM marketplace.complaints WHERE booking=$1 AND reporter=$2 AND created_at>now()-interval '1 hour'",
+        [id, a.id],
+      );
+      if (n.n >= 3) fail(429, 'try_later');
+      const { rows: [c] } = await db.query(
+        `INSERT INTO marketplace.complaints(booking,reporter,reporter_role,kind,urgent,note) VALUES($1,$2,$3,$4,$5,$6) RETURNING id,created_at`,
+        [id, a.id, party, d.kind, d.urgent || d.kind === 'safety', d.note],
+      );
+      return c;
+    });
+    res.status(201).json({ id: result.id, reference: 'RPT-' + String(result.id).slice(0, 8).toUpperCase(), createdAt: result.created_at, status: 'Open' });
+  });
+
   // ---------- saved addresses (owner-only) ----------
   const MAX_ADDRESSES = 10;
   async function addressesOf(owner: string) {
@@ -496,6 +565,9 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
     ['Reviewed', 'reviewed'],
     ['Dispute raised', 'dispute'],
     ['Dispute resolved by staff', 'dispute_resolved'],
+    ['Rescheduled', 'rescheduled'],
+    ['On the way', 'on_the_way'],
+    ['Arrived at the address', 'arrived'],
   ]);
   const notifyEvents = [...NOTIFY.keys()];
   const mine = `(b.customer=$1 OR b.professional=$1) AND e.actor IS DISTINCT FROM $1 AND e.event=ANY($2::text[])`;
@@ -614,7 +686,7 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
   router.post('/pro/bookings/:id/:action', async (req, res) => {
     const a = await as(req, ['professional']);
     const id = uuid.parse(req.params.id);
-    const action = z.enum(['accept', 'decline', 'start', 'items', 'complete']).parse(req.params.action);
+    const action = z.enum(['accept', 'decline', 'on-the-way', 'arrived', 'start', 'items', 'complete']).parse(req.params.action);
     const owner = { column: 'professional' as const, id: a.id };
     if (action === 'accept') {
       const code = String(randomInt(0, 10000)).padStart(4, '0');
@@ -622,6 +694,15 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
     } else if (action === 'decline') {
       const { reason } = z.strictObject({ reason: z.string().trim().max(300).optional() }).parse(req.body);
       await move(id, owner, ['Requested'], 'Declined', a.id, 'Declined', reason ?? null);
+    } else if (action === 'on-the-way' || action === 'arrived') {
+      const onTheWay = action === 'on-the-way';
+      const r = await pool.query(
+        `UPDATE marketplace.bookings SET trip_stage=$3,trip_updated_at=now(),updated_at=now()
+         WHERE id=$1 AND professional=$2 AND status='Accepted' AND ${onTheWay ? 'trip_stage IS NULL' : "trip_stage IS DISTINCT FROM 'Arrived'"} RETURNING id`,
+        [id, a.id, onTheWay ? 'OnTheWay' : 'Arrived'],
+      );
+      if (!r.rowCount) fail(409, 'booking_state');
+      await pool.query('INSERT INTO marketplace.booking_events(booking,actor,event) VALUES($1,$2,$3)', [id, a.id, onTheWay ? 'On the way' : 'Arrived at the address']);
     } else if (action === 'start') {
       const { code } = z.strictObject({ code: z.string().regex(/^\d{4}$/) }).parse(req.body);
       const ok = await transaction(pool, async (db) => {
@@ -668,7 +749,9 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
       (SELECT count(*) FROM marketplace.bookings WHERE status=ANY($1::text[]))::int AS open_bookings,
       (SELECT count(*) FROM marketplace.bookings WHERE status='Disputed')::int AS disputes,
       (SELECT count(*) FROM marketplace.problem_requests)::int AS ai_requests,
-      (SELECT count(*) FROM marketplace.problem_requests WHERE confirmed_trade IS NOT NULL AND confirmed_trade IS DISTINCT FROM trade)::int AS ai_corrections`,
+      (SELECT count(*) FROM marketplace.problem_requests WHERE confirmed_trade IS NOT NULL AND confirmed_trade IS DISTINCT FROM trade)::int AS ai_corrections,
+      (SELECT count(*) FROM marketplace.complaints WHERE status='Open')::int AS open_reports,
+      (SELECT count(*) FROM marketplace.complaints WHERE status='Open' AND urgent)::int AS urgent_reports`,
       [OPEN]);
     res.json(o);
   });
@@ -689,6 +772,27 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
        WHERE a.role='professional' ORDER BY a.created_at DESC LIMIT 200`,
     );
     res.json({ professionals: rows.map((r) => ({ ...r, trust: trustOf(r.review_count, r.rating_sum) })) });
+  });
+  router.get('/staff/complaints', async (req, res) => {
+    await as(req, ['super_admin', 'support']);
+    const { rows } = await pool.query(
+      `SELECT c.id,c.kind,c.urgent,c.note,c.status,c.reporter_role,c.created_at,b.id AS booking,b.ref,b.status AS booking_status,b.trade
+       FROM marketplace.complaints c JOIN marketplace.bookings b ON b.id=c.booking
+       ORDER BY (c.status='Open') DESC, c.urgent DESC, c.created_at DESC LIMIT 100`,
+    );
+    res.json({
+      complaints: rows.map((r) => ({
+        id: r.id, reference: 'RPT-' + String(r.id).slice(0, 8).toUpperCase(), kind: r.kind, urgent: r.urgent, note: r.note, status: r.status,
+        reporterRole: r.reporter_role, createdAt: r.created_at, booking: r.booking, ref: r.ref, bookingStatus: r.booking_status, trade: r.trade,
+      })),
+    });
+  });
+  router.post('/staff/complaints/:id/close', async (req, res) => {
+    await as(req, ['super_admin', 'support']);
+    z.strictObject({}).parse(req.body ?? {});
+    const r = await pool.query("UPDATE marketplace.complaints SET status='Closed' WHERE id=$1 AND status='Open' RETURNING id", [uuid.parse(req.params.id)]);
+    if (!r.rowCount) fail(409, 'booking_state');
+    res.json({ status: 'Closed' });
   });
   router.post('/staff/bookings/:id/resolve', async (req, res) => {
     const a = await as(req, ['super_admin', 'support']);

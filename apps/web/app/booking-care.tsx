@@ -1,0 +1,172 @@
+'use client';
+import Link from 'next/link';
+import { useState, type FormEvent } from 'react';
+import { Icon, Modal } from '@skillsetu/ui/kit';
+import { errorText } from '@skillsetu/ui/api';
+import { useSession } from './session';
+import type { Booking } from './booking-parts';
+
+const clock = (iso: string, locale: string) =>
+  new Date(iso).toLocaleTimeString(locale === 'en' ? 'en-IN' : locale + '-IN', { hour: 'numeric', minute: '2-digit' });
+
+/**
+ * Simulated trip progress after acceptance: Accepted → On the way → Arrived → Work started.
+ * The professional taps the stages; the arrival time is estimated from area distance. No GPS.
+ */
+export function TripCard({ booking, who }: { booking: Booking; who: 'customer' | 'professional' }) {
+  const { t, locale } = useSession();
+  if (!['Accepted', 'InProgress'].includes(booking.status)) return null;
+  const stage = booking.status === 'InProgress' ? 3 : booking.trip?.stage === 'Arrived' ? 2 : booking.trip?.stage === 'OnTheWay' ? 1 : 0;
+  const steps = [
+    t('Accepted', 'स्वीकृत', 'स्वीकारले'),
+    t('On the way', 'रास्ते में', 'वाटेत'),
+    t('Arrived', 'पहुँच गए', 'पोहोचले'),
+    t('Work started', 'काम शुरू', 'काम सुरू'),
+  ];
+  const minutes = booking.trip?.travelMinutes ?? null;
+  let line: string;
+  if (stage === 3) line = t('Work has started at your address.', 'आपके पते पर काम शुरू हो गया है।', 'तुमच्या पत्त्यावर काम सुरू झाले आहे.');
+  else if (stage === 2)
+    line = who === 'customer'
+      ? t('Your professional has arrived. Share the start code at the door.', 'आपके पेशेवर पहुँच गए हैं। दरवाज़े पर स्टार्ट कोड बताएँ।', 'तुमचे व्यावसायिक पोहोचले आहेत. दारात स्टार्ट कोड सांगा.')
+      : t('Ask the customer for the 4-digit start code.', 'ग्राहक से 4 अंकों का स्टार्ट कोड पूछें।', 'ग्राहकाला 4 अंकी स्टार्ट कोड विचारा.');
+  else if (stage === 1 && booking.trip?.etaAt)
+    line = t(`Expected around ${clock(booking.trip.etaAt, locale)} (about ${minutes} min).`, `लगभग ${clock(booking.trip.etaAt, locale)} तक (करीब ${minutes} मिनट)।`, `साधारण ${clock(booking.trip.etaAt, locale)} पर्यंत (सुमारे ${minutes} मिनिटे).`);
+  else if (stage === 1) line = t('On the way to the address.', 'पते की ओर रास्ते में।', 'पत्त्याकडे वाटेत.');
+  else
+    line = who === 'customer'
+      ? t(`The professional has not set out yet.${minutes ? ` Travel takes about ${minutes} min.` : ''}`, `पेशेवर अभी निकले नहीं हैं।${minutes ? ` यात्रा में लगभग ${minutes} मिनट लगते हैं।` : ''}`, `व्यावसायिक अजून निघाले नाहीत.${minutes ? ` प्रवासाला सुमारे ${minutes} मिनिटे लागतात.` : ''}`)
+      : t('Tap “On my way” when you set out so the customer knows.', 'निकलते समय “मैं रास्ते में हूँ” दबाएँ ताकि ग्राहक को पता चले।', 'निघताना “मी वाटेत आहे” दाबा म्हणजे ग्राहकाला कळेल.');
+  return (
+    <section className="trip-card" aria-label={t('Visit progress', 'विज़िट की प्रगति', 'भेटीची प्रगती')}>
+      <div className="trip-head">
+        <strong><Icon name="Route" size={16} /> {line}</strong>
+        <span className="trip-tag">{t('Estimated without GPS', 'GPS के बिना अनुमान', 'GPS शिवाय अंदाज')}</span>
+      </div>
+      <ol className="trip-steps">
+        {steps.map((label, i) => (
+          <li key={label} className={i < stage ? 'done' : i === stage ? 'current' : ''} aria-current={i === stage ? 'step' : undefined}>
+            <i aria-hidden="true" />
+            {label}
+          </li>
+        ))}
+      </ol>
+      <p className="fine-print">
+        {t('The professional taps each stage. Times are estimated from the distance between areas; no live location is collected.', 'पेशेवर हर चरण खुद दबाते हैं। समय इलाकों की दूरी से अनुमानित है; लाइव लोकेशन नहीं ली जाती।', 'व्यावसायिक प्रत्येक टप्पा स्वतः दाबतात. वेळ परिसरांमधील अंतरावरून अंदाजित आहे; थेट स्थान घेतले जात नाही.')}
+      </p>
+    </section>
+  );
+}
+
+const kinds = (t: (en: string, hi: string, mr: string) => string, who: 'customer' | 'professional') =>
+  [
+    ['safety', t('I feel unsafe', 'मैं असुरक्षित महसूस कर रहा/रही हूँ', 'मला असुरक्षित वाटते')],
+    ['no_show', who === 'customer' ? t('Professional did not arrive', 'पेशेवर नहीं आए', 'व्यावसायिक आले नाहीत') : t('Customer not at the address', 'ग्राहक पते पर नहीं', 'ग्राहक पत्त्यावर नाही')],
+    ['behaviour', t('Rude or inappropriate behaviour', 'असभ्य या अनुचित व्यवहार', 'असभ्य किंवा अयोग्य वर्तन')],
+    ['quality', t('Problem with the work', 'काम में समस्या', 'कामात अडचण')],
+    ['billing', t('Problem with the bill', 'बिल में समस्या', 'बिलात अडचण')],
+    ['other', t('Something else', 'कुछ और', 'दुसरे काही')],
+  ] as const;
+
+/** Report a problem / SOS. Records a private report for SkillSetu support; never claims to dispatch help. */
+export function ReportModal({ booking, who, onClose }: { booking: Booking; who: 'customer' | 'professional'; onClose: () => void }) {
+  const { api, t, locale } = useSession();
+  const [kind, setKind] = useState('');
+  const [urgent, setUrgent] = useState(false);
+  const [note, setNote] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState<string | null>(null);
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      const r = await api<{ reference: string }>(`/market/bookings/${booking.id}/report`, { body: { kind, urgent: urgent || kind === 'safety', note: note.trim() } });
+      setDone(r.reference);
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Modal title={t('Report a problem', 'समस्या बताएँ', 'अडचण कळवा')} kicker={`${t('BOOKING', 'बुकिंग', 'बुकिंग')} ${booking.ref}`} icon="Siren" onClose={onClose}>
+      <div className="sos-box" role="note" aria-label={t('Emergency', 'आपातकाल', 'आणीबाणी')}>
+        <Icon name="Phone" size={20} />
+        <div>
+          <strong>{t('In danger right now? Call 112.', 'अभी ख़तरे में हैं? 112 पर कॉल करें।', 'आत्ता धोक्यात आहात? 112 वर कॉल करा.')}</strong>
+          <p>{t('112 is India’s emergency number (police, fire, ambulance). SkillSetu cannot send emergency help.', '112 भारत का आपातकालीन नंबर है (पुलिस, फ़ायर, एम्बुलेंस)। SkillSetu आपातकालीन मदद नहीं भेज सकता।', '112 हा भारताचा आणीबाणी क्रमांक आहे (पोलीस, अग्निशमन, रुग्णवाहिका). SkillSetu आणीबाणी मदत पाठवू शकत नाही.')}</p>
+          <a className="btn btn-dark btn-small" href="tel:112"><Icon name="Phone" size={14} /> {t('Call 112', '112 पर कॉल करें', '112 वर कॉल करा')}</a>
+        </div>
+      </div>
+      {done ? (
+        <div className="report-done" role="status">
+          <Icon name="CheckCircle2" size={22} />
+          <div>
+            <strong>{t(`Report ${done} recorded.`, `रिपोर्ट ${done} दर्ज हुई।`, `अहवाल ${done} नोंदवला.`)}</strong>
+            <p>{t('It goes to the SkillSetu support team and is not shown to the other person. Keep the reference for follow-up.', 'यह SkillSetu सहायता टीम को जाती है और दूसरे व्यक्ति को नहीं दिखती। आगे के लिए संदर्भ संभालें।', 'तो SkillSetu सहाय्य टीमकडे जातो आणि दुसऱ्या व्यक्तीला दिसत नाही. पुढील पाठपुराव्यासाठी संदर्भ जपून ठेवा.')}</p>
+            <p><Link href={`/${locale}/contact`}>{t('Contact and support', 'संपर्क और सहायता', 'संपर्क आणि मदत')}</Link></p>
+          </div>
+        </div>
+      ) : (
+        <form className="modal-form" onSubmit={submit}>
+          {error && <div className="form-error" role="alert">{error}</div>}
+          <fieldset className="report-kinds">
+            <legend>{t('What happened?', 'क्या हुआ?', 'काय झाले?')}</legend>
+            {kinds(t, who).map(([value, label]) => (
+              <label key={value} className={kind === value ? 'chosen' : ''}>
+                <input type="radio" name="kind" value={value} checked={kind === value} onChange={() => setKind(value)} required />
+                {label}
+              </label>
+            ))}
+          </fieldset>
+          <label className="toggle-row">
+            <span><strong>{t('Mark as urgent', 'तत्काल चिह्नित करें', 'तातडीचे म्हणून खूण करा')}</strong><small>{t('Support sees urgent and safety reports first.', 'सहायता टीम तत्काल और सुरक्षा रिपोर्ट पहले देखती है।', 'सहाय्य टीम तातडीचे व सुरक्षा अहवाल आधी पाहते.')}</small></span>
+            <input type="checkbox" checked={urgent || kind === 'safety'} disabled={kind === 'safety'} onChange={(e) => setUrgent(e.target.checked)} />
+          </label>
+          <label>{t('Details (optional)', 'विवरण (वैकल्पिक)', 'तपशील (ऐच्छिक)')}<textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} /></label>
+          <p className="fine-print">{t('Do not include bank, card or OTP details. Reports are reviewed by people, not decided automatically.', 'बैंक, कार्ड या OTP विवरण न लिखें। रिपोर्ट लोग देखते हैं, अपने-आप निर्णय नहीं होता।', 'बँक, कार्ड किंवा OTP तपशील लिहू नका. अहवाल माणसे पाहतात, आपोआप निर्णय होत नाही.')}</p>
+          <button className="btn btn-primary btn-full" type="submit" disabled={busy || !kind}>{busy ? t('Sending…', 'भेज रहे हैं…', 'पाठवत आहे…') : t('Send report to support', 'सहायता को रिपोर्ट भेजें', 'सहाय्य टीमला अहवाल पाठवा')}</button>
+        </form>
+      )}
+    </Modal>
+  );
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const localInput = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+/** Customer-only: move a Requested or Accepted visit to another slot. */
+export function RescheduleModal({ booking, onClose, onDone }: { booking: Booking; onClose: () => void; onDone: (b: Booking) => void }) {
+  const { api, t } = useSession();
+  const [slot, setSlot] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  // Earliest choice: 30+ minutes ahead, rounded up to the next quarter hour (the server rounds to 15 minutes).
+  const min = localInput(new Date(Math.ceil((Date.now() + 35 * 60000) / 900000) * 900000));
+  const max = localInput(new Date(Date.now() + 29 * 86400000));
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      onDone(await api<Booking>(`/market/bookings/${booking.id}/reschedule`, { body: { slot: new Date(slot).toISOString() } }));
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Modal title={t('Reschedule visit', 'विज़िट का समय बदलें', 'भेटीची वेळ बदला')} kicker={`${t('BOOKING', 'बुकिंग', 'बुकिंग')} ${booking.ref}`} icon="CalendarDays" onClose={onClose}>
+      <p>{t('Pick a new time between 30 minutes and 30 days from now. If the professional already has a job then, you will be asked to choose another time.', 'अभी से 30 मिनट से 30 दिन के बीच नया समय चुनें। अगर उस समय पेशेवर का दूसरा काम है तो दूसरा समय चुनना होगा।', 'आतापासून 30 मिनिटे ते 30 दिवसांमधील नवीन वेळ निवडा. त्या वेळी व्यावसायिकाचे दुसरे काम असल्यास दुसरी वेळ निवडावी लागेल.')}</p>
+      <form className="modal-form" onSubmit={submit}>
+        {error && <div className="form-error" role="alert">{error}</div>}
+        <label>{t('New date and time', 'नई तारीख और समय', 'नवीन तारीख आणि वेळ')}<input type="datetime-local" value={slot} min={min} max={max} onChange={(e) => setSlot(e.target.value)} required /></label>
+        {booking.status === 'Accepted' && <p className="fine-print">{t('The professional is notified of the new time.', 'पेशेवर को नए समय की सूचना मिलेगी।', 'व्यावसायिकाला नवीन वेळेची सूचना मिळेल.')}</p>}
+        <button className="btn btn-primary btn-full" type="submit" disabled={busy || !slot}>{busy ? t('Saving…', 'सहेज रहे हैं…', 'जतन करत आहे…') : t('Confirm new time', 'नया समय पक्का करें', 'नवीन वेळ निश्चित करा')}</button>
+      </form>
+    </Modal>
+  );
+}

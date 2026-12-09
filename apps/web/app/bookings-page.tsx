@@ -5,6 +5,7 @@ import { EmptyState, Icon, Modal, Skeleton, StatusBadge, useToast } from '@skill
 import { errorText, rupees } from '@skillsetu/ui/api';
 import { useSession } from './session';
 import { BillTable, BookingMeta, Timeline, type BillItem, type Booking } from './booking-parts';
+import { ReportModal, RescheduleModal, TripCard } from './booking-care';
 
 const filters = ['All', 'Requested', 'Accepted', 'InProgress', 'Completed', 'Closed', 'Cancelled'];
 const filterLabel = new Map([['InProgress', 'In progress']]);
@@ -18,6 +19,8 @@ export function CustomerBookings() {
   const [error, setError] = useState('');
   const [review, setReview] = useState<Booking | null>(null);
   const [dispute, setDispute] = useState<Booking | null>(null);
+  const [report, setReport] = useState<Booking | null>(null);
+  const [reschedule, setReschedule] = useState<Booking | null>(null);
   const load = useCallback(async () => {
     try {
       const r = await api<{ bookings: Booking[] }>('/market/bookings');
@@ -81,6 +84,7 @@ export function CustomerBookings() {
               <div className="booking-title-row"><h3>{b.problem}</h3><StatusBadge status={b.status} /></div>
               <BookingMeta booking={b} who="customer" />
               <Timeline status={b.status} />
+              <TripCard booking={b} who="customer" />
               {b.status === 'Accepted' && b.startCode && (
                 <div style={{ marginTop: 12 }}>
                   <span className="code-box"><Icon name="KeyRound" size={16} /> {t('Start code — share only at your door', 'स्टार्ट कोड — केवल दरवाज़े पर बताएँ', 'स्टार्ट कोड — फक्त दारात सांगा')} <strong>{b.startCode}</strong></span>
@@ -109,7 +113,9 @@ export function CustomerBookings() {
             </div>
             <div className="booking-actions">
               <strong>{rupees(b.totalPaise)}</strong>
+              {['Requested', 'Accepted'].includes(b.status) && <button className="btn btn-outline btn-small" onClick={() => setReschedule(b)}><Icon name="CalendarDays" size={14} /> {t('Reschedule', 'समय बदलें', 'वेळ बदला')}</button>}
               {['Requested', 'Accepted'].includes(b.status) && <button className="btn btn-quiet btn-small" onClick={() => act(b, '/cancel', {}, t('Booking cancelled.', 'बुकिंग रद्द।', 'बुकिंग रद्द.'))}>{t('Cancel', 'रद्द करें', 'रद्द करा')}</button>}
+              {['Requested', 'Accepted', 'InProgress', 'Completed', 'Disputed'].includes(b.status) && <button className="btn btn-quiet btn-small sos-button" onClick={() => setReport(b)}><Icon name="Siren" size={14} /> {t('Report a problem / SOS', 'समस्या / SOS', 'अडचण / SOS')}</button>}
               {b.status === 'Closed' && !b.review && <button className="btn btn-dark btn-small" onClick={() => setReview(b)}>{t('Leave review', 'समीक्षा दें', 'अभिप्राय द्या')}</button>}
               <button className="text-button" onClick={() => setOpen(open === b.id ? null : b.id)}>{open === b.id ? t('Hide bill', 'बिल छिपाएँ', 'बिल लपवा') : t('View bill', 'बिल देखें', 'बिल पहा')} <Icon name="ChevronDown" size={14} /></button>
             </div>
@@ -122,6 +128,8 @@ export function CustomerBookings() {
         )}
       </div>
       {review && <ReviewModal booking={review} onClose={() => setReview(null)} onDone={(b) => { setBookings((l) => l?.map((x) => (x.id === b.id ? b : x)) ?? null); setReview(null); toast(t('Thanks! Your review has been saved.', 'धन्यवाद! आपकी समीक्षा सहेजी गई।', 'धन्यवाद! तुमचा अभिप्राय जतन झाला.')); }} />}
+      {report && <ReportModal booking={report} who="customer" onClose={() => setReport(null)} />}
+      {reschedule && <RescheduleModal booking={reschedule} onClose={() => setReschedule(null)} onDone={(b) => { setBookings((l) => l?.map((x) => (x.id === b.id ? b : x)) ?? null); setReschedule(null); toast(t(`Visit moved. ${b.ref} is now on the new time.`, `विज़िट का समय बदला। ${b.ref} नए समय पर है।`, `भेटीची वेळ बदलली. ${b.ref} नवीन वेळेवर आहे.`)); }} />}
       {dispute && <DisputeModal booking={dispute} onClose={() => setDispute(null)} onDone={(b) => { setBookings((l) => l?.map((x) => (x.id === b.id ? b : x)) ?? null); setDispute(null); toast(t('Dispute sent to SkillSetu support.', 'विवाद सपोर्ट को भेजा गया।', 'तक्रार सपोर्टकडे पाठवली.')); }} />}
     </div>
   );

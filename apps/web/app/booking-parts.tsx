@@ -28,6 +28,8 @@ export interface Booking {
   review: { rating: number; comment: string } | null;
   events: { event: string; at: string; note: string | null }[];
   startCode?: string;
+  /** Simulated trip progress (no GPS): stage tapped by the professional, travel estimated from area distance. */
+  trip?: { stage: 'OnTheWay' | 'Arrived' | null; updatedAt: string | null; travelMinutes: number | null; etaAt: string | null; distanceKm: number | null };
 }
 const tradeNameList: [string, string][] = Object.entries({
   electrician: 'Electrical work', plumber: 'Plumbing', carpenter: 'Carpentry', painter: 'Painting',

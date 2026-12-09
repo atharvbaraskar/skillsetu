@@ -5,10 +5,11 @@ import { Verification } from './Verification.tsx';
 
 const apiOrigin = (import.meta as unknown as { env: Record<string, string | undefined> }).env.VITE_API_ORIGIN ?? 'http://127.0.0.1:4100';
 interface Staff { id: string; role: string; display_name: string }
-type Tab = 'overview' | 'verification' | 'bookings' | 'professionals';
+type Tab = 'overview' | 'verification' | 'bookings' | 'reports' | 'professionals';
 interface Overview {
   customers: number; professionals: number; awaiting_review: number; approved: number; rejected: number;
   bookings: number; open_bookings: number; disputes: number; ai_requests: number; ai_corrections: number;
+  open_reports: number; urgent_reports: number;
 }
 
 function subscribe(update: () => void) {
@@ -39,6 +40,7 @@ export function App() {
     ['overview', 'Overview', 'LayoutDashboard'],
     ['verification', 'Verification', 'ShieldCheck'],
     ['bookings', 'Bookings', 'CalendarDays'],
+    ['reports', 'Reports', 'Siren'],
     ['professionals', 'Professionals', 'Users'],
   ];
   return (
@@ -82,6 +84,8 @@ export function App() {
           <Verification api={api} role={staff.role} />
         ) : tab === 'bookings' ? (
           <Bookings api={api} role={staff.role} />
+        ) : tab === 'reports' ? (
+          <Reports api={api} role={staff.role} />
         ) : (
           <Professionals api={api} />
         )}
@@ -159,12 +163,13 @@ function OverviewPage({ api, go }: { api: Api; go: (t: Tab) => void }) {
           <div className="stats-grid">
             <StatCard icon="Sparkles" label="AI problem requests" value={o.ai_requests} note="Logged without raw text" />
             <StatCard icon="RefreshCw" label="Customer corrections" value={o.ai_corrections} note="Trade changed after the AI suggestion" />
-            <StatCard icon="Scale" label="Disputes" value={o.disputes} note="Waiting for a support decision" />
+            <StatCard icon="Siren" label="Open problem reports" value={o.open_reports} note={`${o.urgent_reports} marked urgent or safety`} />
             <StatCard icon="Activity" label="Correction rate" value={o.ai_requests ? Math.round((o.ai_corrections / o.ai_requests) * 100) + '%' : '—'} note="Signal for AI-03 quality" />
           </div>
           <div className="row-actions">
             <button className="btn btn-primary" onClick={() => go('verification')}><Icon name="ShieldCheck" size={16} /> Open verification queue</button>
             <button className="btn btn-outline" onClick={() => go('bookings')}><Icon name="CalendarDays" size={16} /> Monitor bookings</button>
+            <button className="btn btn-outline" onClick={() => go('reports')}><Icon name="Siren" size={16} /> Problem reports</button>
           </div>
         </>
       )}
@@ -231,6 +236,56 @@ function Bookings({ api, role }: { api: Api; role: string }) {
             <button className="btn btn-primary btn-full" type="submit">Record resolution</button>
           </form>
         </Modal>
+      )}
+    </div>
+  );
+}
+
+interface Report {
+  id: string; reference: string; kind: string; urgent: boolean; note: string; status: string; reporterRole: string;
+  createdAt: string; ref: string; bookingStatus: string; trade: string;
+}
+const reportKinds = new Map([['safety', 'Safety concern'], ['no_show', 'Did not arrive'], ['quality', 'Work quality'], ['behaviour', 'Behaviour'], ['billing', 'Billing'], ['other', 'Other']]);
+function Reports({ api, role }: { api: Api; role: string }) {
+  const toast = useToast();
+  const [rows, setRows] = useState<Report[] | null>(null);
+  const [error, setError] = useState('');
+  const canAct = ['super_admin', 'support'].includes(role);
+  const load = useCallback(() => api<{ complaints: Report[] }>('/market/staff/complaints').then((r) => setRows(r.complaints)).catch((e) => setError(errorText(e))), [api]);
+  useEffect(() => {
+    if (canAct) void load();
+  }, [load, canAct]);
+  async function close(r: Report) {
+    try {
+      await api(`/market/staff/complaints/${r.id}/close`, { body: {} });
+      toast(`${r.reference} closed.`);
+      void load();
+    } catch (err) {
+      toast(errorText(err));
+    }
+  }
+  return (
+    <div className="dashboard-page">
+      <div className="dashboard-heading"><div><span className="section-kicker">SUPPORT QUEUE</span><h1>Problem reports</h1><p>Reports from customers and professionals on active bookings. They are private to support and are not shown to the other party. SkillSetu does not dispatch emergency services; people in danger are told to call 112.</p></div></div>
+      {!canAct ? (
+        <EmptyState icon="Lock" title="Support role required">Problem reports are visible to support staff and super admins only.</EmptyState>
+      ) : (
+        <div className="table-panel">
+          {error && <div className="form-error" role="alert">{error}</div>}
+          {!rows && !error && <Skeleton />}
+          {rows?.map((r) => (
+            <div className="admin-row" key={r.id}>
+              <div className="booking-icon small"><Icon name={r.urgent ? 'Siren' : 'AlertTriangle'} size={18} /></div>
+              <div className="admin-row-main">
+                <strong>{r.urgent ? 'URGENT · ' : ''}{reportKinds.get(r.kind) ?? r.kind} · {r.reference}</strong>
+                <small>Booking {r.ref} ({r.bookingStatus}) · reported by the {r.reporterRole} · {dateTime(r.createdAt)}{r.note ? ` · “${r.note}”` : ''}</small>
+              </div>
+              <StatusBadge status={r.status === 'Open' ? 'Requested' : 'Closed'} label={r.status} />
+              {r.status === 'Open' && <button className="btn btn-outline btn-small" onClick={() => close(r)}>Mark handled</button>}
+            </div>
+          ))}
+          {rows && rows.length === 0 && <EmptyState icon="CheckCircle2" title="No problem reports" />}
+        </div>
       )}
     </div>
   );

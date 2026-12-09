@@ -5,6 +5,7 @@ import { EmptyState, Icon, Skeleton, StatCard, StatusBadge, useToast } from '@sk
 import { errorText, rupees } from '@skillsetu/ui/api';
 import { useSession } from './session';
 import { BillTable, BookingMeta, Timeline, type Booking } from './booking-parts';
+import { ReportModal, TripCard } from './booking-care';
 
 interface Summary {
   account: { name: string };
@@ -135,6 +136,7 @@ function Jobs({ bookings, act }: { bookings: Booking[]; act: Act }) {
   const { t } = useSession();
   const [filter, setFilter] = useState('Open');
   const [codes, setCodes] = useState<Record<string, string>>({});
+  const [report, setReport] = useState<Booking | null>(null);
   const [item, setItem] = useState<Record<string, { kind: 'labour' | 'material'; label: string; quantity: string; rupees: string }>>({});
   const filters = ['Open', 'Requested', 'Accepted', 'InProgress', 'Completed', 'Closed', 'All'];
   const visible = bookings.filter((b) => filter === 'All' || (filter === 'Open' ? ['Requested', 'Accepted', 'InProgress', 'Completed'].includes(b.status) : b.status === filter));
@@ -160,6 +162,9 @@ function Jobs({ bookings, act }: { bookings: Booking[]; act: Act }) {
                 {b.note && <p className="fine-print">{t('Customer note', 'ग्राहक नोट', 'ग्राहक टीप')}: {b.note}</p>}
                 <Timeline status={b.status} />
                 {b.status === 'Requested' && <p className="fine-print">{t('The full address is shared after you accept.', 'स्वीकार करने के बाद पूरा पता दिखेगा।', 'स्वीकारल्यानंतर पूर्ण पत्ता दिसेल.')}</p>}
+                <TripCard booking={b} who="professional" />
+                {b.status === 'Accepted' && !b.trip?.stage && <div className="row-actions" style={{ marginTop: 10 }}><button className="btn btn-outline btn-small" type="button" onClick={() => act(b, 'on-the-way', {}, 'The customer can see that you are on the way.')}><Icon name="Navigation" size={14} /> {t('On my way', 'मैं रास्ते में हूँ', 'मी वाटेत आहे')}</button></div>}
+                {b.status === 'Accepted' && b.trip?.stage === 'OnTheWay' && <div className="row-actions" style={{ marginTop: 10 }}><button className="btn btn-outline btn-small" type="button" onClick={() => act(b, 'arrived', {}, 'The customer can see that you have arrived.')}><Icon name="MapPin" size={14} /> {t('Arrived', 'पहुँच गया', 'पोहोचलो')}</button></div>}
                 {b.status === 'Accepted' && (
                   <form className="row-actions" style={{ marginTop: 12 }} onSubmit={(e) => { e.preventDefault(); void act(b, 'start', { code: codes[b.id] ?? '' }, 'Start code verified. Job in progress.'); }}>
                     <input className="otp-input" style={{ width: 130, border: '1px solid #dfe6de', borderRadius: 9, padding: 8 }} inputMode="numeric" pattern="\d{4}" maxLength={4} required placeholder="0000" aria-label={t('Customer start code', 'ग्राहक का स्टार्ट कोड', 'ग्राहकाचा स्टार्ट कोड')} value={codes[b.id] ?? ''} onChange={(e) => setCodes((c) => ({ ...c, [b.id]: e.target.value.replace(/\D/g, '') }))} />
@@ -196,10 +201,12 @@ function Jobs({ bookings, act }: { bookings: Booking[]; act: Act }) {
                     <button className="btn btn-quiet btn-small" onClick={() => act(b, 'decline', {}, 'Request declined.')}>{t('Decline', 'मना करें', 'नाकारा')}</button>
                   </>
                 )}
+                {['Accepted', 'InProgress', 'Completed', 'Disputed'].includes(b.status) && <button className="btn btn-quiet btn-small sos-button" onClick={() => setReport(b)}><Icon name="Siren" size={14} /> {t('Report a problem / SOS', 'समस्या / SOS', 'अडचण / SOS')}</button>}
               </div>
             </article>
           );
         })}
+        {report && <ReportModal booking={report} who="professional" onClose={() => setReport(null)} />}
         {visible.length === 0 && <EmptyState icon="ClipboardList" title={t('Nothing here', 'यहाँ कुछ नहीं', 'येथे काही नाही')}>{t('Jobs with this status will appear here.', 'इस स्थिति वाले काम यहाँ दिखेंगे।', 'या स्थितीतील कामे येथे दिसतील.')}</EmptyState>}
       </div>
     </>

@@ -294,3 +294,30 @@ a.btn{text-decoration:none}
 .notif-empty{font-size:12px;color:#5f6e68;padding:14px 16px;margin:0}
 .notif-foot{font-size:10px;color:#5f6e68;padding:9px 16px 11px;margin:0}
 @media (max-width:760px){.notif-panel{position:fixed;left:12px;right:12px;top:60px;width:auto}}
+/* Booking care: simulated trip, report / SOS, reschedule */
+.trip-card{margin-top:12px;border:1px solid #d6e8de;background:#f3f9f5;border-radius:12px;padding:12px 14px}
+.trip-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.trip-head strong{display:flex;align-items:flex-start;gap:7px;font-size:12px;line-height:1.5;color:var(--ink)}
+.trip-head strong svg{color:var(--teal);flex-shrink:0;margin-top:2px}
+.trip-tag{font-size:9.5px;font-weight:700;color:#5b4a12;background:#fbefcf;border-radius:20px;padding:4px 8px;white-space:nowrap}
+.trip-steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 6px;padding:0}
+.trip-steps li{display:flex;flex-direction:column;gap:6px;font-size:10px;color:#5f6e68;font-weight:600;line-height:1.35}
+.trip-steps li i{display:block;height:5px;border-radius:4px;background:#dbe5dd}
+.trip-steps li.done i{background:var(--teal)}
+.trip-steps li.current{color:var(--teal-dark)}
+.trip-steps li.current i{background:linear-gradient(90deg,var(--teal) 55%,#dbe5dd 55%)}
+.trip-card .fine-print{margin:4px 0 0}
+.sos-button{color:#9a3412}
+.sos-box{display:flex;gap:12px;align-items:flex-start;background:#fff4ec;border:1px solid #f3cfb4;border-radius:12px;padding:14px;color:#9a3412}
+.sos-box svg{flex-shrink:0}
+.sos-box strong{color:#7c2d12;font-size:13px}
+.sos-box p{font-size:11px;color:#6b3a1d;line-height:1.6;margin:5px 0 10px}
+.report-kinds{border:0;padding:0;margin:0 0 14px;display:grid;gap:7px}
+.report-kinds legend{font-size:11px;font-weight:700;color:#52655d;margin-bottom:8px;padding:0}
+.report-kinds label{display:flex;align-items:center;gap:9px;border:1px solid #dfe6de;background:#fff;border-radius:9px;padding:10px 12px;font-size:12px;cursor:pointer}
+.report-kinds label.chosen{border-color:var(--teal);background:#eff7f2}
+.report-kinds input{accent-color:var(--teal);width:16px;height:16px;margin:0}
+.report-done{display:flex;gap:12px;margin-top:16px;background:#eef7f1;border-radius:12px;padding:14px;color:var(--teal)}
+.report-done strong{color:var(--ink);font-size:13px}
+.report-done p{font-size:11px;color:#52655d;line-height:1.6;margin:5px 0 0}
+@media (max-width:760px){.trip-steps{gap:4px}.trip-steps li{font-size:9.5px}}
