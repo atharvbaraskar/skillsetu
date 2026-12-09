@@ -15,6 +15,8 @@ This branch builds on the UI-alignment slice below. One commit per work item:
 | 9. AI-03 round 2 | debc6d6 | Lexicon v2, motor/pump rule, three trade choices on every answer, and an optional Ollama stage off by default. See AI_EVALUATION_REPORT.md. |
 | 7. Accessibility audit | 8f01f04 | Three axe findings fixed: the area button's spoken name, the "View & book" button name, and the rating colour contrast. The Find page shows trade names in Hindi and Marathi. Opening `localhost:3000` redirects to `127.0.0.1:3000` in local development. |
 
+**Team setup:** `scripts/setup-dev.ps1` and `scripts/start-dev.ps1` take a fresh clone to a running stack (docs/TEAM_SETUP.md). A fresh clone from GitHub was checked end to end against an empty database.
+
 Migrations 005 to 007 only add tables and columns. Their down scripts revoke access and keep the rows.
 
 **Measured:**
