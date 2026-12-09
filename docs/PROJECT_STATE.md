@@ -1,5 +1,39 @@
 # SkillSetu 2.0 project state
 
+## 9 December 2026: Phase 0 stabilisation and Phase P blueprint (feat/phase-0-stabilise)
+
+Branched from `feat/ui-polish-and-otp` (PR #36: all 7 CI checks green on `4c5c1b4`, waiting for one teammate approval). Progress per task is in `docs/SESSION_LOG.md`.
+
+**Phase 0, done:**
+- **0.2 Images in CI.** `.github/workflows/images.yml` builds the api, web, admin and ai images on every push to `main` and `feat/**` and publishes them to `ghcr.io/atharvbaraskar/skillsetu-*`. Tags are `sha-<7>`, the branch name, and `latest` on main. Four runs succeeded, and all four images pull without a login. `compose.images.yaml` uses them instead of local builds; the host-run path is unchanged.
+- **0.3 Blind AI-03 set.** `services/ai/data/problems_blind_v1.jsonl` has 312 cases (en 82, Hinglish 80, hi 75, mr 75). It was committed before its first run and shares no text with the older sets.
+- **0.4 Trained comparator.** `problem-ml-v1` (TF-IDF char n-grams + logistic regression) was compared once on the blind set:
+  - lexicon 0.867;
+  - ML 0.670;
+  - hybrid 0.889, **not shipped**.
+
+  Details are in AI_EVALUATION_REPORT.
+- **0.5 Real-provider checks and configuration.**
+  - `scripts/check-smtp.ps1` and `scripts/check-ollama.ps1` run with the user's own settings.
+  - Rate limits are now per account + IP for signed-in traffic and per IP for anonymous traffic, configurable through `RATE_LIMIT_*`.
+  - `SUPPORT_EMAIL` and `SUPPORT_PHONE` appear on the Contact page; when unset it shows "Support contact coming soon".
+
+**Not yet verified:** the database-backed checks. Docker on the development laptop stopped responding (the database container hung). Waiting on Docker:
+- the new rate-limit integration test;
+- `tests/marketplace/flow.mjs`;
+- the full-stack and public Playwright suites;
+- the browser check of the Contact page.
+
+**Phase P:** `docs/PRODUCT_BLUEPRINT.md` draft v0.1 contains:
+- the pattern study;
+- 17 ranked audit findings (code review; a fresh browser pass is pending);
+- personas, sitemap, screen inventory and journeys;
+- business rules with numbers;
+- state machines, edge cases and design rules;
+- SEO and the gap list.
+
+It is waiting for team approval before Phase Q.
+
 ## 9 December 2026: UI polish, OTP and booking care (feat/ui-polish-and-otp)
 
 This branch builds on the UI-alignment slice below. One commit per work item:

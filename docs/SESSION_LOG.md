@@ -7,5 +7,6 @@ One line when a task starts and "done, commit <sha>" when it ends, so a crashed 
 | 2026-12-09 | 0 | 0.1 Check PR #36 CI | feat/ui-polish-and-otp | done: all 7 checks green on 4c5c1b4 (changes, node 22, node 24, ai, secrets, containers, ci-gate); waiting for one teammate approval |
 | 2026-12-09 | 0 | 0.2 Images built in GitHub Actions, compose.images.yaml | feat/phase-0-stabilise | done, commit 9f4d401 |
 | 2026-12-09 | 0 | 0.3 Blind AI-03 set (committed before any run) | feat/phase-0-stabilise | done, commit 99dffbc |
-| 2026-12-09 | 0 | 0.5 check-smtp/check-ollama scripts, account+IP rate limits, SUPPORT_EMAIL/PHONE | feat/phase-0-stabilise | committed; lint, typecheck, unit 7/7 pass; identity integration test written, not yet run (Docker stuck) |
+| 2026-12-09 | 0 | 0.5 check-smtp/check-ollama scripts, account+IP rate limits, SUPPORT_EMAIL/PHONE | feat/phase-0-stabilise | done, commit cbdd8be; lint, typecheck, unit 7/7 pass; identity integration test written, not yet run (Docker stuck) |
 | 2026-12-09 | 0 | 0.4 Trained comparator problem-ml-v1 and one blind run | feat/phase-0-stabilise | done: lexicon 0.867, ML 0.670, hybrid 0.889; hybrid not shipped (see AI_EVALUATION_REPORT) |
+| 2026-12-09 | P | P.1–P.3 Pattern study, code audit, PRODUCT_BLUEPRINT.md v0.1 | feat/phase-0-stabilise | done, waiting for approval; browser audit pass pending Docker |

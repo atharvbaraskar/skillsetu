@@ -100,3 +100,27 @@ Setup: an 8 GB Windows laptop. PostgreSQL/PostGIS and the AI service ran in Dock
 
 - Browser tests crashed several times on low memory: `ERR_INSUFFICIENT_RESOURCES` and Windows exit code 0xC0000409. A 300 MB `NODE_OPTIONS` heap limit also killed the Playwright runner itself. The axe test now opens a fresh tab per page.
 - At the end of the audit the database container stopped answering. Every API request took 10 s and returned 503, and Postgres logged statement timeouts on `throttle` and `sessions`. `pg_isready`, `docker compose restart db` and `docker kill` all hung. The fix was a full Docker Desktop and WSL restart, done by the user. Postgres then ran crash recovery from its write-ahead log and reported a clean redo. The data was intact: 46 accounts, 12 professional profiles, 45 bookings, 3 addresses and 7 problem reports.
+
+## Phase 0 stabilisation, 9 December 2026 (feat/phase-0-stabilise)
+
+Run on the 8 GB Windows development laptop unless noted.
+
+| Check | Command | Result |
+|---|---|---|
+| PR #36 CI | GitHub Actions on `4c5c1b4` | 7/7 checks green |
+| Image build | `.github/workflows/images.yml` on `9f4d401`, `99dffbc`, `cbdd8be` | success; api, web, admin and ai pull anonymously from GHCR (HTTP 200 on the manifest) |
+| Compose override | `docker compose -f compose.yaml -f compose.images.yaml config --images` | resolves the four ghcr.io images |
+| Lint | `npm run lint` | 0 warnings |
+| Typecheck | `npm run typecheck` | exit 0 |
+| Node unit tests | `npm test` | 7/7 API, plus the workspace suites |
+| AI unit tests | `python -m unittest discover -s tests` (services/ai) | 30/30 |
+| AI lint and audit | `ruff check app tests`, `ruff check --select S app`, `pip_audit -r requirements-dev-lock.txt` | clean; no known vulnerabilities |
+| AI-03 blind run (once) | `python -m app.compare data/problems_blind_v1.jsonl` | see AI_EVALUATION_REPORT; raw output in `docs/test-output/ai03-blind-v1.json` |
+
+**Not run yet (environment failure).** These all need Postgres:
+- identity integration test, including the new rate-limit case;
+- marketplace flow;
+- Playwright stack and public suites;
+- browser check of the Contact page.
+
+The database container stopped answering: the API reported `/api/v1/ready` 503 and `docker` commands hung. This is the same Docker/WSL freeze recorded earlier. The fix is to restart Docker Desktop.
