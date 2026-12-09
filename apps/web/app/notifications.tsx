@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Icon } from '@skillsetu/ui/kit';
 import { useSession } from './session';
+import { when as whenText } from '@skillsetu/ui/format';
 
 interface Note {
   id: number;
@@ -95,7 +96,7 @@ export function NotificationBell() {
     ]);
     return messages.get(n.kind) ?? t(`Update on ${ref}`, `${ref} पर अपडेट`, `${ref} वर अपडेट`);
   };
-  const when = (iso: string) => new Date(iso).toLocaleString(locale === 'en' ? 'en-IN' : locale + '-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  const when = (iso: string) => whenText(iso, locale);
   const label = unread
     ? t(`Notifications, ${unread} unread`, `सूचनाएँ, ${unread} अपठित`, `सूचना, ${unread} न वाचलेल्या`)
     : t('Notifications', 'सूचनाएँ', 'सूचना');

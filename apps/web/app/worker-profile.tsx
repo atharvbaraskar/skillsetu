@@ -6,6 +6,7 @@ import { ApiError, errorText, rupees } from '@skillsetu/ui/api';
 import { useSession } from './session';
 import { BookingModal } from './booking-modal';
 import { iconFor } from '../content/trade-icons';
+import { day } from '@skillsetu/ui/format';
 
 interface Profile {
   id: string;
@@ -130,7 +131,7 @@ export function WorkerProfile({ id, tradeNames }: { id: string; tradeNames: Reco
                 <li key={i}>
                   <div className="review-list-head">
                     <span className="mini-stars" aria-label={t(`${r.rating} out of 5`, `5 में से ${r.rating}`, `5 पैकी ${r.rating}`)}>{'★'.repeat(r.rating)}<span aria-hidden="true">{'★'.repeat(5 - r.rating)}</span></span>
-                    <small className="muted">{names.get(r.trade) ?? r.trade} · {new Date(r.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</small>
+                    <small className="muted">{names.get(r.trade) ?? r.trade} · {day(r.at, locale)}</small>
                   </div>
                   {r.comment ? <p>“{r.comment}”</p> : <p className="muted">{t('Rating only', 'केवल रेटिंग', 'फक्त रेटिंग')}</p>}
                   <small className="muted"><Icon name="ShieldCheck" size={12} /> {t('Verified customer · paid booking', 'सत्यापित ग्राहक · भुगतान की गई बुकिंग', 'सत्यापित ग्राहक · पैसे दिलेली बुकिंग')}</small>

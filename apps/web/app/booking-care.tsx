@@ -5,9 +5,9 @@ import { Icon, Modal } from '@skillsetu/ui/kit';
 import { errorText } from '@skillsetu/ui/api';
 import { useSession } from './session';
 import type { Booking } from './booking-parts';
+import { time, type Lang } from '@skillsetu/ui/format';
 
-const clock = (iso: string, locale: string) =>
-  new Date(iso).toLocaleTimeString(locale === 'en' ? 'en-IN' : locale + '-IN', { hour: 'numeric', minute: '2-digit' });
+const clock = (iso: string, locale: Lang) => time(iso, locale);
 
 /**
  * Simulated trip progress after acceptance: Accepted → On the way → Arrived → Work started.

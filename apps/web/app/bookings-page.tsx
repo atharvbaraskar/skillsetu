@@ -81,7 +81,7 @@ export function CustomerBookings() {
           <article className="booking-card" key={b.id} style={{ alignItems: 'flex-start' }}>
             <div className="booking-icon"><Icon name="CalendarDays" size={22} /></div>
             <div className="booking-main">
-              <div className="booking-title-row"><h3>{b.problem}</h3><StatusBadge status={b.status} /></div>
+              <div className="booking-title-row"><h3>{b.problem}</h3><StatusBadge status={b.status} lang={locale} /></div>
               <BookingMeta booking={b} who="customer" />
               <Timeline status={b.status} />
               <TripCard booking={b} who="customer" />

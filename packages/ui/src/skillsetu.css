@@ -321,3 +321,8 @@ a.btn{text-decoration:none}
 .report-done strong{color:var(--ink);font-size:13px}
 .report-done p{font-size:11px;color:#52655d;line-height:1.6;margin:5px 0 0}
 @media (max-width:760px){.trip-steps{gap:4px}.trip-steps li{font-size:9.5px}}
+
+/* Status chips: one colour per meaning (blueprint §10). */
+.status-included,.status-open{background:#e5eefb;color:#3a5e8f}.status-included i,.status-open i{background:#5b8fd0}
+.status-claimed{background:#fff2d9;color:#7a5612}.status-claimed i{background:#e2ad39}
+.bill-declined{text-decoration:line-through;color:#7d8a84}

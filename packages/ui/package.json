@@ -11,6 +11,7 @@
     "./kit": "./src/kit.tsx",
     "./icons": "./src/icons.tsx",
     "./api": "./src/api.ts",
+    "./format": "./src/format.ts",
     "./skillsetu.css": "./src/skillsetu.css"
   },
   "peerDependencies": {

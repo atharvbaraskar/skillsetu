@@ -116,7 +116,7 @@ function Overview({ summary, bookings, act }: { summary: Summary; bookings: Book
           <article className="booking-card" key={b.id}>
             <div className="booking-icon"><Icon name="Wrench" size={21} /></div>
             <div className="booking-main">
-              <div className="booking-title-row"><h3>{b.problem}</h3><StatusBadge status={b.status} /></div>
+              <div className="booking-title-row"><h3>{b.problem}</h3><StatusBadge status={b.status} lang={locale} /></div>
               <BookingMeta booking={b} who="professional" />
             </div>
             <div className="booking-actions">
@@ -133,7 +133,7 @@ function Overview({ summary, bookings, act }: { summary: Summary; bookings: Book
 }
 
 function Jobs({ bookings, act }: { bookings: Booking[]; act: Act }) {
-  const { t } = useSession();
+  const { t, locale } = useSession();
   const [filter, setFilter] = useState('Open');
   const [codes, setCodes] = useState<Record<string, string>>({});
   const [report, setReport] = useState<Booking | null>(null);
@@ -157,7 +157,7 @@ function Jobs({ bookings, act }: { bookings: Booking[]; act: Act }) {
             <article className="booking-card" key={b.id} style={{ alignItems: 'flex-start' }}>
               <div className="booking-icon"><Icon name="Wrench" size={21} /></div>
               <div className="booking-main">
-                <div className="booking-title-row"><h3>{b.problem}</h3><StatusBadge status={b.status} /></div>
+                <div className="booking-title-row"><h3>{b.problem}</h3><StatusBadge status={b.status} lang={locale} /></div>
                 <BookingMeta booking={b} who="professional" />
                 {b.note && <p className="fine-print">{t('Customer note', 'ग्राहक नोट', 'ग्राहक टीप')}: {b.note}</p>}
                 <Timeline status={b.status} />
@@ -250,13 +250,13 @@ function Profile({ summary, onSaved }: { summary: Summary; onSaved: () => Promis
         <div className="verification-panel">
           <Icon name="ShieldCheck" size={28} />
           <h3>{t('Verification status', 'सत्यापन स्थिति', 'पडताळणी स्थिती')}</h3>
-          <StatusBadge status={summary.application.status} />
+          <StatusBadge status={summary.application.status} lang={locale} />
           {summary.skills.length > 0 ? (
             <div style={{ marginTop: 14 }}>
               {summary.skills.map((k) => (
                 <div className="admin-row" key={k.skill}>
                   <div className="admin-row-main"><strong>{k.label}</strong>{k.reason && <small>{k.reason}</small>}</div>
-                  <StatusBadge status={k.outcome === 'Claimed' ? 'Submitted' : k.outcome} label={k.outcome === 'Claimed' ? 'Awaiting review' : k.outcome} />
+                  <StatusBadge status={k.outcome} lang={locale} />
                 </div>
               ))}
             </div>

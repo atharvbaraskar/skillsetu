@@ -1,3 +1,4 @@
+import { when } from './format.ts';
 // Browser client for the SkillSetu API. Session cookies are HTTP-only and sent
 // with credentials; state-changing requests carry the CSRF marker header the
 // API requires.
@@ -72,7 +73,6 @@ export function errorText(error: unknown) {
   if (error instanceof ApiError) return messages[error.reason] ?? 'Something went wrong (' + error.reason + '). Please try again.';
   return 'Something went wrong. Please try again.';
 }
-export const rupees = (paise: number) =>
-  '₹' + (paise / 100).toLocaleString('en-IN', { minimumFractionDigits: paise % 100 ? 2 : 0, maximumFractionDigits: 2 });
-export const dateTime = (iso: string) =>
-  new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+export { rupees } from './format.ts';
+/** English date and time for the staff console; the web app uses when(iso, locale). */
+export const dateTime = (iso: string) => when(iso, 'en');

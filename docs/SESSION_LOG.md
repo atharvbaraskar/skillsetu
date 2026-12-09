@@ -10,3 +10,4 @@ One line when a task starts and "done, commit <sha>" when it ends, so a crashed 
 | 2026-12-09 | 0 | 0.5 check-smtp/check-ollama scripts, account+IP rate limits, SUPPORT_EMAIL/PHONE | feat/phase-0-stabilise | done, commit cbdd8be; lint, typecheck, unit 7/7 pass; identity integration test written, not yet run (Docker stuck) |
 | 2026-12-09 | 0 | 0.4 Trained comparator problem-ml-v1 and one blind run | feat/phase-0-stabilise | done: lexicon 0.867, ML 0.670, hybrid 0.889; hybrid not shipped (see AI_EVALUATION_REPORT) |
 | 2026-12-09 | P | P.1–P.3 Pattern study, code audit, PRODUCT_BLUEPRINT.md v0.1 | feat/phase-0-stabilise | done, waiting for approval; browser audit pass pending Docker |
+| 2026-12-10 | Q | Q1 consistency pass (formats, status chips, confirm dialogs, retry, tab bar, terminology, buttons) | feat/phase-q-core-product | in progress |

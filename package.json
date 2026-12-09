@@ -15,7 +15,7 @@
   "scripts": {
     "lint": "eslint apps services/api packages tests --max-warnings=0",
     "typecheck": "npm run typecheck --workspaces --if-present && tsc -p tests/tsconfig.json",
-    "test": "node --experimental-strip-types --test tests/contracts.test.mjs && npm run test --workspace @skillsetu/api",
+    "test": "node --experimental-strip-types --test tests/contracts.test.mjs tests/format.test.ts && npm run test --workspace @skillsetu/api",
     "build": "npm run build --workspaces --if-present",
     "dev:web": "npm run dev --workspace @skillsetu/web",
     "dev:admin": "npm run dev --workspace @skillsetu/admin",

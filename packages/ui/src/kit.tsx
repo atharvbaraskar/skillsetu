@@ -1,20 +1,17 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from './icons.tsx';
+import { statusText, type Lang } from './format.ts';
 
 export { Icon, type IconName };
 
-const statusLabels = new Map([
-  ['InProgress', 'In progress'],
-  ['UnderReview', 'Under review'],
-  ['AdditionalInformationRequired', 'Information needed'],
-]);
-export function StatusBadge({ status, label }: { status: string; label?: string }) {
+/** One status chip everywhere: the colour comes from the status, the words from the reader's language. */
+export function StatusBadge({ status, label, lang = 'en' }: { status: string; label?: string; lang?: Lang }) {
   const cls = status.toLowerCase().replace(/\s/g, '-');
   return (
     <span className={`status-badge status-${cls}`}>
       <i />
-      {label ?? statusLabels.get(status) ?? status}
+      {label ?? statusText(status, lang)}
     </span>
   );
 }

@@ -1,6 +1,8 @@
 'use client';
 import { Icon, StatusBadge } from '@skillsetu/ui/kit';
-import { dateTime, rupees } from '@skillsetu/ui/api';
+import { rupees, when } from '@skillsetu/ui/format';
+import { useSession } from './session';
+import { trades as tradeContent, localized } from '../content/catalog';
 
 export interface BillItem { id: string; kind: string; label: string; quantity: number; unitPaise: number; approval: string }
 export interface Booking {
@@ -31,19 +33,30 @@ export interface Booking {
   /** Simulated trip progress (no GPS): stage tapped by the professional, travel estimated from area distance. */
   trip?: { stage: 'OnTheWay' | 'Arrived' | null; updatedAt: string | null; travelMinutes: number | null; etaAt: string | null; distanceKm: number | null };
 }
-const tradeNameList: [string, string][] = Object.entries({
-  electrician: 'Electrical work', plumber: 'Plumbing', carpenter: 'Carpentry', painter: 'Painting',
-  'ac-technician': 'AC servicing', 'appliance-technician': 'Appliance repair', mechanic: 'Vehicle repair', mason: 'Masonry',
-});
-export const tradeName = (slug: string) => new Map(tradeNameList).get(slug) ?? slug;
-const stages = ['Requested', 'Accepted', 'InProgress', 'Completed', 'Closed'];
-const stageLabel = new Map([['Requested', 'Requested'], ['Accepted', 'Accepted'], ['InProgress', 'Work started'], ['Completed', 'Work done'], ['Closed', 'Paid & closed']]);
+/** The trade's name in the reader's language, from the shared catalogue. */
+export function useTradeName() {
+  const { locale } = useSession();
+  return (slug: string) => {
+    const known = tradeContent.find((x) => x.slug === slug);
+    return known ? localized(known.name, locale) : slug;
+  };
+}
+const stages = ['Requested', 'Accepted', 'InProgress', 'Completed', 'Closed'] as const;
 
 export function Timeline({ status }: { status: string }) {
-  if (['Declined', 'Cancelled', 'Disputed'].includes(status)) return <div className="timeline"><span className="now"><i />{status === 'Disputed' ? 'Under dispute review' : status}</span></div>;
-  const at = stages.indexOf(status);
+  const { t, locale } = useSession();
+  const stageLabel = new Map<string, string>(Object.entries({
+    Requested: t('Requested', 'अनुरोध भेजा', 'विनंती पाठवली'),
+    Accepted: t('Accepted', 'स्वीकार हुआ', 'स्वीकारले'),
+    InProgress: t('Work started', 'काम शुरू', 'काम सुरू'),
+    Completed: t('Work done', 'काम पूरा', 'काम पूर्ण'),
+    Closed: t('Paid & closed', 'भुगतान हुआ, बंद', 'पैसे दिले, बंद'),
+  }));
+  if (['Declined', 'Cancelled', 'Disputed'].includes(status))
+    return <div className="timeline"><span className="now"><i />{status === 'Disputed' ? t('Under dispute review', 'विवाद की समीक्षा जारी', 'वादाची तपासणी सुरू') : <StatusBadge status={status} lang={locale} />}</span></div>;
+  const at = stages.indexOf(status as (typeof stages)[number]);
   return (
-    <div className="timeline" aria-label="Booking progress">
+    <div className="timeline" aria-label={t('Booking progress', 'बुकिंग की प्रगति', 'बुकिंगची प्रगती')}>
       {stages.map((s, i) => (
         <span key={s} className={i < at ? 'done' : i === at ? (s === 'Closed' ? 'done' : 'now') : ''}>
           <i />
@@ -55,48 +68,68 @@ export function Timeline({ status }: { status: string }) {
 }
 
 export function BillTable({ booking, onDecide }: { booking: Booking; onDecide?: (item: BillItem, decision: 'Approved' | 'Declined') => void }) {
+  const { t, locale } = useSession();
+  const kind = (k: string) =>
+    k === 'visit' ? t('Visit charge, agreed at booking', 'विज़िट शुल्क, बुकिंग पर तय', 'भेट शुल्क, बुकिंगवेळी ठरले')
+      : k === 'labour' ? t('Extra labour', 'अतिरिक्त मज़दूरी', 'अतिरिक्त मजुरी')
+        : t('Parts / material', 'पुर्ज़े / सामग्री', 'सुटे भाग / साहित्य');
+  const paid = booking.paymentStatus === 'Paid';
   return (
     <table className="bill-table">
       <thead>
-        <tr><th>ITEM</th><th>QTY</th><th>STATUS</th><th>AMOUNT</th></tr>
+        <tr><th>{t('ITEM', 'मद', 'तपशील')}</th><th>{t('QTY', 'मात्रा', 'संख्या')}</th><th>{t('STATUS', 'स्थिति', 'स्थिती')}</th><th>{t('AMOUNT', 'राशि', 'रक्कम')}</th></tr>
       </thead>
       <tbody>
         {booking.items.map((i) => (
           <tr key={i.id}>
-            <td>{i.label}<br /><small className="muted">{i.kind === 'visit' ? 'Agreed at booking' : i.kind === 'labour' ? 'Extra labour' : 'Parts / material'}</small></td>
+            <td>{i.label}<br /><small className="muted">{kind(i.kind)}</small></td>
             <td>{i.quantity} × {rupees(i.unitPaise)}</td>
             <td>
               {i.approval === 'Pending' && onDecide ? (
                 <span className="row-actions">
-                  <button className="btn btn-primary btn-small" onClick={() => onDecide(i, 'Approved')}><Icon name="Check" size={13} /> Approve</button>
-                  <button className="btn btn-quiet btn-small" onClick={() => onDecide(i, 'Declined')}>Decline</button>
+                  <button className="btn btn-primary btn-small" onClick={() => onDecide(i, 'Approved')}><Icon name="Check" size={13} /> {t('Approve', 'मंज़ूर करें', 'मंजूर करा')}</button>
+                  <button className="btn btn-quiet btn-small" onClick={() => onDecide(i, 'Declined')}>{t('Decline', 'अस्वीकार करें', 'नाकारा')}</button>
                 </span>
               ) : (
-                <StatusBadge status={i.approval === 'Included' ? 'Accepted' : i.approval === 'Pending' ? 'Requested' : i.approval === 'Approved' ? 'Accepted' : 'Declined'} label={i.approval === 'Pending' ? 'Waiting for customer' : i.approval} />
+                <StatusBadge status={i.approval} lang={locale} />
               )}
             </td>
-            <td style={i.approval === 'Declined' ? { textDecoration: 'line-through', color: '#9aa7a0' } : undefined}>{rupees(i.quantity * i.unitPaise)}</td>
+            <td className={i.approval === 'Declined' ? 'bill-declined' : undefined}>{rupees(i.quantity * i.unitPaise)}</td>
           </tr>
         ))}
       </tbody>
       <tfoot>
-        <tr><td colSpan={3}>Total {booking.paymentStatus === 'Paid' ? `(paid${booking.paymentMethod === 'upi-simulated' ? ', simulated UPI' : ', cash'})` : 'payable after the job'}</td><td>{rupees(booking.totalPaise)}</td></tr>
+        <tr>
+          <td colSpan={3}>
+            {paid
+              ? booking.paymentMethod === 'upi-simulated'
+                ? t('Total (paid, simulated UPI: no money moved)', 'कुल (भुगतान हुआ, नकली UPI: कोई पैसा नहीं गया)', 'एकूण (पैसे दिले, नकली UPI: पैसे गेले नाहीत)')
+                : t('Total (paid in cash)', 'कुल (नकद भुगतान)', 'एकूण (रोख दिले)')
+              : t('Total, payable after the job', 'कुल, काम के बाद देय', 'एकूण, कामानंतर द्यायचे')}
+          </td>
+          <td>{rupees(booking.totalPaise)}</td>
+        </tr>
       </tfoot>
     </table>
   );
 }
 
 export function BookingMeta({ booking, who }: { booking: Booking; who: 'customer' | 'professional' }) {
+  const { t, locale } = useSession();
+  const tradeName = useTradeName();
   return (
     <>
       <p>
-        {tradeName(booking.trade)} <span>·</span> {who === 'customer' ? `Professional: ${booking.professional.name}` : `Customer: ${booking.customer.name}`}
+        {tradeName(booking.trade)} <span>·</span>{' '}
+        {who === 'customer'
+          ? `${t('Professional', 'पेशेवर', 'व्यावसायिक')}: ${booking.professional.name}`
+          : `${t('Customer', 'ग्राहक', 'ग्राहक')}: ${booking.customer.name}`}
       </p>
       <div className="booking-meta">
-        <span><Icon name="CalendarDays" size={14} />{booking.mode === 'now' ? 'ASAP · ' : ''}{dateTime(booking.slotStart)}</span>
-        <span><Icon name="MapPin" size={14} />{booking.address ?? booking.localityName ?? 'Pune'}{booking.address && booking.localityName ? `, ${booking.localityName}` : ''}</span>
+        <span><Icon name="CalendarDays" size={14} />{booking.mode === 'now' ? `${t('As soon as possible', 'जितनी जल्दी हो सके', 'शक्य तितक्या लवकर')} · ` : ''}{when(booking.slotStart, locale)}</span>
+        <span><Icon name="MapPin" size={14} />{booking.address ?? booking.localityName ?? t('Pune', 'पुणे', 'पुणे')}{booking.address && booking.localityName ? `, ${booking.localityName}` : ''}</span>
         <span><Icon name="ClipboardList" size={14} />{booking.ref}</span>
-        {booking.matchScore !== null && <span><Icon name="Gauge" size={14} />Match {booking.matchScore}/100</span>}
+        {booking.matchScore !== null && <span><Icon name="Gauge" size={14} />{t('Match', 'मेल', 'जुळणी')} {booking.matchScore}/100</span>}
       </div>
     </>
   );
