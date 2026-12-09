@@ -55,6 +55,8 @@ const messages: Record<string, string> = {
   wrong_code: 'That start code does not match. Ask the customer to read it again.',
   too_many_attempts: 'Too many wrong codes. Ask the customer to contact support.',
   review_not_allowed: 'A review can be left once, after a paid job.',
+  address_limit: 'You can save up to 10 addresses. Remove one to add another.',
+  not_found: 'This item no longer exists. Refresh and try again.',
   unknown_locality: 'Choose a locality from the list.',
   case_locked: 'This application is already with the reviewers.',
   version_conflict: 'This page is out of date. Refresh and try again.',

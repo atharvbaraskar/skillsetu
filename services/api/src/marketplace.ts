@@ -437,6 +437,46 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
     res.json((await bookingsFor('b.id=$1', [id], 'customer'))[0]);
   });
 
+  // ---------- saved addresses (owner-only) ----------
+  const MAX_ADDRESSES = 10;
+  async function addressesOf(owner: string) {
+    const { rows } = await pool.query(
+      `SELECT a.id,a.label,a.line,a.locality,l.name AS locality_name FROM marketplace.addresses a
+       LEFT JOIN marketplace.localities l ON l.slug=a.locality WHERE a.owner=$1 ORDER BY a.created_at DESC`,
+      [owner],
+    );
+    return rows.map((r) => ({ id: r.id, label: r.label, line: r.line, locality: r.locality, localityName: r.locality_name }));
+  }
+  router.get('/addresses', async (req, res) => {
+    const a = await as(req, ['customer']);
+    res.json({ addresses: await addressesOf(a.id) });
+  });
+  router.post('/addresses', async (req, res) => {
+    const a = await as(req, ['customer']);
+    const d = z
+      .strictObject({
+        label: z.string().trim().min(1).max(40),
+        line: z.string().trim().min(3).max(300),
+        locality: slug.optional(),
+      })
+      .parse(req.body);
+    if (d.locality) await locality(d.locality);
+    await transaction(pool, async (db) => {
+      await db.query('SELECT 1 FROM identity_v3.accounts WHERE id=$1 FOR UPDATE', [a.id]);
+      const { rows: [n] } = await db.query('SELECT count(*)::int AS n FROM marketplace.addresses WHERE owner=$1', [a.id]);
+      if (n.n >= MAX_ADDRESSES) fail(409, 'address_limit');
+      await db.query('INSERT INTO marketplace.addresses(owner,label,line,locality) VALUES($1,$2,$3,$4)', [a.id, d.label, d.line, d.locality ?? null]);
+    });
+    res.status(201).json({ addresses: await addressesOf(a.id) });
+  });
+  router.post('/addresses/:id/remove', async (req, res) => {
+    const a = await as(req, ['customer']);
+    z.strictObject({}).parse(req.body ?? {});
+    const r = await pool.query('DELETE FROM marketplace.addresses WHERE id=$1 AND owner=$2', [uuid.parse(req.params.id), a.id]);
+    if (!r.rowCount) fail(404, 'not_found');
+    res.json({ addresses: await addressesOf(a.id) });
+  });
+
   // ---------- professional ----------
   router.get('/pro/summary', async (req, res) => {
     const a = await as(req, ['professional']);

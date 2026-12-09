@@ -58,11 +58,13 @@ export function LocationModal() {
   const [error, setError] = useState('');
   const [locating, setLocating] = useState(false);
   const search = useRef<HTMLInputElement>(null);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
+    setError('');
     api<{ localities: LocalityInfo[] }>('/market/catalog')
       .then((r) => setList(r.localities))
       .catch((e) => setError(errorText(e)));
-  }, [api]);
+  }, [api, attempt]);
   useEffect(() => {
     if (list) search.current?.focus();
   }, [list]);
@@ -117,7 +119,12 @@ export function LocationModal() {
         {locating ? t('Finding your area…', 'आपका इलाका खोज रहे हैं…', 'तुमचा परिसर शोधत आहे…') : t('Use my current location', 'मेरी मौजूदा लोकेशन इस्तेमाल करें', 'माझे सध्याचे लोकेशन वापरा')}
       </button>
       <p className="fine-print">{t('Your location is used once in this browser to pick the nearest area. Exact coordinates are not saved or sent.', 'लोकेशन का उपयोग केवल नज़दीकी इलाका चुनने के लिए इसी ब्राउज़र में होता है। सटीक निर्देशांक न सहेजे जाते हैं, न भेजे जाते हैं।', 'लोकेशन फक्त जवळचा परिसर निवडण्यासाठी याच ब्राउझरमध्ये वापरले जाते. अचूक निर्देशांक जतन किंवा पाठवले जात नाहीत.')}</p>
-      {error && <div className="form-error" role="alert">{error}</div>}
+      {error && (
+        <div className="form-error" role="alert">
+          {error}{' '}
+          {!list && <button type="button" className="link-button" onClick={() => setAttempt((n) => n + 1)}>{t('Try again', 'फिर कोशिश करें', 'पुन्हा प्रयत्न करा')}</button>}
+        </div>
+      )}
       <label className="locality-search">
         <Icon name="Search" size={16} />
         <input ref={search} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('Search area, e.g. Kothrud', 'इलाका खोजें, जैसे कोथरूड', 'परिसर शोधा, उदा. कोथरूड')} aria-label={t('Search Pune areas', 'पुणे के इलाके खोजें', 'पुण्यातील परिसर शोधा')} />

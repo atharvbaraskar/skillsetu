@@ -1,19 +1,5 @@
-import {expect, test, type Page} from '@playwright/test';
-
-// Registers a throwaway customer on the reserved local domain. Needs DEV_MAILBOX=on and OTP_PROVIDER=local-mailbox.
-async function register(page: Page) {
-  const stamp = Date.now().toString(36) + Math.floor(Math.random() * 1e4);
-  const email = `e2e.${stamp}@skillsetu.local`;
-  const phone = '9' + String(Math.floor(1e8 + Math.random() * 9e8));
-  await page.goto('/en/account?mode=register');
-  await page.getByLabel('Your name').fill('E2E Customer');
-  await page.getByLabel('Email address').fill(email);
-  await page.getByLabel('Mobile number').fill(phone);
-  await page.getByLabel('Password').fill('E2eCustomerPass1!');
-  await page.getByRole('checkbox').check();
-  await page.getByRole('button', {name: 'Create account'}).click();
-  return email;
-}
+import {expect, test} from '@playwright/test';
+import {register} from './helpers';
 
 test('register → email code → phone code → signed in, with the dev mailbox on both steps', async ({page}, info) => {
   await register(page);
