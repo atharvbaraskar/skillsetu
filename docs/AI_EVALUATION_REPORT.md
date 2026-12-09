@@ -51,7 +51,7 @@ Read these numbers with care:
 - **Round 2 is not independent.** I wrote round 2 and then tuned the lexicon on it. Its 1.000 shows the new phrases are covered. It does not measure accuracy on new text.
 - **The held-out set is no longer fully blind.** I looked at it while checking label conventions, and two of its four errors disappeared after the lexicon change. Treat 0.958 as an upper bound.
 - **The Ollama stage was not run against a real model.** It was tested only against a fake local server: valid answer, invalid answer, timeout and unreachable server. No model is installed on the development laptop.
-- **These remain unfinished:** a frozen, independently written 300+ case set, urgency macro-F1 and a trained comparator.
+- **These remain unfinished:** a frozen, independently written 300+ case set, urgency macro-F1 and a trained comparator. (All three were added later; see the blind-set section below.)
 
 Reproduce from `services/ai`:
 
@@ -59,6 +59,68 @@ Reproduce from `services/ai`:
 python -m app.evaluate data/problems_dev.jsonl
 python -m app.evaluate data/problems_heldout.jsonl
 python -m app.evaluate data/problems_round2.jsonl
+python -m unittest discover -s tests -v
+```
+
+## AI-03 blind set and trained comparator, 9 December 2026 (measured once)
+
+**Set.** `services/ai/data/problems_blind_v1.jsonl` has 312 cases: English 82, Hinglish 80, Hindi 75 and Marathi 75. Of these, 279 carry a trade and 33 are out-of-scope or vague, with no trade. Every case also has an urgency label. Labelling rules and styles are in `services/ai/data/BLIND_SET.md`.
+
+It was committed in `99dffbc` before its first run. No text matches the older sets. It was run exactly once, with the command below, and nothing was tuned afterwards.
+
+**Comparator.** `problem-ml-v1` (`app/ml.py`) uses TF-IDF character 2–5-grams with a class-balanced logistic regression (C=10). It abstains below probability 0.30. It is trained on the 196 dev and round-2 rows only, and every setting was fixed before the run. On the training data alone, 3-fold cross-validation gives 0.54.
+
+**Hybrid.** Fixed in advance: the lexicon answers, and the ML answer is used only when the lexicon abstains.
+
+The Ollama stage was off. Python 3.13 and scikit-learn 1.8.0 on the 8 GB development laptop. Raw output: `docs/test-output/ai03-blind-v1.json`.
+
+| Method | Top-1 (279) | Top-3 | Abstention (all 312) | Out-of-scope or vague left without a trade | p50 / p95 latency |
+|---|---|---|---|---|---|
+| problem-lexicon-v2 | **0.867** | 0.914 (0.932 with the three chips shown) | 0.179 | 33/33 | 0.44 / 0.80 ms |
+| problem-ml-v1 | 0.670 | 0.950 | 0.311 | 24/33 | 0.65 / 1.31 ms |
+| Hybrid (lexicon, then ML) | 0.889 | 0.946 | 0.119 | 24/33 | 0.49 / 1.33 ms |
+
+**Lexicon top-1 by language:**
+
+| Language | Correct | Top-1 |
+|---|---|---|
+| English | 67/71 | 0.944 |
+| Hindi | 61/68 | 0.897 |
+| Hinglish | 61/72 | 0.847 |
+| Marathi | 53/68 | 0.779 |
+
+Most lexicon errors are abstentions: 23 of the 37 misses returned no trade. Marathi electrical and vehicle phrasing is the weakest area. The most frequent wrong answers are:
+
+- mason → painter (damp walls)
+- electrician → appliance-technician (fridge or AC voltage problems)
+- mechanic → ac-technician ("car AC")
+
+Mixed-problem sentences score 6/14 with every method.
+
+**Urgency** (`problem-lexicon-v2`) has macro-F1 0.747:
+
+| Class | F1 |
+|---|---|
+| normal | 0.938 |
+| high | 0.609 |
+| emergency | 0.694 |
+
+11 of the 28 emergencies were rated normal, and 18 high-urgency cases were rated normal. This is the most important safety finding: urgency must stay advisory, and the safety text must not depend on it alone.
+
+**Decision: keep `problem-lexicon-v2` live and do not ship the hybrid yet.** The hybrid adds 6 correct answers out of 279 (+2.2 points), a small difference on one set. It also gives a trade to 9 of the 33 requests that SkillSetu cannot serve, such as pest control or tutoring, where the lexicon correctly gave none. `problem-ml-v1` stays as the trained comparator and is not used by the API.
+
+The choice among these three pre-registered options was made on this set. Any new variant, for example ML only above a higher confidence, must be judged on a new blind set (`problems_blind_v2`), not this one.
+
+**Read with care:**
+
+- **The 0.867 replaces 0.958 as the honest top-1 for new text.** The 0.958 came from a held-out set that had been looked at during tuning.
+- **The set is blind to tuning but not to its author.** The same author wrote it and the lexicon. A teammate-written set would be stronger evidence.
+- **The ML model is limited by data.** 196 training rows are too few for a fair test of trained classifiers. It needs several hundred real, consented customer descriptions.
+
+Reproduce from `services/ai` (needs `pip install -r requirements-dev-lock.txt`):
+
+```
+python -m app.compare data/problems_blind_v1.jsonl
 python -m unittest discover -s tests -v
 ```
 

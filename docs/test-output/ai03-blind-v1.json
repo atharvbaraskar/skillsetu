@@ -1,0 +1,233 @@
+{
+  "set": "problems_blind_v1.jsonl",
+  "cases": 312,
+  "languages": {
+    "en": 82,
+    "hinglish": 80,
+    "hi": 75,
+    "mr": 75
+  },
+  "trainingRows": 196,
+  "problem-lexicon-v2": {
+    "labelled": 279,
+    "top1": 0.867,
+    "top3": 0.914,
+    "abstentionRate": 0.179,
+    "abstainedOnLabelled": 23,
+    "outOfScopeOrVagueAbstained": "33/33",
+    "top1ByLanguage": {
+      "en": "67/71 (0.944)",
+      "hi": "61/68 (0.897)",
+      "hinglish": "61/72 (0.847)",
+      "mr": "53/68 (0.779)"
+    },
+    "top1ByStyle": {
+      "long": "3/3",
+      "mixed": "6/14",
+      "plain": "188/212",
+      "polite": "5/5",
+      "short": "24/25",
+      "slang": "2/2",
+      "typo": "14/18"
+    },
+    "errorsByLanguage": {
+      "en": {
+        "electrician -> appliance-technician": 1,
+        "carpenter -> painter": 1,
+        "mechanic -> ac-technician": 1,
+        "electrician -> painter": 1
+      },
+      "hi": {
+        "electrician -> None": 2,
+        "carpenter -> None": 1,
+        "mason -> painter": 1,
+        "mason -> None": 1,
+        "electrician -> appliance-technician": 1,
+        "mechanic -> ac-technician": 1
+      },
+      "hinglish": {
+        "carpenter -> None": 3,
+        "electrician -> appliance-technician": 2,
+        "mason -> None": 2,
+        "plumber -> None": 1,
+        "electrician -> None": 1,
+        "mechanic -> None": 1,
+        "electrician -> plumber": 1
+      },
+      "mr": {
+        "electrician -> None": 4,
+        "mechanic -> None": 3,
+        "mason -> painter": 2,
+        "mason -> None": 2,
+        "carpenter -> None": 1,
+        "appliance-technician -> None": 1,
+        "mechanic -> ac-technician": 1,
+        "electrician -> appliance-technician": 1
+      }
+    },
+    "latencyMs": {
+      "p50": 0.44,
+      "p95": 0.8
+    }
+  },
+  "problem-lexicon-v2 (three chips shown to the customer)": {
+    "top1": 0.867,
+    "top3": 0.932
+  },
+  "problem-ml-v1": {
+    "labelled": 279,
+    "top1": 0.67,
+    "top3": 0.95,
+    "abstentionRate": 0.311,
+    "abstainedOnLabelled": 73,
+    "outOfScopeOrVagueAbstained": "24/33",
+    "top1ByLanguage": {
+      "en": "51/71 (0.718)",
+      "hi": "46/68 (0.676)",
+      "hinglish": "49/72 (0.681)",
+      "mr": "41/68 (0.603)"
+    },
+    "top1ByStyle": {
+      "long": "3/3",
+      "mixed": "6/14",
+      "plain": "149/212",
+      "polite": "1/5",
+      "short": "16/25",
+      "slang": "2/2",
+      "typo": "10/18"
+    },
+    "errorsByLanguage": {
+      "en": {
+        "plumber -> None": 4,
+        "electrician -> None": 4,
+        "carpenter -> None": 4,
+        "electrician -> appliance-technician": 1,
+        "painter -> None": 1,
+        "ac-technician -> None": 1,
+        "appliance-technician -> None": 1,
+        "mechanic -> electrician": 1,
+        "mechanic -> ac-technician": 1,
+        "mechanic -> None": 1,
+        "electrician -> painter": 1
+      },
+      "hi": {
+        "electrician -> None": 7,
+        "mechanic -> None": 4,
+        "plumber -> appliance-technician": 2,
+        "plumber -> None": 2,
+        "mason -> None": 2,
+        "electrician -> plumber": 1,
+        "carpenter -> None": 1,
+        "painter -> None": 1,
+        "ac-technician -> None": 1,
+        "mechanic -> ac-technician": 1
+      },
+      "hinglish": {
+        "electrician -> None": 5,
+        "mechanic -> None": 4,
+        "plumber -> None": 3,
+        "ac-technician -> None": 3,
+        "carpenter -> None": 2,
+        "electrician -> appliance-technician": 1,
+        "carpenter -> plumber": 1,
+        "ac-technician -> plumber": 1,
+        "appliance-technician -> None": 1,
+        "mason -> None": 1,
+        "electrician -> plumber": 1
+      },
+      "mr": {
+        "electrician -> None": 6,
+        "carpenter -> None": 4,
+        "mechanic -> None": 4,
+        "plumber -> None": 3,
+        "mason -> plumber": 2,
+        "electrician -> plumber": 1,
+        "painter -> None": 1,
+        "ac-technician -> None": 1,
+        "appliance-technician -> None": 1,
+        "mechanic -> ac-technician": 1,
+        "plumber -> appliance-technician": 1,
+        "electrician -> appliance-technician": 1,
+        "carpenter -> mason": 1
+      }
+    },
+    "latencyMs": {
+      "p50": 0.65,
+      "p95": 1.31
+    }
+  },
+  "hybrid (lexicon, ML when lexicon abstains)": {
+    "labelled": 279,
+    "top1": 0.889,
+    "top3": 0.946,
+    "abstentionRate": 0.119,
+    "abstainedOnLabelled": 13,
+    "outOfScopeOrVagueAbstained": "24/33",
+    "top1ByLanguage": {
+      "en": "67/71 (0.944)",
+      "hi": "62/68 (0.912)",
+      "hinglish": "64/72 (0.889)",
+      "mr": "55/68 (0.809)"
+    },
+    "top1ByStyle": {
+      "long": "3/3",
+      "mixed": "6/14",
+      "plain": "193/212",
+      "polite": "5/5",
+      "short": "24/25",
+      "slang": "2/2",
+      "typo": "15/18"
+    },
+    "errorsByLanguage": {
+      "en": {
+        "electrician -> appliance-technician": 1,
+        "carpenter -> painter": 1,
+        "mechanic -> ac-technician": 1,
+        "electrician -> painter": 1
+      },
+      "hi": {
+        "electrician -> None": 2,
+        "mason -> painter": 1,
+        "mason -> None": 1,
+        "electrician -> appliance-technician": 1,
+        "mechanic -> ac-technician": 1
+      },
+      "hinglish": {
+        "electrician -> appliance-technician": 2,
+        "plumber -> None": 1,
+        "carpenter -> plumber": 1,
+        "mason -> None": 1,
+        "electrician -> None": 1,
+        "carpenter -> None": 1,
+        "electrician -> plumber": 1
+      },
+      "mr": {
+        "mechanic -> None": 3,
+        "electrician -> None": 2,
+        "mason -> painter": 2,
+        "mason -> plumber": 2,
+        "electrician -> plumber": 1,
+        "carpenter -> None": 1,
+        "mechanic -> ac-technician": 1,
+        "electrician -> appliance-technician": 1
+      }
+    },
+    "latencyMs": {
+      "p50": 0.49,
+      "p95": 1.33
+    }
+  },
+  "urgency (problem-lexicon-v2)": {
+    "macroF1": 0.747,
+    "perClassF1": {
+      "normal": 0.938,
+      "high": 0.609,
+      "emergency": 0.694
+    },
+    "confusion": {
+      "emergency->normal": 11,
+      "high->normal": 18,
+      "normal->emergency": 4
+    }
+  }
+}

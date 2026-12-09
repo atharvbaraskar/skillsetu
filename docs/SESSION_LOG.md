@@ -8,3 +8,4 @@ One line when a task starts and "done, commit <sha>" when it ends, so a crashed 
 | 2026-12-09 | 0 | 0.2 Images built in GitHub Actions, compose.images.yaml | feat/phase-0-stabilise | done, commit 9f4d401 |
 | 2026-12-09 | 0 | 0.3 Blind AI-03 set (committed before any run) | feat/phase-0-stabilise | done, commit 99dffbc |
 | 2026-12-09 | 0 | 0.5 check-smtp/check-ollama scripts, account+IP rate limits, SUPPORT_EMAIL/PHONE | feat/phase-0-stabilise | committed; lint, typecheck, unit 7/7 pass; identity integration test written, not yet run (Docker stuck) |
+| 2026-12-09 | 0 | 0.4 Trained comparator problem-ml-v1 and one blind run | feat/phase-0-stabilise | done: lexicon 0.867, ML 0.670, hybrid 0.889; hybrid not shipped (see AI_EVALUATION_REPORT) |
