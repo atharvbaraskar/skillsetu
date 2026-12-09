@@ -13,7 +13,8 @@ const env = z
   .object({
     SEED_DEMO: z.literal('yes'),
     AUTH_KEY: z.string().regex(/^[0-9a-f]{64}$/),
-    DEMO_STAFF_TOTP_SEED: z.string().regex(/^[A-Z2-7]{32,64}$/).optional(),
+    // Compose passes an empty string when the variable is unset; treat that as missing.
+    DEMO_STAFF_TOTP_SEED: z.preprocess((v) => (v === '' ? undefined : v), z.string().regex(/^[A-Z2-7]{32,64}$/).optional()),
   })
   .safeParse(process.env);
 if (!env.success || process.env.NODE_ENV === 'production') {

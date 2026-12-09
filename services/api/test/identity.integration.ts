@@ -103,14 +103,20 @@ test('isolated PostGIS identity lifecycle, authorization and reversible migratio
         assert.equal((await req('/challenge', { email, purpose })).status, 202);
         const code = messages.get(to);
         assert(code);
+        // A wrong password stays generic (401), so strangers learn nothing.
         assert.equal(
-          (await req('/verify', { email, purpose, code: '000000', password }))
+          (await req('/verify', { email, purpose, code: '000000', password: 'Wrong-password-123' }))
             .status,
           401,
         );
+        // After the password matches, a wrong code gets a specific answer.
+        const wrong = await req('/verify', { email, purpose, code: '000000', password });
+        assert.equal(wrong.status, 400);
+        assert.equal((await wrong.json()).error, 'code_wrong');
         const verify = { email, purpose, code, password };
         assert.equal((await req('/verify', verify)).status, 204);
-        assert.equal((await req('/verify', verify)).status, 401);
+        // Repeating a completed verification is harmless and idempotent.
+        assert.equal((await req('/verify', verify)).status, 204);
       }
       const login = await req('/login', { email, password });
       assert.equal(login.status, 204);

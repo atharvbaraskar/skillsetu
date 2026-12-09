@@ -108,7 +108,8 @@ services:
       PGUSER: skillsetu_v2
       PGPASSWORD: ${POSTGRES_PASSWORD:?Run scripts/init-local.ps1}
       AUTH_KEY: ${AUTH_KEY:?Run scripts/init-identity.ps1}
-      DEMO_STAFF_TOTP_SEED: ${DEMO_STAFF_TOTP_SEED:?Run scripts/init-demo.ps1}
+      # Optional so the rest of the stack starts without it; scripts/init-demo.ps1 sets it.
+      DEMO_STAFF_TOTP_SEED: ${DEMO_STAFF_TOTP_SEED:-}
   web:
     build: {context: ., target: web}
     ports: ['127.0.0.1:3000:3000']
