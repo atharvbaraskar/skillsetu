@@ -21,6 +21,7 @@ try {
     // replayed on every "up"; each down file only withdraws runtime access.
     const extensions = [
       { table: 'marketplace.addresses', up: () => readFile('infra/migrations/005_addresses.up.sql', 'utf8'), down: () => readFile('infra/migrations/005_addresses.down.sql', 'utf8') },
+      { table: 'marketplace.notification_reads', up: () => readFile('infra/migrations/006_notifications.up.sql', 'utf8'), down: () => readFile('infra/migrations/006_notifications.down.sql', 'utf8') },
     ];
     if (['down','down-onboarding','down-verification','down-marketplace','down-extensions'].includes(process.argv[2])) {
       if (market.live)

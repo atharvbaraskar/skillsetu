@@ -87,3 +87,25 @@ export async function clearAddresses(page: Page) {
   const list = await apiCall(page, '/market/addresses');
   for (const a of (list.json?.addresses ?? []) as {id: string}[]) await apiCall(page, `/market/addresses/${a.id}/remove`, {});
 }
+
+/** Signs in with a documented local demo account (docs/DEMO_SCRIPT.md). */
+export async function demoLogin(page: Page, email: string, password: string) {
+  await page.goto('/en');
+  const r = await apiCall(page, '/login', {email, password});
+  expect(r.status).toBe(204);
+}
+
+/** Books a professional for a random future 15-minute slot, retrying if that slot is already taken. */
+export async function bookScheduled(page: Page, professional: string, trade: string, problem: string) {
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const slot = new Date(Date.now() + (2 + Math.floor(Math.random() * 26)) * 86400000);
+    slot.setUTCHours(3 + Math.floor(Math.random() * 10), [0, 15, 30, 45][Math.floor(Math.random() * 4)]!, 0, 0);
+    const r = await apiCall(page, '/market/bookings', {
+      professional, trade, problem, address: 'E2E test address, not a real home', mode: 'scheduled',
+      slot: slot.toISOString(), idempotencyKey: crypto.randomUUID(),
+    });
+    if (r.status === 201) return r.json as {id: string; ref: string};
+    if (r.json?.error !== 'slot_taken') throw new Error('Booking failed: ' + JSON.stringify(r.json));
+  }
+  throw new Error('No free slot found');
+}

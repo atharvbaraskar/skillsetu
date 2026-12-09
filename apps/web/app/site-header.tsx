@@ -6,6 +6,7 @@ import { Icon, useToast, type IconName } from '@skillsetu/ui/kit';
 import { locales } from '../content/catalog';
 import { useSession } from './session';
 import { LocationButton, LocationModal } from './location';
+import { NotificationBell } from './notifications';
 
 export function SiteHeader() {
   const { account, logout, locale, t, pickerOpen } = useSession();
@@ -66,6 +67,7 @@ export function SiteHeader() {
           </div>
         </nav>
         <div className="nav-actions">
+          {account && <NotificationBell />}
           {account ? (
             <div className="user-menu">
               <Link className="user-link" href={href(account.role === 'professional' ? 'pro/profile' : account.role === 'customer' ? 'profile' : '')} aria-label={t(`My profile (${account.display_name})`, `मेरी प्रोफ़ाइल (${account.display_name})`, `माझे प्रोफाइल (${account.display_name})`)}>

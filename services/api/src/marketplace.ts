@@ -477,6 +477,78 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
     res.json({ addresses: await addressesOf(a.id) });
   });
 
+  // ---------- in-app notifications (derived from booking events) ----------
+  // Only these events notify, and only the other party to the booking. Notes stay
+  // on the booking page; a notification carries the kind, the booking and, for
+  // proposed extra work, the line label.
+  const NOTIFY = new Map<string, string>([
+    ['Requested', 'new_booking'],
+    ['Accepted', 'accepted'],
+    ['Declined', 'declined'],
+    ['Cancelled by customer', 'cancelled'],
+    ['Work started (start code verified)', 'started'],
+    ['Extra work proposed', 'extra_work'],
+    ['Extra work approved', 'extra_approved'],
+    ['Extra work declined', 'extra_declined'],
+    ['Work completed', 'completed'],
+    ['Paid in cash', 'paid'],
+    ['Paid (simulated UPI, no money moved)', 'paid'],
+    ['Reviewed', 'reviewed'],
+    ['Dispute raised', 'dispute'],
+    ['Dispute resolved by staff', 'dispute_resolved'],
+  ]);
+  const notifyEvents = [...NOTIFY.keys()];
+  const mine = `(b.customer=$1 OR b.professional=$1) AND e.actor IS DISTINCT FROM $1 AND e.event=ANY($2::text[])`;
+  router.get('/notifications', async (req, res) => {
+    const a = await as(req, ['customer', 'professional']);
+    const [{ rows }, { rows: [count] }] = await Promise.all([
+      pool.query(
+        `SELECT e.id,e.event,e.note,e.created_at,b.id AS booking,b.ref,b.trade,b.customer=$1 AS as_customer
+         FROM marketplace.booking_events e JOIN marketplace.bookings b ON b.id=e.booking
+         WHERE ${mine} ORDER BY e.id DESC LIMIT 30`,
+        [a.id, notifyEvents],
+      ),
+      pool.query(
+        `SELECT count(*)::int AS unread FROM marketplace.booking_events e JOIN marketplace.bookings b ON b.id=e.booking
+         WHERE ${mine} AND e.id > coalesce((SELECT seen_until FROM marketplace.notification_reads WHERE account=$1),0)`,
+        [a.id, notifyEvents],
+      ),
+    ]);
+    const { rows: [seen] } = await pool.query('SELECT seen_until FROM marketplace.notification_reads WHERE account=$1', [a.id]);
+    const until = Number(seen?.seen_until ?? 0);
+    res.json({
+      unread: count.unread,
+      items: rows.map((r) => {
+        const kind = NOTIFY.get(r.event)!;
+        return {
+          id: Number(r.id),
+          kind,
+          booking: r.booking,
+          ref: r.ref,
+          trade: r.trade,
+          detail: kind === 'extra_work' ? r.note : null,
+          at: r.created_at,
+          unread: Number(r.id) > until,
+          role: r.as_customer ? 'customer' : 'professional',
+        };
+      }),
+    });
+  });
+  router.post('/notifications/read', async (req, res) => {
+    const a = await as(req, ['customer', 'professional']);
+    z.strictObject({}).parse(req.body ?? {});
+    const { rows: [top] } = await pool.query(
+      `SELECT coalesce(max(e.id),0) AS id FROM marketplace.booking_events e JOIN marketplace.bookings b ON b.id=e.booking WHERE ${mine}`,
+      [a.id, notifyEvents],
+    );
+    await pool.query(
+      `INSERT INTO marketplace.notification_reads(account,seen_until) VALUES($1,$2)
+       ON CONFLICT (account) DO UPDATE SET seen_until=GREATEST(marketplace.notification_reads.seen_until,excluded.seen_until),updated_at=now()`,
+      [a.id, top.id],
+    );
+    res.json({ unread: 0 });
+  });
+
   // ---------- professional ----------
   router.get('/pro/summary', async (req, res) => {
     const a = await as(req, ['professional']);
