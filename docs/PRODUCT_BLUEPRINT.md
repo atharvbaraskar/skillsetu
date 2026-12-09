@@ -1,6 +1,6 @@
 # SkillSetu product blueprint
 
-**Status: DRAFT v0.1, waiting for team approval (Phase P, 9 December 2026).** No feature code follows this document until the team approves it or asks for changes. After approval it is the source of truth for product behaviour. Every later phase follows it, and every change to it is recorded in §15.
+**Status: v0.2, all open questions decided on 9 December 2026; waiting for the go-ahead for Phase Q.** No feature code follows this document until the team approves it or asks for changes. After approval it is the source of truth for product behaviour. Every later phase follows it, and every change to it is recorded in §15.
 
 SkillSetu is a home-services marketplace for verified local workers in Pune, the pilot city. It covers eight trades: electrician, plumber, carpenter, painter, AC technician, appliance technician, vehicle mechanic and mason.
 
@@ -321,7 +321,8 @@ Each screen must design every state on the right. "Standard states" means:
 - **SLA:**
   - first response **24 h**;
   - decision **72 h**;
-  - urgent safety reports acknowledged in **1 h** during staffed hours (published hours).
+  - urgent safety reports acknowledged in **1 h** during support hours.
+- **Support hours (team decision): 10 AM – 6 PM IST, Monday to Saturday.** Reports outside these hours are answered the next working day. The Contact page, the help centre and every report form show the hours. SOS always points to 112 first.
 - **Outcomes:** no action, rework, partial refund, full refund, worker warning, escalation to suspension review. Each outcome needs a written reason.
 - Refunds go to the original method, in test mode. Cash refunds are recorded as a credit note.
 
@@ -636,10 +637,10 @@ Each migration is numbered from 008 and has a down script that keeps the data.
 
 ## 14. Open questions for the team
 
-1. Do you approve the numbers in §7 (offer windows, cancellation and lateness, 24 h auto-confirm, 7-day rework, 48 h rating window, ₹0 platform fee)?
-2. Glossary: "professional / पेशेवर / व्यावसायिक" everywhere, retiring "worker" and "कारीगर" in customer copy?
+1. ~~Numbers in §7?~~ **Decided:** approved as written.
+2. ~~Glossary?~~ **Decided:** "professional / पेशेवर / व्यावसायिक" everywhere in customer copy; "worker" and "कारीगर" are retired.
 3. ~~Is the visit charge adjusted against labour when work goes ahead?~~ **Decided:** the visit charge is waived when work is done (§7.1).
-4. Should support hours be published (proposed: 9 AM–9 PM IST for the pilot, with SOS always pointing to 112)?
+4. ~~Support hours?~~ **Decided:** 10 AM – 6 PM IST, Monday to Saturday (§7.8).
 
 ---
 
@@ -650,4 +651,5 @@ Each migration is numbered from 008 and has a down script that keeps the data.
 | 2026-12-09 | Draft v0.1 written from the code audit and pattern study; waiting for approval | Phase P |
 | 2026-12-09 | Visit charge waived when work is done; charged only for inspection-only visits and late cancellations | Team decision (open question 3) |
 | 2026-12-09 | Every rate-card job has a minimum labour charge | Team decision: keeps small jobs fair to the professional once the visit charge is waived |
+| 2026-12-09 | §7 numbers approved; one term "professional / पेशेवर / व्यावसायिक"; support hours 10 AM – 6 PM, Mon–Sat | Team decisions (open questions 1, 2, 4) |
 | 2026-12-09 | AI-03 stays `problem-lexicon-v2`; the hybrid with `problem-ml-v1` is not shipped | Blind set: +2.2 points top-1 but 9/33 out-of-scope requests given a trade (AI_EVALUATION_REPORT) |
