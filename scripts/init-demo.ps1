@@ -1,5 +1,7 @@
 # Loads local demonstration data into the v2 Compose database (development only).
 # Creates a demo administrator TOTP secret in .env if missing, then runs the seed.
+# -SecretOnly adds the secret and stops (scripts/setup-dev.ps1 then seeds from the host).
+param([switch]$SecretOnly)
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $path=Join-Path $root '.env'
@@ -17,6 +19,7 @@ if ($existing -notmatch '(?m)^DEMO_STAFF_TOTP_SEED=[A-Z2-7]{32,}') {
     [IO.File]::WriteAllText($path,$existing.TrimEnd()+[Environment]::NewLine+'DEMO_STAFF_TOTP_SEED='+$seed+[Environment]::NewLine)
     Write-Host 'Added DEMO_STAFF_TOTP_SEED to .env (local demo administrator only).'
 }
+if ($SecretOnly) { return }
 Push-Location $root
 try {
     docker compose -p skillsetu_v2 --profile demo build seed
