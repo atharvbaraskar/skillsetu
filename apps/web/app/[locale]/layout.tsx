@@ -14,6 +14,12 @@ export const viewport: Viewport = {themeColor: '#0f766e'};
 export function generateStaticParams() {return locales.map(locale => ({locale}));}
 export const dynamicParams = false;
 const apiOrigin = process.env.SKILLSETU_API_ORIGIN ?? 'http://127.0.0.1:4100';
+// Local development: the API accepts only the 127.0.0.1 origin and its session cookie is
+// SameSite=Strict, so a page opened on "localhost" cannot talk to it. Move such visits
+// to 127.0.0.1 before anything loads. Never active when the API runs on a real host.
+const loopbackRedirect = new URL(apiOrigin).hostname === '127.0.0.1'
+  ? "if(location.hostname==='localhost')location.replace(location.href.replace('//localhost','//127.0.0.1'))"
+  : null;
 
 function SiteFooter({locale}: {locale: Locale}) {
   const t = translator(locale);
@@ -43,6 +49,7 @@ export default async function Layout({children, params}: {children: ReactNode; p
   if (!isLocale(locale)) notFound();
   const t = translator(locale);
   return <html lang={locale}><body>
+    {loopbackRedirect && <script dangerouslySetInnerHTML={{__html: loopbackRedirect}}/>}
     <a className="skip-link" href="#main">{t('Skip to content','सामग्री पर जाएँ','मजकुरावर जा')}</a>
     <SessionProvider apiOrigin={apiOrigin} locale={locale}><ToastProvider>
       <div className="app-shell">

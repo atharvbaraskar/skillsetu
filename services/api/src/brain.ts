@@ -6,6 +6,8 @@ const trades = ['electrician', 'plumber', 'carpenter', 'painter', 'ac-technician
 const interpretation = z.object({
   trade: z.enum(trades).nullable(),
   alternatives: z.array(z.enum(trades)).max(7),
+  // Always three quick-pick trades from problem-lexicon-v2; older AI images omit it.
+  suggestions: z.array(z.enum(trades)).max(3).default([]),
   skills: z.array(z.string().regex(/^[a-z][a-z-]{1,39}$/)).max(16),
   symptoms: z.array(z.string().max(40)).max(20),
   objects: z.array(z.string().max(60)).max(10),
@@ -28,7 +30,8 @@ export interface Brain {
   classify(text: string): Promise<Interpretation | null>;
 }
 
-export function brainClient(origin: string, timeoutMs = 2500): Brain {
+// 5 s: the AI service may ask an optional local model, which has its own 4 s limit.
+export function brainClient(origin: string, timeoutMs = 5000): Brain {
   return {
     async classify(text) {
       try {

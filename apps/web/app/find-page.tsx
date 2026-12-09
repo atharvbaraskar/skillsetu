@@ -7,6 +7,7 @@ import { errorText, rupees } from '@skillsetu/ui/api';
 import { useSession } from './session';
 import { BookingModal } from './booking-modal';
 import { iconFor } from '../content/trade-icons';
+import { trades as tradeContent, localized } from '../content/catalog';
 
 interface Trade { slug: string; name: string; skills: { slug: string; label: string }[] }
 interface Locality { slug: string; name: string }
@@ -16,6 +17,9 @@ interface Interpretation {
   trade?: string | null;
   tradeName?: string | null;
   alternatives?: { slug: string; name: string }[];
+  /** Always three likely trades (best first), so the customer is never stuck. */
+  suggestions?: { slug: string; name: string }[];
+  method?: string;
   skills?: { slug: string; label: string }[];
   symptoms?: string[];
   urgency?: 'normal' | 'high' | 'emergency';
@@ -148,7 +152,11 @@ export function FindPage() {
     setSkills([]);
     void runMatch(slug, [], locality, interp?.requestId);
   }
-  const tradeName = useMemo(() => catalog?.trades.find((x) => x.slug === trade)?.name ?? '', [catalog, trade]);
+  const label = useCallback((slug: string, fallback = '') => {
+    const known = tradeContent.find((x) => x.slug === slug);
+    return known ? localized(known.name, locale) : fallback;
+  }, [locale]);
+  const tradeName = useMemo(() => trade ? label(trade, catalog?.trades.find((x) => x.slug === trade)?.name ?? '') : '', [catalog, trade, label]);
   const strength = (c = 0) => (c >= 0.75 ? t('Strong match', 'मज़बूत मिलान', 'ठाम जुळणी') : c >= 0.5 ? t('Likely match', 'संभावित मिलान', 'संभाव्य जुळणी') : t('Possible match', 'शायद मिलान', 'कदाचित जुळणी'));
 
   return (
@@ -221,17 +229,22 @@ export function FindPage() {
             </div>
             <div>
               <span className="section-kicker">{t('SKILLSETU AI SUGGESTION', 'स्किलसेतु AI सुझाव', 'स्किलसेतू AI सूचना')}</span>
-              <h2>{interp.trade ? interp.tradeName : t('We need one more detail', 'एक और जानकारी चाहिए', 'आणखी एक माहिती हवी')}</h2>
+              <h2>{interp.trade ? label(interp.trade, interp.tradeName ?? '') : t('We need one more detail', 'एक और जानकारी चाहिए', 'आणखी एक माहिती हवी')}</h2>
               <p>{interp.clarifyingQuestion ?? interp.reasons?.join('. ')}</p>
-              {!!interp.alternatives?.length && (
-                <div className="example-chips">
-                  {interp.alternatives.map((a) => (
-                    <button key={a.slug} className={`chip ${trade === a.slug ? 'active' : ''}`} onClick={() => chooseTrade(a.slug)}>
-                      {t('It’s', 'यह है', 'हे आहे')} {a.name}
-                    </button>
-                  ))}
-                </div>
-              )}
+              {(() => {
+                const picks = interp.suggestions?.length ? interp.suggestions : interp.alternatives ?? [];
+                if (!picks.length) return null;
+                return (
+                  <div className="example-chips quick-picks" role="group" aria-label={t('Likely trades', 'संभावित सेवाएँ', 'संभाव्य सेवा')}>
+                    {picks.map((a) => (
+                      <button key={a.slug} type="button" className={`chip ${trade === a.slug ? 'active' : ''}`} onClick={() => chooseTrade(a.slug)} aria-pressed={trade === a.slug}>
+                        <Icon name={iconFor(a.slug)} size={14} /> {label(a.slug, a.name)}
+                      </button>
+                    ))}
+                  </div>
+                );
+              })()}
+              {!interp.trade && <p className="fine-print">{t('Couldn’t decide? Choose the trade below.', 'तय नहीं कर पा रहे? नीचे से सेवा चुनें।', 'ठरवता येत नाही? खालून सेवा निवडा.')}</p>}
               <div className="ai-meta">
                 {interp.trade && <span className="tag teal"><Icon name="Gauge" size={12} /> {strength(interp.confidence)}</span>}
                 {interp.urgency && (
@@ -254,7 +267,7 @@ export function FindPage() {
             <div className="trade-chips">
               {catalog?.trades.map((tr) => (
                 <button key={tr.slug} className={trade === tr.slug ? 'active' : ''} onClick={() => chooseTrade(tr.slug)} aria-pressed={trade === tr.slug}>
-                  <Icon name={iconFor(tr.slug)} size={16} /> {tr.name}
+                  <Icon name={iconFor(tr.slug)} size={16} /> {label(tr.slug, tr.name)}
                 </button>
               )) ?? <Skeleton />}
             </div>

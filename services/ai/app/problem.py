@@ -20,7 +20,9 @@ import time
 import unicodedata
 from dataclasses import dataclass
 
-MODEL_VERSION = 'problem-lexicon-v1'
+from app import llm
+
+MODEL_VERSION = 'problem-lexicon-v2'
 METHOD = 'multilingual-lexicon-baseline'
 
 TRADES = (
@@ -93,6 +95,13 @@ LEXICON: dict[str, list[Term]] = {
         t('शॉर्ट सर्किट', 3, EI), t('सॉकेट', 2.5, SF), t('फ्यूज', 2.5, EI), t('चिंगारी', 3, EI),
         t('वीज', 2.5, EI), t('दिवा', 1.5, EI), t('दिवे', 1.5, EI), t('बटण', 2, SF), t('ठिणगी', 3, EI),
         t('लाईट', 1.5, EI), t('शॉक', 2, EI), t('इन्व्हर्टर', 2, EI), t('इनवर्टर', 2, EI),
+        # Round 2: household electrical objects.
+        t('exhaust fan', 3, EI), t('exhaust', 2.5, EI), t('inverter battery', 3, EI), t('battery', 1.5, EI),
+        t('ups', 3, EI, True), t('cctv', 3, EI), t('camera', 2, EI), t('door bell', 3, SF), t('doorbell', 3, SF),
+        t('bell', 2, SF, True), t('extension board', 2.5, SF),
+        t('एग्जॉस्ट', 3, EI), t('एग्ज़ॉस्ट', 3, EI), t('एक्झॉस्ट', 3, EI), t('फैन', 2.5, EI), t('फॅन', 2.5, EI),
+        t('इन्वर्टर', 2.5, EI), t('बैटरी', 1.5, EI), t('बॅटरी', 1.5, EI), t('सीसीटीवी', 3, EI), t('कैमरा', 2, EI),
+        t('बेल', 2.5, SF, True), t('घंटी', 2.5, SF),
     ],
     'plumber': [
         t('tap', 2.5, TW, True), t('taps', 2.5, TW, True), t('faucet', 2.5, TW), t('leak', 2, PF),
@@ -106,9 +115,15 @@ LEXICON: dict[str, list[Term]] = {
         t('नाली', 2.5, PF), t('सिंक', 2, PF), t('टॉयलेट', 2.5, PF), t('फ्लश', 2.5, PF), t('टंकी', 2, PF),
         t('नळ', 2.5, TW), t('पाणी', 1.5, PF), t('गळत', 2, PF), t('गळती', 2, PF), t('पाईप', 2.5, PF),
         t('संडास', 2.5, PF), t('बेसिन', 2, PF), t('टाकी', 2, PF), t('तुंबल', 2.5, PF), t('चोक', 2, PF),
+        # Round 2: supply side (tanks, pressure, pipelines, valves). Pumps and motors are scored by PUMP_RULE.
+        t('tank', 2.5, PF, True), t('tanki', 2.5, PF), t('pipeline', 3, PF), t('pipe line', 3, PF),
+        t('low pressure', 3, PF), t('pressure', 2, PF), t('float valve', 3, TW), t('ball valve', 3, TW),
+        t('leakage', 2, PF), t('water line', 2.5, PF),
+        t('ओवरफ्लो', 2.5, PF), t('प्रेशर', 2, PF), t('वाल्व', 2.5, TW), t('व्हॉल्व', 2.5, TW), t('रिस', 2, PF, True),
+        t('पाइपलाइन', 3, PF), t('पाइपलाईन', 3, PF), t('पाईपलाईन', 3, PF), t('दाब', 2, PF), t('पाण्या', 1.5, PF),
     ],
     'carpenter': [
-        t('door', 2.5, HF), t('hinge', 3, HF), t('cupboard', 2.5, HF), t('wardrobe', 2.5, HF),
+        t('door', 2.5, HF, True), t('doors', 2.5, HF, True), t('door frame', 3, HF), t('hinge', 3, HF), t('cupboard', 2.5, HF), t('wardrobe', 2.5, HF),
         t('almirah', 2.5, HF), t('almari', 2.5, HF), t('drawer', 2.5, HF), t('shelf', 2.5, WJ),
         t('table', 1.5, WJ), t('chair', 2, WJ), t('bed', 1.5, WJ, True), t('wood', 2.5, WJ),
         t('wooden', 2.5, WJ), t('furniture', 2.5, WJ), t('latch', 2, HF), t('handle', 1.2, HF),
@@ -119,6 +134,10 @@ LEXICON: dict[str, list[Term]] = {
         t('कुर्सी', 2, WJ), t('मेज', 1.5, WJ), t('दार', 2, HF, True), t('दाराचा', 2, HF), t('दाराची', 2, HF),
         t('कपाट', 2.5, HF), t('बिजागरी', 3, HF), t('लाकूड', 2.5, WJ), t('लाकडी', 2.5, WJ),
         t('खुर्ची', 2, WJ), t('फर्निचर', 2.5, WJ),
+        # Round 2.
+        t('termite', 3, WJ), t('deemak', 3, WJ), t('sofa', 2.5, WJ), t('plank', 2.5, WJ), t('bed frame', 3, WJ),
+        t('mattress', 1.5, WJ), t('cot', 2, WJ, True), t('palang', 2.5, WJ),
+        t('दीमक', 3, WJ), t('वाळवी', 3, WJ), t('सोफ', 2.5, WJ), t('पलंग', 2.5, WJ), t('तख्त', 2, WJ),
     ],
     'painter': [
         t('paint', 3, PFN), t('painting', 3, PFN), t('repaint', 3, PFN), t('colour', 1.5, PFN),
@@ -137,6 +156,8 @@ LEXICON: dict[str, list[Term]] = {
         t('thanda', 2, FC), t('thandi hawa', 2.5, FC), t('servicing', 1, FC),
         t('एसी', 3, FC), t('ठंडा', 2, FC), t('ठंडी हवा', 2.5, FC), t('कूलिंग', 2.5, FC),
         t('थंड', 2, FC), t('थंडावा', 2.5, FC), t('गार हवा', 2.5, FC),
+        # Round 2: spellings.
+        t('aircondition', 3.5, FC), t('air condition', 3.5, FC), t('air-condition', 3.5, FC),
     ],
     'appliance-technician': [
         t('fridge', 3.5, AI_), t('refrigerator', 3.5, AI_), t('washing machine', 3.5, AI_),
@@ -147,6 +168,12 @@ LEXICON: dict[str, list[Term]] = {
         t('freezer', 2.5, AI_), t('appliance', 2.5, AI_), t('drum', 1.5, APP), t('spin', 1.5, APP),
         t('फ्रिज', 3.5, AI_), t('फ्रीज', 3.5, AI_), t('वॉशिंग मशीन', 3.5, AI_), t('मशीन', 2, AI_),
         t('गीजर', 3, AI_), t('गिझर', 3, AI_), t('माइक्रोवेव', 3, AI_), t('मिक्सर', 3, APP),
+        # Round 2: kitchen and water appliances, common misspellings.
+        t('frig', 3.5, AI_), t('fridg', 3.5, AI_), t('washingmachine', 3.5, AI_), t('washing', 2.5, AI_), t('r.o', 3, AI_),
+        t('ro purifier', 3.5, AI_), t('gas stove', 3.5, APP), t('stove', 3, APP), t('burner', 3, APP),
+        t('hob', 2.5, APP, True), t('chulha', 3, APP), t('chulhe', 3, APP), t('geysar', 3, AI_), t('gyser', 3, AI_),
+        t('आरओ', 3, AI_), t('प्यूरीफायर', 3, AI_), t('चिमनी', 3, AI_), t('चिमणी', 3, AI_), t('चूल्ह', 3, APP),
+        t('बर्नर', 3, APP), t('शेगडी', 3, APP), t('गीज़र', 3, AI_), t('वॉशिंग', 3, AI_), t('फ्रिज', 3.5, AI_),
     ],
     'mechanic': [
         t('bike', 3, HT), t('motorcycle', 3, HT), t('scooter', 3, HT), t('scooty', 3, HT),
@@ -157,6 +184,9 @@ LEXICON: dict[str, list[Term]] = {
         t('mechanic', 3, HT),
         t('गाड़ी', 3, HT), t('गाडी', 3, HT), t('बाइक', 3, HT), t('स्कूटर', 3, HT), t('टायर', 3, TI),
         t('पंक्चर', 3, TI), t('ब्रेक', 2.5, HT), t('इंजन', 2.5, HT), t('दुचाकी', 3, HT), t('इंजिन', 2.5, HT),
+        # Round 2.
+        t('activa', 3, HT), t('splendor', 3, HT), t('bullet', 2, HT, True), t('kick start', 2.5, HT),
+        t('स्कूटी', 3, HT), t('चाक', 2, TI, True), t('चाकाला', 2, TI), t('मोटरसायकल', 3, HT), t('मोटरसाइकिल', 3, HT),
     ],
     'mason': [
         t('brick', 3, BL), t('crack', 2.5, MJ), t('plaster', 3, MJ), t('tile', 2.5, MJ), t('flooring', 2.5, MJ),
@@ -166,8 +196,34 @@ LEXICON: dict[str, list[Term]] = {
         t('ईंट', 3, BL), t('प्लास्टर', 3, MJ), t('टाइल', 2.5, MJ), t('दरार', 2.5, MJ), t('सीमेंट', 3, MJ),
         t('फर्श', 2, MJ), t('वीट', 3, BL), t('विटा', 3, BL), t('फरशी', 2.5, MJ), t('तडा', 2.5, MJ),
         t('तडे', 2.5, MJ), t('सिमेंट', 3, MJ),
+        # Round 2: roof and terrace seepage is waterproofing work.
+        t('roof', 2, MJ), t('terrace', 2, MJ), t('chhat', 2.5, MJ, True), t('chhath', 2.5, MJ, True),
+        t('seepage', 2, MJ), t('छत', 2.5, MJ), t('गच्ची', 2.5, MJ), t('सीलन', 2, MJ), t('ओल', 2, MJ, True),
     ],
 }
+
+# Water motors and pumps. "Motor not working" in an Indian home almost always means the
+# water pump, so plumbing leads and electrical work is offered as the alternative, with a
+# question that separates the two. The rule stays off when another object explains the
+# motor (a fan, washing machine, mixer, vehicle or AC).
+PUMP_TOKENS = ('motor', 'motors', 'motar', 'motaar', 'pump', 'pumps', 'submersible', 'borewell', 'borwell',
+               'tullu', 'monoblock', 'winding', 'starter', 'capacitor', 'मोटर', 'मोटार', 'मोटारी', 'पंप', 'बोरवेल',
+               'बोअरवेल', 'बोरवेलचा', 'बोअरवेलचा', 'बोरिंग', 'वाइंडिंग', 'वाइंडींग', 'स्टार्टर', 'कैपेसिटर', 'कॅपॅसिटर')
+PUMP_PHRASES = ('water motor', 'bore well', 'motor pump', 'pani ki motor', 'पाण्याची मोटर', 'पानी की मोटर')
+ELECTRIC_OBJECTS = frozenset(('fan', 'ceiling fan', 'exhaust fan', 'exhaust', 'pankha', 'tubelight', 'tube light', 'bulb',
+                              'light', 'switchboard', 'switch board', 'inverter', 'inverter battery', 'ups', 'cctv',
+                              'doorbell', 'door bell', 'पंखा', 'पंखे', 'फैन', 'फॅन', 'एग्जॉस्ट', 'एक्झॉस्ट', 'लाइट',
+                              'लाईट', 'बल्ब', 'इन्व्हर्टर', 'इनवर्टर', 'इन्वर्टर'))
+PUMP_SKILLS = {'plumber': PF, 'electrician': EI}
+# Shown as quick-pick chips when the text gives little to go on (most requested first).
+POPULAR = ('electrician', 'plumber', 'appliance-technician', 'ac-technician', 'carpenter', 'mechanic', 'painter', 'mason')
+
+# The skill slugs each trade may return (a local LLM answer is checked against these).
+SKILLS_BY_TRADE: dict[str, tuple[str, ...]] = {
+    trade: tuple(sorted({term.skill for term in LEXICON[trade] if term.skill} | {DEFAULT_SKILL[trade]}))
+    for trade in TRADES
+}
+LLM_CONFIDENCE = 0.5
 
 SYMPTOMS: list[tuple[str, tuple[str, ...]]] = [
     ('not working', ('not working', 'stopped working', 'dead', 'band ho', 'nahi chal', 'kaam nahi', 'नहीं चल',
@@ -195,7 +251,7 @@ HAZARDS: list[tuple[str, tuple[str, ...]]] = [
               'जलने की', 'धूर', 'जळण्याचा', 'melting')),
     ('gas', ('gas leak', 'gas smell', 'lpg', 'cylinder leak', 'gas ki smell', 'गैस लीक', 'गैस की गंध',
              'गॅस गळती', 'गॅसचा वास')),
-    ('water', ('flood', 'flooding', 'water everywhere', 'pipe burst', 'burst', 'bhar gaya', 'भर गया', 'पाणी साचले',
+    ('water', ('flood', 'flooding', 'water everywhere', 'pipe burst', 'burst', 'bhar gaya', 'भर गया', 'पाणी साचले', 'फुटली', 'फुटला',
                'water near switch', 'water in switch')),
 ]
 NO_SUPPLY = ('no water', 'no electricity', 'no power', 'pani nahi aa', 'bijli nahi', 'पानी नहीं आ', 'बिजली नहीं',
@@ -231,6 +287,11 @@ QUESTIONS = {
         'en': 'We could not tell which trade fits. What needs fixing: electrical, plumbing, woodwork, painting, AC, an appliance, a vehicle or masonry?',
         'hi': 'हम समझ नहीं पाए कि कौन-सी सेवा चाहिए। क्या ठीक कराना है: बिजली, प्लंबिंग, लकड़ी, पेंट, एसी, उपकरण, वाहन या चिनाई?',
         'mr': 'कोणती सेवा लागेल ते समजले नाही. काय दुरुस्त करायचे आहे: वीज, नळकाम, सुतारकाम, रंगकाम, एसी, उपकरण, वाहन की गवंडीकाम?',
+    },
+    'motor': {
+        'en': 'Is the motor humming or burnt (electrical), or running without lifting water (plumbing)?',
+        'hi': 'क्या मोटर सिर्फ़ गुनगुना रही है या जल गई है (बिजली का काम), या चल रही है पर पानी नहीं चढ़ा रही (प्लंबिंग)?',
+        'mr': 'मोटर फक्त गुणगुणते किंवा जळली आहे (विजेचे काम), की चालते पण पाणी वर चढवत नाही (नळकाम)?',
     },
     'pair': {
         'en': 'Is this mainly {a} or {b}? Pick the closer one so we match the right professional.',
@@ -312,6 +373,25 @@ def classify(text: str) -> dict:
     if scores['ac-technician'] >= 3 and scores['plumber'] and not strong_plumbing:
         scores['plumber'] *= 0.4  # water dripping from an AC unit is an AC job
 
+    # An appliance (geyser, RO, washing machine) that leaks is an appliance job, not plumbing.
+    if scores['appliance-technician'] >= 3 and scores['plumber'] and not strong_plumbing:
+        scores['plumber'] *= 0.4
+
+    pump_hits = [w for w in PUMP_TOKENS if w in tokens] + [p for p in PUMP_PHRASES if p in norm]
+    explained = any(scores[tr] >= 2.5 for tr in ('carpenter', 'painter', 'ac-technician', 'appliance-technician', 'mechanic'))
+    explained = explained or any(term.text in ELECTRIC_OBJECTS and term_matches(term, norm, tokens) for term in LEXICON['electrician'])
+    pump_rule = bool(pump_hits) and not explained
+    if pump_rule:
+        scores['plumber'] += 3.5
+        scores['electrician'] = max(scores['electrician'], 0.55 * scores['plumber'])
+        if scores['electrician'] >= scores['plumber']:
+            scores['plumber'] = scores['electrician'] + 0.5
+        for trade, skill in PUMP_SKILLS.items():
+            skills[trade][skill] = skills[trade].get(skill, 0) + 1
+        for word in pump_hits:
+            if word not in objects:
+                objects.append(word)
+
     ranked = sorted(TRADES, key=lambda trade: scores[trade], reverse=True)
     top, second = ranked[0], ranked[1]
     s1, s2 = scores[top], scores[second]
@@ -344,7 +424,11 @@ def classify(text: str) -> dict:
         margin = (s1 - s2) / s1
         confidence = round(min(0.95, 0.3 + 0.12 * min(s1, 4) + 0.3 * margin), 2)
         alternatives = [other for other in ranked[1:3] if scores[other] >= max(1.5, 0.45 * s1)]
-        if alternatives and margin < 0.3:
+        if pump_rule:
+            if 'electrician' not in alternatives:
+                alternatives = ['electrician', *alternatives][:2]
+            clarifying = QUESTIONS['motor'][lang]
+        elif alternatives and margin < 0.3:
             idx = {'en': 0, 'hi': 1, 'mr': 2}[lang]
             clarifying = QUESTIONS['pair'][lang].format(a=TRADE_NAMES[top][idx], b=TRADE_NAMES[alternatives[0]][idx])
         ordered = sorted(skills[top].items(), key=lambda item: item[1], reverse=True)
@@ -356,9 +440,30 @@ def classify(text: str) -> dict:
         if alternatives:
             reasons.append('Also similar to: ' + ', '.join(alternatives))
     safety = [SAFETY[h][lang] for h in hazards]
+    # Never a dead end: always three trades to pick from, best guesses first.
+    suggestions = ([trade] if trade else []) + [a for a in alternatives]
+    suggestions += [tr for tr in ranked if scores[tr] > 0 and tr not in suggestions]
+    suggestions += [tr for tr in POPULAR if tr not in suggestions]
+
+    # Optional second stage: only when the lexicon could not decide, and only if configured.
+    method = METHOD
+    if llm.configured() and (trade is None or confidence < LLM_CONFIDENCE):
+        answer = llm.suggest(text, SKILLS_BY_TRADE)
+        if answer and answer.trade and (trade is None or answer.trade in suggestions):
+            previous = [tr for tr in [trade, *alternatives] if tr and tr != answer.trade]
+            trade = answer.trade
+            alternatives = previous[:2]
+            skill_list = answer.skills or [DEFAULT_SKILL[trade]]
+            confidence = max(confidence, LLM_CONFIDENCE)
+            if not pump_rule:
+                clarifying = None
+            reasons = [*reasons, 'A local language model chose this trade when the word list could not decide.']
+            suggestions = [trade, *[tr for tr in suggestions if tr != trade]]
+            method = ('lexicon+ollama:' + llm.model_name())[:60]
     return {
         'trade': trade,
         'alternatives': alternatives,
+        'suggestions': suggestions[:3],
         'skills': skill_list,
         'symptoms': symptoms,
         'objects': objects[:6],
@@ -372,7 +477,7 @@ def classify(text: str) -> dict:
         'clarifyingQuestion': clarifying,
         'reasons': reasons,
         'scores': {k: round(v, 2) for k, v in scores.items() if v},
-        'method': METHOD,
+        'method': method,
         'modelVersion': MODEL_VERSION,
         'advisory': True,
         'latencyMs': round((time.perf_counter() - started) * 1000, 2),

@@ -23,6 +23,45 @@ For each run record fixture source, consent/licence, manifest hash, split, label
 
 p95 latency was under 0.5 ms per request on the development container. Both sets are developer-authored and synthetic. The 300+ case independent set, urgency F1 and a trained comparator are still required. Reproduce with `python -m app.evaluate data/problems_heldout.jsonl` from `services/ai`.
 
+## AI-03 round 2, 9 December 2026 (measured)
+
+The problem: "my water motor is not working" returned no trade and only one way forward. The fix has four parts:
+
+- **Lexicon v2.** `problem-lexicon-v2` adds tank, pressure, termite, roof seepage, gas stove, scooter and other terms in all four languages.
+- **Motor rule.** A pump or motor phrase puts plumbing first and electrical second, and asks "Is the motor humming or burnt (electrical), or running without lifting water (plumbing)?". The rule switches off when another trade's object is named, for example a washing-machine or ceiling-fan motor.
+- **Three choices every time.** Every answer now carries exactly three trade suggestions. When the classifier cannot decide, the Find page says "Couldn't decide? Choose the trade below" above the full list of eight trades.
+- **Optional Ollama stage.** `app/llm.py` is used only when `OLLAMA_URL` is set and the lexicon is unsure:
+  - temperature 0, 4 s timeout, JSON schema output, strict Pydantic validation;
+  - emails and digit runs are removed from the text before it is sent;
+  - any failure falls back to the lexicon silently;
+  - `method` records which path answered.
+
+Round 2 is a new set of 78 sentences in `data/problems_round2.jsonl`: 21 en, 18 hi, 18 hinglish, 18 mr, plus 3 unlabelled gibberish lines. It focuses on motors and pumps, typos, and the gaps found in the trade list. `problems_heldout.jsonl` was not edited. The before column is `problem-lexicon-v1` at commit `b417606`. The after column is the working tree, run with Python 3.13 in `services/ai/.venv`.
+
+| Set | Labelled | Top-1 before | Top-1 after | Top-3 before | Top-3 after | Answers without three choices, before → after |
+|---|---|---|---|---|---|---|
+| Development | 115 (+3 unlabelled) | 1.000 | 1.000 | 1.000 | 1.000 | 118 → 0 |
+| Held-out | 48 | 0.917 | 0.958 | 0.979 | 0.979 | 48 → 0 |
+| Round 2 | 75 (+3 unlabelled) | 0.493 | 1.000 | 0.560 | 1.000 | 78 → 0 |
+
+Before the change, 29 of the 78 round-2 sentences returned no trade at all. On the held-out set two errors remain after the change: painter→carpenter and appliance→electrician. p95 latency is under 1.2 ms per sentence.
+
+Read these numbers with care:
+
+- **Round 2 is not independent.** I wrote round 2 and then tuned the lexicon on it. Its 1.000 shows the new phrases are covered. It does not measure accuracy on new text.
+- **The held-out set is no longer fully blind.** I looked at it while checking label conventions, and two of its four errors disappeared after the lexicon change. Treat 0.958 as an upper bound.
+- **The Ollama stage was not run against a real model.** It was tested only against a fake local server: valid answer, invalid answer, timeout and unreachable server. No model is installed on the development laptop.
+- **These remain unfinished:** a frozen, independently written 300+ case set, urgency macro-F1 and a trained comparator.
+
+Reproduce from `services/ai`:
+
+```
+python -m app.evaluate data/problems_dev.jsonl
+python -m app.evaluate data/problems_heldout.jsonl
+python -m app.evaluate data/problems_round2.jsonl
+python -m unittest discover -s tests -v
+```
+
 ## AI-05 request matching, 9 December 2026
 
 `services/api/src/matching.ts` (`match-v1`) filters first (approved, reviewer-confirmed skill in the trade, available, inside the professional's radius) and then scores skill fit 40, trust 30 (Bayesian prior of 3.5 stars weighted as three reviews, so new professionals start neutral), distance 20 and experience 10. Each result returns its factor contributions and plain-language reasons. Unit tests cover eligibility exclusions, a better-skilled worker outranking a nearer one, cold-start neutrality and score bounds. The distance-only versus skill-and-trust comparison on labelled suitability judgements has not been run yet.

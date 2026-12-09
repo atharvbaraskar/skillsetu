@@ -107,6 +107,7 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
       skills: skills.map((s) => trade!.skills.find((k: { slug: string }) => k.slug === s)),
       tradeName: trade?.name ?? null,
       alternatives: result.alternatives.map((slugValue) => ({ slug: slugValue, name: known.find((t) => t.slug === slugValue)?.name })),
+      suggestions: result.suggestions.map((slugValue) => ({ slug: slugValue, name: known.find((t) => t.slug === slugValue)?.name })),
       trades: known.map(({ slug: s, name }) => ({ slug: s, name })),
     });
   });
