@@ -241,6 +241,7 @@ Each screen must design every state on the right. "Standard states" means:
   - Example with a ₹199 visit charge, ₹500 labour and a ₹300 part:
     - inspection only: ₹199;
     - work done: ₹500 + ₹300 = **₹800**, with no visit charge on the bill.
+  - **Minimum labour charge (team decision, 9 Dec 2026).** Each rate-card job has a minimum labour charge, so a small job never costs less than its published minimum. Staff set it per job in the catalogue.
 - **Rate card.**
   - Common jobs per trade have a fixed labour price or a "from" price, for example fan installation or tap replacement.
   - Rate cards are labelled **indicative, set by SkillSetu staff for the pilot**.
@@ -648,4 +649,5 @@ Each migration is numbered from 008 and has a down script that keeps the data.
 |---|---|---|
 | 2026-12-09 | Draft v0.1 written from the code audit and pattern study; waiting for approval | Phase P |
 | 2026-12-09 | Visit charge waived when work is done; charged only for inspection-only visits and late cancellations | Team decision (open question 3) |
+| 2026-12-09 | Every rate-card job has a minimum labour charge | Team decision: keeps small jobs fair to the professional once the visit charge is waived |
 | 2026-12-09 | AI-03 stays `problem-lexicon-v2`; the hybrid with `problem-ml-v1` is not shipped | Blind set: +2.2 points top-1 but 9/33 out-of-scope requests given a trade (AI_EVALUATION_REPORT) |
