@@ -1,5 +1,39 @@
 # SkillSetu 2.0 project state
 
+## 9 December 2026: UI polish, OTP and booking care (feat/ui-polish-and-otp)
+
+This branch builds on the UI-alignment slice below. One commit per work item:
+
+| Item | Commit | What changed |
+|---|---|---|
+| 1. Area selector | b07f8fd | A header "Select area" button and modal shared by Home and Find. The chosen Pune locality persists. |
+| 2. Email codes | 2be5d5b | SMTP delivery when `SMTP_HOST` is set, a clearer development mailbox, a resend timer and specific code errors. Phone codes stay local because SMS needs a paid provider. |
+| 3. Public professional profile | d62073a | `/[locale]/professionals/[id]` shows verified skills, reviews and a Book button. |
+| 4. Customer profile | c4146b0 | Display name and up to 10 saved addresses (migration 005). The booking form can pick a saved address. |
+| 5. Notifications | 055ba50 | Header bell built from booking events, polled every 20 s, with "Mark all read" (migration 006). |
+| 6. Booking care | b417606 | Reschedule; "Report a problem / SOS", which shows 112 and claims no dispatch; staff Reports tab; trip stages "On my way" and "Arrived" with an ETA labelled "Estimated without GPS" (migration 007). |
+| 9. AI-03 round 2 | debc6d6 | Lexicon v2, motor/pump rule, three trade choices on every answer, and an optional Ollama stage off by default. See AI_EVALUATION_REPORT.md. |
+| 7. Accessibility audit | 8f01f04 | Three axe findings fixed: the area button's spoken name, the "View & book" button name, and the rating colour contrast. The Find page shows trade names in Hindi and Marathi. Opening `localhost:3000` redirects to `127.0.0.1:3000` in local development. |
+
+Migrations 005 to 007 only add tables and columns. Their down scripts revoke access and keep the rows.
+
+**Measured:**
+
+- Lint, type checks and unit tests pass. AI has 28 unit tests.
+- The public Playwright suite passes 5/5. Its axe sweep covers 11 pages at 390 px.
+- Find AI browser tests pass 4/4.
+- Each stack spec passed when its item was committed. See TEST_REPORT.md.
+
+**Not done or not verified:**
+
+- **Full stack e2e rerun.** The file-by-file rerun after the rate-limit fixes was not completed.
+- **Signed-in accessibility test.** `tests/e2e/a11y-signed-in.spec.ts` is written but has not run. The local database hung in Docker's VM during the audit (see TEST_REPORT.md).
+- **Ollama.** Tested only against a fake server.
+- **SMTP.** Tested only against a fake local SMTP server.
+- **Docker images.** The api, web and admin images were not rebuilt: `npm ci` inside the image build runs out of memory on this laptop. Those apps run on the host instead (DEMO_SCRIPT.md §1b).
+- **Per-IP throttle.** The limits were kept, but customers behind one mobile-carrier IP (CGNAT) share them. Revisit before a pilot.
+- **Support contact.** There is no real support phone number or email address yet.
+
 ## 9 December 2026 — UI alignment and working marketplace (feat/phase-5-staff-verification working tree)
 
 The web and staff apps now use the Review-2 prototype's design (teal and cream, Manrope and DM Sans), shared through `packages/ui` (`skillsetu.css`, `kit.tsx`, `icons.tsx`, `api.ts`). The phases 3 and 4 identity, onboarding and verification APIs were kept unchanged. A marketplace slice was added around them to match the Phase-I report (FR-05 to FR-10, FR-17, FR-19, FR-22, FR-23, FR-25 to FR-31, FR-36, FR-37, FR-39 and FR-40):

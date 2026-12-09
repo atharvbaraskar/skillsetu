@@ -66,3 +66,34 @@ These checks ran in a Linux container with PostgreSQL 16 and PostGIS 3. They hav
 | Builds | Next.js (96 static pages) and Vite admin build both succeeded |
 
 With the AI service stopped, `/market/interpret` returned `available:false` and the trade list. The page then falls back to manual trade selection.
+
+## UI polish, OTP and booking care on Windows, 9 December 2026 (feat/ui-polish-and-otp)
+
+Setup: an 8 GB Windows laptop. PostgreSQL/PostGIS and the AI service ran in Docker. The API, web and staff apps ran on the host (DEMO_SCRIPT.md §1b). Chromium ran via Playwright.
+
+| Check | Result |
+|---|---|
+| `npm run lint`, `npm run typecheck`, `npm test` at debc6d6 | All exited 0 |
+| AI unit tests (`services/ai/.venv`, Python 3.13) | 28/28; ruff and ruff S clean |
+| AI evaluation | Development 1.000/1.000, held-out 0.958/0.979, round 2 1.000/1.000 (top-1/top-3). Caveats in AI_EVALUATION_REPORT.md. |
+| Public suite (`playwright.public.config.ts`) at 8f01f04 | 5/5, including axe WCAG 2.2 AA on 11 pages at 390 px |
+| `tests/e2e/find-ai.spec.ts` | 4/4: motor search in English, Hindi and Marathi; gibberish; localhost redirect |
+| Stack specs at their own commits | location 3, otp 2, profile 3, customer-profile 3, notifications 4, booking-care 2. Each passed when its item was committed. |
+| Full stack run, all specs together | 14 passed, 2 failed, 1 flaky (17 tests). All failures were HTTP 429 from the per-IP sign-in and request limits. The fixes were saved test sessions, 429-aware retries and `scripts/run-e2e-stack.sh` running one file at a time. A complete rerun has not been done since. |
+| `tests/e2e/a11y-signed-in.spec.ts` | Not run (see below) |
+
+**Bugs found and fixed:**
+
+- **Reschedule (found by tests).** The time input had `step=900` with a minimum that was not on a 15-minute boundary, so the browser silently refused to submit.
+- **Find page (found by tests).** Trade names showed in English on the Hindi and Marathi pages. The motor sentence returned no trade, and gibberish left no way forward.
+- **Accessibility (found by axe).**
+  - The area button's spoken name did not contain its visible text.
+  - The professional cards' "View & book" button had the same problem.
+  - Rating text had 3.9:1 contrast against white.
+  - These issues showed only on the server at port 3000. The public suite's server origin is not on the API allowlist, so its home page never loads the professional cards.
+- **Pre-existing test fragility.** For about 400 ms during load the home page contains a hidden second copy of the search form: React's streaming placeholder from `loading.tsx`. The test now uses role queries, which skip hidden elements.
+
+**Environment failures:**
+
+- Browser tests crashed several times on low memory: `ERR_INSUFFICIENT_RESOURCES` and Windows exit code 0xC0000409. A 300 MB `NODE_OPTIONS` heap limit also killed the Playwright runner itself. The axe test now opens a fresh tab per page.
+- At the end of the audit the database container stopped answering. Every API request took 10 s and returned 503, and Postgres logged statement timeouts on `throttle` and `sessions`. `pg_isready`, `docker compose restart db` and `docker kill` all hung. The fix is to restart Docker Desktop. This was not done automatically because it also stops other projects' containers.
