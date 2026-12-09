@@ -31,9 +31,10 @@ export function nearestLocality(list: LocalityInfo[], lat: number, lng: number) 
 /** "📍 Kothrud, Pune ▾" — opens the shared locality picker. */
 export function LocationButton({ className = '' }: { className?: string }) {
   const { place, placeReady, openPicker, t } = useSession();
-  const label = place
-    ? t(`Your area: ${place.name}, Pune. Change area`, `आपका इलाका: ${place.name}, पुणे। इलाका बदलें`, `तुमचा परिसर: ${place.name}, पुणे. परिसर बदला`)
-    : t('Choose your area in Pune', 'पुणे में अपना इलाका चुनें', 'पुण्यातील तुमचा परिसर निवडा');
+  // The spoken name starts with the visible words (WCAG 2.5.3) so voice users can say what they see.
+  const label = placeReady && place
+    ? t(`${place.name}, Pune. Change area`, `${place.name}, पुणे। इलाका बदलें`, `${place.name}, पुणे. परिसर बदला`)
+    : t('Select area in Pune', 'इलाका चुनें, पुणे', 'परिसर निवडा, पुणे');
   return (
     <button type="button" className={`location-button ${className}`} onClick={() => openPicker(true)} aria-label={label} aria-haspopup="dialog">
       <Icon name="MapPin" size={16} />

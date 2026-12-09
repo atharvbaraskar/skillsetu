@@ -153,7 +153,7 @@ export function VerifiedPros({ tradeNames }: { tradeNames: Record<string, string
                   <small> / {t('visit', 'विज़िट', 'भेट')}</small>
                 </strong>
               </div>
-              <Link className="btn btn-dark btn-small" href={`/${locale}/professionals/${w.id}`} aria-label={t(`View profile and book ${w.name}`, `${w.name} की प्रोफ़ाइल देखें और बुक करें`, `${w.name} यांचे प्रोफाइल पहा आणि बुक करा`)}>
+              <Link className="btn btn-dark btn-small" href={`/${locale}/professionals/${w.id}`} aria-label={t(`View & book: ${w.name}`, `देखें और बुक करें: ${w.name}`, `पहा व बुक करा: ${w.name}`)}>
                 {t('View & book', 'देखें और बुक करें', 'पहा व बुक करा')} <Icon name="ArrowRight" size={14} />
               </Link>
             </div>

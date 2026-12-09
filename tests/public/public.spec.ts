@@ -3,10 +3,11 @@ import AxeBuilder from '@axe-core/playwright';
 
 test('a described problem opens matching, and trade guides switch language', async ({page},info)=>{
   await page.goto('/en');
-  await page.getByLabel('Describe your problem').fill('kitchen tap leaking');
+  // Role queries skip React's hidden streaming copy of the page that exists for a moment during load.
+  await page.getByRole('textbox',{name:'Describe your problem'}).fill('kitchen tap leaking');
   await page.getByRole('button',{name:'Find help'}).click();
   await expect(page).toHaveURL(/\/en\/find\?q=kitchen/);
-  await expect(page.getByLabel('Describe your problem')).toHaveValue('kitchen tap leaking');
+  await expect(page.getByRole('textbox',{name:'Describe your problem'})).toHaveValue('kitchen tap leaking');
   await page.goto('/en/services/plumber');
   await page.getByRole('button',{name:'Toggle navigation'}).click();
   await page.getByRole('link',{name:'मरा',exact:true}).click();
@@ -19,13 +20,20 @@ test('a described problem opens matching, and trade guides switch language', asy
   await page.screenshot({path:info.outputPath('public-desktop.png'),fullPage:true});
 });
 
-test('pages have usable landmarks, contrast, titles and language at mobile width',async ({page})=>{
-  for(const path of ['/en','/hi/services','/mr/services/carpenter','/en/privacy','/hi/help','/en/find','/en/account','/en/how-it-works']){
-    await page.goto(path);
-    await expect(page.locator('main h1')).toHaveCount(1);
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
-    const {violations}=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
-    expect(violations.map(v=>path+' '+v.id+' '+v.nodes.map(n=>n.target))).toEqual([]);
+test('pages have usable landmarks, contrast, titles and language at mobile width',async ({context})=>{
+  test.setTimeout(120_000); // eleven pages, each with a full axe scan
+  for(const path of ['/en','/hi/services','/mr/services/carpenter','/en/privacy','/hi/help','/en/find','/en/account','/en/how-it-works','/en/professionals','/hi/find','/mr/account']){
+    // A fresh tab per page keeps browser memory flat on low-RAM machines.
+    const page = await context.newPage();
+    try {
+      await page.goto(path);
+      await expect(page.locator('main h1')).toHaveCount(1);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
+      const {violations}=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+      expect(violations.map(v=>path+' '+v.id+' '+v.nodes.map(n=>n.target))).toEqual([]);
+    } finally {
+      await page.close();
+    }
   }
 });
 
