@@ -1,5 +1,7 @@
 # Developer setup on a new Windows laptop
 
+Taking over the project? After this setup, read [HANDOVER.md](HANDOVER.md).
+
 This guide covers setting up the current SkillSetu work for development. It was checked on a fresh clone of `feat/ui-polish-and-otp`. On an empty database, migrations 001–007 applied, demo data loaded (and re-ran without errors), demo login, AI and new endpoints worked, both apps built, and type checks and unit tests passed.
 
 The newest work is on the **`feat/ui-polish-and-otp`** branch, not on `main`. `main` still has the older Phase 4 code. This branch contains all of `main` plus the new work.

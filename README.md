@@ -9,7 +9,7 @@ Separate greenfield repository. The public pilot includes localised service guid
 - Python 3.13 with the Windows `py` launcher.
 - Internet access to npm, PyPI and the container registries. No external provider credentials required.
 
-**New team laptop?** Follow [docs/TEAM_SETUP.md](docs/TEAM_SETUP.md): two scripts take a fresh clone to a running website, API and staff console.
+**New team laptop?** Follow [docs/TEAM_SETUP.md](docs/TEAM_SETUP.md): two scripts take a fresh clone to a running website, API and staff console. **Taking over development?** Read [docs/HANDOVER.md](docs/HANDOVER.md).
 
 ## Initial setup (from repository root)
 
