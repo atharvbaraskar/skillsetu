@@ -126,7 +126,7 @@ export function VerifiedPros({ tradeNames }: { tradeNames: Record<string, string
             </div>
             <div className="worker-info">
               <div className="worker-name-row">
-                <h3>{w.name}</h3>
+                <h3><Link className="worker-link" href={`/${locale}/professionals/${w.id}`}>{w.name}</Link></h3>
                 {w.trust.isNew ? <span className="new-badge">{t('New', 'नया', 'नवीन')}</span> : <Stars value={w.trust.value} />}
               </div>
               <p className="worker-trade">
@@ -153,8 +153,8 @@ export function VerifiedPros({ tradeNames }: { tradeNames: Record<string, string
                   <small> / {t('visit', 'विज़िट', 'भेट')}</small>
                 </strong>
               </div>
-              <Link className="btn btn-dark btn-small" href={`/${locale}/find?trade=${trade}`}>
-                {t('Book', 'बुक करें', 'बुक करा')} <Icon name="ArrowRight" size={14} />
+              <Link className="btn btn-dark btn-small" href={`/${locale}/professionals/${w.id}`} aria-label={t(`View profile and book ${w.name}`, `${w.name} की प्रोफ़ाइल देखें और बुक करें`, `${w.name} यांचे प्रोफाइल पहा आणि बुक करा`)}>
+                {t('View & book', 'देखें और बुक करें', 'पहा व बुक करा')} <Icon name="ArrowRight" size={14} />
               </Link>
             </div>
           </article>

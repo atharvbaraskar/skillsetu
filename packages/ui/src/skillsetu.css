@@ -232,3 +232,29 @@ a.btn{text-decoration:none}
 .dev-mailbox-code .btn{margin:0;flex-shrink:0}
 .link-button:disabled{color:#566864;cursor:default;opacity:1;font-weight:700}
 :lang(hi) .dev-mailbox-head,:lang(mr) .dev-mailbox-head{letter-spacing:0}
+
+/* Public professional profile */
+.profile-hero{display:grid;grid-template-columns:auto 1fr 240px;gap:22px;align-items:start;background:#fff;border:1px solid #e4eae2;border-radius:17px;padding:24px;margin-bottom:18px}
+.profile-avatar{width:78px;height:78px;font-size:24px}
+.profile-hero h1{font-family:Manrope,sans-serif;font-size:clamp(26px,3.4vw,34px);letter-spacing:-1.2px;margin:0}
+.profile-facts{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:#536663;margin-top:6px}
+.profile-facts>span{display:inline-flex;align-items:center;gap:5px}
+.profile-book{display:flex;flex-direction:column;gap:8px;background:#f3f7f1;border-radius:13px;padding:16px}
+.profile-book>strong{font-family:Manrope,sans-serif;font-size:26px}
+.profile-book label{display:flex;flex-direction:column;gap:5px;font-weight:700}
+.profile-book select{border:1px solid #dfe6de;background:#fff;border-radius:9px;padding:9px;font-size:12px;color:var(--ink)}
+.profile-book .btn{margin:4px 0 0}
+.profile-columns{display:grid;grid-template-columns:1fr 1.2fr;gap:18px;align-items:start}
+.profile-skill-group h3{display:flex;align-items:center;gap:6px;font-size:13px;margin:0 0 8px;color:var(--teal-dark)}
+.profile-skill-group{margin-bottom:14px}
+.review-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.review-list li{border-top:1px solid #edf0ea;padding:13px 0}
+.review-list li:first-child{border-top:0;padding-top:0}
+.review-list-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.review-list .mini-stars{margin:0}
+.review-list .mini-stars span{color:#d7dcd4}
+.review-list p{font-size:13px;line-height:1.6;color:#3f524c;margin:6px 0}
+.worker-link{color:inherit;text-decoration:none}
+.worker-link:hover,.worker-link:focus-visible{color:var(--teal-dark);text-decoration:underline}
+@media(max-width:900px){.profile-hero{grid-template-columns:auto 1fr}.profile-book{grid-column:1/-1}.profile-columns{grid-template-columns:1fr}}
+@media(max-width:520px){.profile-hero{grid-template-columns:1fr;padding:18px}}

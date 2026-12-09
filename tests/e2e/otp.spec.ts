@@ -26,7 +26,7 @@ test('register → email code → phone code → signed in, with the dev mailbox
   const real = (await box.locator('strong').textContent())!.trim();
   await page.getByLabel('Code sent to your email').fill(real === '000000' ? '111111' : '000000');
   await page.getByRole('button', {name: 'Verify', exact: true}).click();
-  await expect(page.getByRole('alert')).toContainText('That code is not right');
+  await expect(page.locator('.form-error')).toContainText('That code is not right');
   await page.screenshot({path: info.outputPath('email-step.png')});
 
   await box.getByRole('button', {name: 'Fill code'}).click();
@@ -57,10 +57,10 @@ test('resend unlocks after 30 seconds; repeated wrong codes lock the code', asyn
   for (let i = 0; i < 4; i++) {
     await page.getByLabel('Code sent to your email').fill(wrong);
     await page.getByRole('button', {name: 'Verify', exact: true}).click();
-    await expect(page.getByRole('alert')).toContainText('That code is not right');
+    await expect(page.locator('.form-error')).toContainText('That code is not right');
   }
   await page.getByLabel('Code sent to your email').fill(wrong);
   await page.getByRole('button', {name: 'Verify', exact: true}).click();
-  await expect(page.getByRole('alert')).toContainText('Too many wrong codes');
+  await expect(page.locator('.form-error')).toContainText('Too many wrong codes');
   await expect(page.getByLabel('Code sent to your email')).toHaveValue('');
 });

@@ -209,6 +209,44 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
     });
   });
 
+  // Public profile: non-sensitive fields only (no contact details, address, bio or evidence).
+  router.get('/professionals/:id', async (req, res) => {
+    const id = uuid.parse(req.params.id);
+    const {
+      rows: [r],
+    } = await pool.query(
+      `SELECT d.*, (SELECT json_agg(json_build_object('slug',s.slug,'label',s.label,'trade',s.trade) ORDER BY s.trade,s.label)
+        FROM onboarding.skills s WHERE s.slug=ANY(d.skills)) AS skill_info
+       FROM marketplace.professional_directory d WHERE d.owner=$1`,
+      [id],
+    );
+    if (!r) fail(404, 'not_found');
+    // Genuine reviews only: one per paid, closed booking.
+    const reviews = await pool.query(
+      `SELECT r.rating, r.comment, r.created_at, b.trade FROM marketplace.reviews r
+       JOIN marketplace.bookings b ON b.id=r.booking
+       WHERE r.professional=$1 AND b.status='Closed' AND b.payment_status='Paid'
+       ORDER BY r.created_at DESC LIMIT 10`,
+      [id],
+    );
+    res.json({
+      id: r.owner,
+      name: r.display_name,
+      initials: initials(r.display_name),
+      trades: [...new Set((r.skill_info ?? []).map((s: { trade: string }) => s.trade))],
+      skills: r.skill_info ?? [],
+      years: years(r.profile),
+      localityName: r.locality_name ?? null,
+      locality: r.locality ?? null,
+      radiusKm: r.radius_km ?? 8,
+      visitFeePaise: r.visit_fee_paise ?? 29900,
+      available: r.available ?? true,
+      jobsDone: r.jobs_done,
+      trust: trustOf(r.review_count, r.rating_sum),
+      reviews: reviews.rows.map((v) => ({ rating: v.rating, comment: v.comment, trade: v.trade, at: v.created_at })),
+    });
+  });
+
   // ---------- shared booking view ----------
   async function bookingsFor(where: string, args: unknown[], viewer: 'customer' | 'professional' | 'staff') {
     const { rows } = await pool.query(
