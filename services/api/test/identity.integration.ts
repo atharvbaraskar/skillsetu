@@ -217,6 +217,40 @@ test('isolated PostGIS identity lifecycle, authorization and reversible migratio
         (await req('/me', undefined, staffOrigin, staffCookie)).status,
         401,
       );
+      // Rate limits: anonymous traffic is counted per IP, signed-in traffic per account and IP,
+      // so a busy shared IP (a mobile carrier) does not lock out signed-in customers.
+      // A new key gives fresh throttle buckets; sessions are not keyed, so the login stays valid.
+      const limitedRouter = await identity({
+        pool,
+        key: randomBytes(32),
+        webOrigin,
+        staffOrigin,
+        secure: false,
+        delivery: { async send() {} },
+        limits: { anonymousPerMinute: 10, accountPerMinute: 10, ipCeilingPerMinute: 1000 },
+      });
+      const limitedServer = createApp(pool, limitedRouter).listen(0, '127.0.0.1');
+      await once(limitedServer, 'listening');
+      try {
+        const limitedAddr = limitedServer.address();
+        assert(limitedAddr && typeof limitedAddr !== 'string');
+        const me = (cookieHeader: string) =>
+          fetch('http://127.0.0.1:' + limitedAddr.port + '/api/v1/auth/me', {
+            headers: { origin: webOrigin, cookie: cookieHeader },
+          });
+        const signedIn = (await req('/login', { email, password: password + '!' })).headers
+          .get('set-cookie')!
+          .split(';')[0];
+        for (let i = 0; i < 10; i++) assert.equal((await me('')).status, 401);
+        assert.equal((await me('')).status, 429);
+        // A made-up session cookie finds no session and stays on the exhausted IP limit.
+        assert.equal((await me('skillsetu_session=' + randomUUID())).status, 429);
+        for (let i = 0; i < 10; i++) assert.equal((await me(signedIn)).status, 200);
+        assert.equal((await me(signedIn)).status, 429);
+      } finally {
+        limitedServer.closeAllConnections();
+        await new Promise<void>((resolve) => limitedServer.close(() => resolve()));
+      }
       for (let i = 0; i < 6; i++)
         await req('/challenge', { email, purpose: 'reset' });
       assert.equal(

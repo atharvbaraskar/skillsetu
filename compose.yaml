@@ -85,6 +85,9 @@ services:
       MAIL_FROM: ${MAIL_FROM:-}
       AI_ORIGIN: http://ai:8100
       DEV_MAILBOX: 'on'
+      RATE_LIMIT_ANON_PER_MINUTE: ${RATE_LIMIT_ANON_PER_MINUTE:-120}
+      RATE_LIMIT_ACCOUNT_PER_MINUTE: ${RATE_LIMIT_ACCOUNT_PER_MINUTE:-120}
+      RATE_LIMIT_IP_CEILING_PER_MINUTE: ${RATE_LIMIT_IP_CEILING_PER_MINUTE:-1200}
     tmpfs: [/tmp]
     build: {context: ., target: api}
     ports: ['127.0.0.1:4100:4100']
@@ -111,7 +114,12 @@ services:
       # Optional so the rest of the stack starts without it; scripts/init-demo.ps1 sets it.
       DEMO_STAFF_TOTP_SEED: ${DEMO_STAFF_TOTP_SEED:-}
   web:
-    build: {context: ., target: web}
+    build:
+      context: .
+      target: web
+      args:
+        SUPPORT_EMAIL: ${SUPPORT_EMAIL:-}
+        SUPPORT_PHONE: ${SUPPORT_PHONE:-}
     ports: ['127.0.0.1:3000:3000']
     healthcheck:
       test: ['CMD','node','-e',"fetch('http://127.0.0.1:3000/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]

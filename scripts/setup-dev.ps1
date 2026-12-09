@@ -51,6 +51,10 @@ Need ($LASTEXITCODE -eq 0) 'Demo seeding failed (see the message above).'
 
 Step 'Building the website and staff console'
 $env:NEXT_TELEMETRY_DISABLED = '1'
+# Public support contact shown on the Contact page; read at build time, empty means "coming soon".
+foreach ($line in Get-Content .env) {
+  if ($line -match '^(SUPPORT_EMAIL|SUPPORT_PHONE)=(.*)$') { Set-Item "env:$($Matches[1])" $Matches[2] }
+}
 $env:NODE_OPTIONS = '--max-old-space-size=1024'
 npm run build --workspace @skillsetu/web
 Need ($LASTEXITCODE -eq 0) 'Website build failed.'

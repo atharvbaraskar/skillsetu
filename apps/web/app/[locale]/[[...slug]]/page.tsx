@@ -6,6 +6,7 @@ import {Icon, type IconName} from '@skillsetu/ui/kit';
 import {describe, href, isLocale, locales, localized, pages, paths, site, trades, translator, type Locale} from '../../../content/catalog';
 import {HomeSearch, VerifiedPros} from '../../home-islands';
 import {iconFor} from '../../../content/trade-icons';
+import {SupportContact} from '../../support-contact';
 
 type Params = {params: Promise<{locale:string; slug?:string[]}>};
 export const dynamicParams = false;
@@ -125,6 +126,7 @@ export default async function PublicPage(props:Params) {
     <div className="article-body">
       {isPolicy && <p className="preview-flag"><Icon name="Info" size={13}/> {t('Preview policy · legal review pending','पूर्वावलोकन नीति · कानूनी समीक्षा बाकी','पूर्वावलोकन धोरण · कायदेशीर परीक्षण बाकी')}</p>}
       {page && <p>{localized(page.detail,locale)}</p>}
+      {path==='contact' && <SupportContact locale={locale}/>}
       {trade && <><h2>{t('What to note','क्या ध्यान दें','काय नोंदवावे')}</h2><p>{localized(trade.question,locale)}</p><h2>{t('Price guide','कीमत की जानकारी','किंमत मार्गदर्शक')}</h2><p>{t('Each professional shows a visit and inspection fee before you book. Any extra labour or parts are added as separate lines that you approve or decline. You pay after the job against the itemised bill.','बुकिंग से पहले हर पेशेवर विज़िट शुल्क दिखाता है। अतिरिक्त मज़दूरी या पुर्ज़े अलग पंक्तियों में जुड़ते हैं जिन्हें आप मंज़ूर या अस्वीकार करते हैं। काम के बाद मदवार बिल पर भुगतान होता है।','बुकिंगपूर्वी प्रत्येक व्यावसायिक भेट शुल्क दाखवतो. अतिरिक्त मजुरी किंवा सुटे भाग वेगळ्या ओळींमध्ये जोडले जातात, जे तुम्ही मंजूर किंवा नाकारता. कामानंतर तपशीलवार बिलानुसार पैसे दिले जातात.')}</p>
         <p><Link className="btn btn-primary" href={href(locale,'find')+'?trade='+trade.slug}>{t('Find a verified professional','सत्यापित पेशेवर खोजें','सत्यापित व्यावसायिक शोधा')} <Icon name="ArrowRight" size={16}/></Link></p></>}
       <div className="related-links">{(path==='help'?['contact','trust','refunds']:path==='contact'?['help','guides']:['services','help']).map(nav)}</div>

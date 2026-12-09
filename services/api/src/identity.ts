@@ -40,7 +40,11 @@ export interface IdentityConfig {
   webOrigin: string;
   staffOrigin: string;
   secure: boolean;
+  /** Requests per minute. Signed-in traffic is counted per account and IP, so many customers
+   * behind one mobile-carrier IP do not block each other; the IP ceiling still caps a single address. */
+  limits?: { anonymousPerMinute: number; accountPerMinute: number; ipCeilingPerMinute: number };
 }
+export const defaultLimits = { anonymousPerMinute: 120, accountPerMinute: 120, ipCeilingPerMinute: 1200 };
 class HttpError extends Error {
   constructor(
     readonly status: number,
@@ -65,6 +69,7 @@ async function limit(db: Db, key: string, max: number, seconds: number) {
 }
 export async function identity(config: IdentityConfig) {
   const { pool, key, delivery, webOrigin, staffOrigin, secure } = config;
+  const limits = config.limits ?? defaultLimits;
   if (webOrigin === staffOrigin || key.length !== 32)
     throw new Error('Invalid identity configuration');
   const router = express.Router();
@@ -87,6 +92,14 @@ export async function identity(config: IdentityConfig) {
       ?.split('=')[1];
     return tokenHash(value ?? '');
   };
+  /** The account behind a valid session cookie, or null. Random cookies find no session and stay on the IP limit. */
+  async function sessionAccount(req: Request): Promise<string | null> {
+    if (!req.headers.cookie?.includes(cookie(req) + '=')) return null;
+    const {
+      rows: [s],
+    } = await pool.query('SELECT account_id FROM sessions WHERE token_hash=$1 AND expires_at>now()', [sessionKey(req)]);
+    return s?.account_id ?? null;
+  }
   async function actor(req: Request) {
     const {
       rows: [a],
@@ -126,7 +139,12 @@ export async function identity(config: IdentityConfig) {
           ))
       )
         throw new HttpError(403, 'request_denied');
-      await limit(pool, tag(key, 'ip:' + req.socket.remoteAddress), 120, 60);
+      const ip = req.socket.remoteAddress ?? '';
+      const account = await sessionAccount(req);
+      if (account) {
+        await limit(pool, tag(key, 'account:' + account + '@' + ip), limits.accountPerMinute, 60);
+        await limit(pool, tag(key, 'ip-ceiling:' + ip), limits.ipCeilingPerMinute, 60);
+      } else await limit(pool, tag(key, 'ip:' + ip), limits.anonymousPerMinute, 60);
       next();
     },
     express.json({ limit: '8kb' }),

@@ -2,7 +2,7 @@ import { evidenceStore } from './evidence.ts';
 import { z } from 'zod';
 import { createApp } from './app.ts';
 import { database } from './database.ts';
-import { identity } from './identity.ts';
+import { defaultLimits, identity } from './identity.ts';
 import { localDelivery, peekLocalMailbox, routedDelivery, smtpDelivery } from './provider.ts';
 import { brainClient } from './brain.ts';
 
@@ -24,6 +24,9 @@ const env = z
     PGPASSWORD: z.string().min(32),
     AI_ORIGIN: z.url().default('http://127.0.0.1:8100'),
     DEV_MAILBOX: z.enum(['on', 'off']).default('off'),
+    RATE_LIMIT_ANON_PER_MINUTE: z.coerce.number().int().min(10).max(100000).default(defaultLimits.anonymousPerMinute),
+    RATE_LIMIT_ACCOUNT_PER_MINUTE: z.coerce.number().int().min(10).max(100000).default(defaultLimits.accountPerMinute),
+    RATE_LIMIT_IP_CEILING_PER_MINUTE: z.coerce.number().int().min(10).max(1000000).default(defaultLimits.ipCeilingPerMinute),
   })
   .refine((e) => e.OTP_PROVIDER !== 'smtp' || (Boolean(e.SMTP_HOST) && Boolean(e.MAIL_FROM)), { message: 'smtp_settings' })
   .safeParse(Object.fromEntries(Object.entries(process.env).filter(([, v]) => v !== ''))); // empty compose values count as unset
@@ -63,6 +66,11 @@ const auth = await identity({
   webOrigin: c.WEB_ORIGIN,
   staffOrigin: c.STAFF_ORIGIN,
   secure: false,
+  limits: {
+    anonymousPerMinute: c.RATE_LIMIT_ANON_PER_MINUTE,
+    accountPerMinute: c.RATE_LIMIT_ACCOUNT_PER_MINUTE,
+    ipCeilingPerMinute: c.RATE_LIMIT_IP_CEILING_PER_MINUTE,
+  },
 });
 const server = createApp(pool, auth).listen(c.PORT, c.HOST, () =>
   console.log(JSON.stringify({ event: 'api_started', port: c.PORT })),
