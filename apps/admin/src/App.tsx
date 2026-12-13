@@ -2,10 +2,11 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type F
 import { EmptyState, Icon, Modal, Skeleton, StatCard, StatusBadge, useConfirm, useToast, type IconName } from '@skillsetu/ui/kit';
 import { createApi, errorText, rupees, dateTime, type Api } from '@skillsetu/ui/api';
 import { Verification } from './Verification.tsx';
+import { Catalogue } from './Catalogue.tsx';
 
 const apiOrigin = (import.meta as unknown as { env: Record<string, string | undefined> }).env.VITE_API_ORIGIN ?? 'http://127.0.0.1:4100';
 interface Staff { id: string; role: string; display_name: string }
-type Tab = 'overview' | 'verification' | 'bookings' | 'reports' | 'professionals';
+type Tab = 'overview' | 'verification' | 'bookings' | 'reports' | 'professionals' | 'catalogue';
 interface Overview {
   customers: number; professionals: number; awaiting_review: number; approved: number; rejected: number;
   bookings: number; open_bookings: number; disputes: number; ai_requests: number; ai_corrections: number;
@@ -42,6 +43,7 @@ export function App() {
     ['bookings', 'Bookings', 'CalendarDays'],
     ['reports', 'Reports', 'Siren'],
     ['professionals', 'Professionals', 'Users'],
+    ['catalogue', 'Catalogue', 'Receipt'],
   ];
   return (
     <div className="app-shell">
@@ -86,6 +88,8 @@ export function App() {
           <Bookings api={api} role={staff.role} />
         ) : tab === 'reports' ? (
           <Reports api={api} role={staff.role} />
+        ) : tab === 'catalogue' ? (
+          <Catalogue api={api} role={staff.role} />
         ) : (
           <Professionals api={api} />
         )}
