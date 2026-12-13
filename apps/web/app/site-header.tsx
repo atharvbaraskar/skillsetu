@@ -116,7 +116,7 @@ function TabBar() {
   const href = (path: string) => '/' + locale + (path ? '/' + path : '');
   // [path, label, icon, other paths that count as this tab]
   type Tab = [string, string, IconName, string[]];
-  const help: Tab = ['help', t('Help', 'मदद', 'मदत'), 'CircleHelp', []];
+  const help: Tab = ['help', t('Help', 'मदद', 'मदत'), 'CircleHelp', ['help']];
   const tabs: Tab[] =
     account?.role === 'professional'
       ? [

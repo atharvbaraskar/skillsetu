@@ -172,7 +172,7 @@ export function tickets({ pool, actor, clock = Date.now }: { pool: pg.Pool; acto
       ? (await pool.query(
         `SELECT b.ref,b.status,b.trade,b.slot_start,b.payment_status,pa.display_name AS professional,ca.display_name AS customer,
            (SELECT json_agg(json_build_object('event',e.event,'at',e.created_at,'note',e.note) ORDER BY e.id) FROM marketplace.booking_events e WHERE e.booking=b.id) AS events
-         FROM marketplace.bookings b JOIN identity_v3.accounts pa ON pa.id=b.professional JOIN identity_v3.accounts ca ON ca.id=b.customer WHERE b.id=$1`,
+         FROM marketplace.bookings b LEFT JOIN identity_v3.accounts pa ON pa.id=b.professional JOIN identity_v3.accounts ca ON ca.id=b.customer WHERE b.id=$1`,
         [t.booking],
       )).rows[0]
       : null;

@@ -5,6 +5,7 @@ import { EmptyState, ErrorState, Icon, Skeleton, StatCard, StatusBadge, useConfi
 import { errorText, rupees } from '@skillsetu/ui/api';
 import { statusText, when } from '@skillsetu/ui/format';
 import { useSession } from './session';
+import { GetHelpButton } from './help-centre';
 import { BillTable, BookingMeta, Timeline, type Booking } from './booking-parts';
 import { ReportModal, TripCard } from './booking-care';
 import { AvailabilityEditor, OnlineCard } from './pro-availability';
@@ -236,6 +237,7 @@ function Jobs({ bookings, act, refresh }: { bookings: Booking[]; act: Act; refre
                 {b.status === 'Closed' && b.customerRated === false && <button className="btn btn-outline btn-small" onClick={() => setRate(b)}><Icon name="Star" size={14} /> {t('Rate this visit', 'इस विज़िट को रेटिंग दें', 'या भेटीला रेटिंग द्या')}</button>}
                 {b.rework?.status === 'Open' && <button className="btn btn-primary btn-small" onClick={() => setRework(b)}><Icon name="Wrench" size={14} /> {t('Answer rework request', 'दोबारा काम का जवाब दें', 'पुन्हा कामाला उत्तर द्या')}</button>}
                 {['Accepted', 'InProgress', 'Completed', 'Disputed'].includes(b.status) && <button className="btn btn-quiet btn-small sos-button" onClick={() => setReport(b)}><Icon name="Siren" size={14} /> {t('Report a problem / SOS', 'समस्या / SOS', 'अडचण / SOS')}</button>}
+                <GetHelpButton booking={{ id: b.id, ref: b.ref }} className="btn btn-quiet btn-small" />
               </div>
             </article>
           );

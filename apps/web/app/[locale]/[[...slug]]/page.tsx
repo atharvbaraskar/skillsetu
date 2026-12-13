@@ -130,6 +130,6 @@ export default async function PublicPage(props:Params) {
       {path==='contact' && <SupportContact locale={locale}/>}
       {trade && <><h2>{t('What to note','क्या ध्यान दें','काय नोंदवावे')}</h2><p>{localized(trade.question,locale)}</p><PriceCard trade={trade.slug}/>
         <p><Link className="btn btn-primary" href={href(locale,'find')+'?trade='+trade.slug}>{t('Find a verified professional','सत्यापित पेशेवर खोजें','सत्यापित व्यावसायिक शोधा')} <Icon name="ArrowRight" size={16}/></Link></p></>}
-      <div className="related-links">{(path==='help'?['contact','trust','refunds']:path==='contact'?['help','guides']:['services','help']).map(nav)}</div>
+      <div className="related-links">{(path==='contact'?['help','guides']:['services','help']).map(nav)}</div>
     </div></div></>;
 }

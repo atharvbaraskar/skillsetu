@@ -68,6 +68,8 @@ const STATUS = new Map<string, [string, string, string]>(Object.entries({
   Included: ['Included', 'शामिल', 'समाविष्ट'],
   Claimed: ['Awaiting review', 'समीक्षा बाकी', 'तपासणी बाकी'],
   Open: ['Open', 'खुला', 'उघडे'],
+  Acknowledged: ['Seen by support', 'सहायता ने देखा', 'सहाय्य टीमने पाहिले'],
+  WaitingForCustomer: ['Waiting for your reply', 'आपके जवाब की प्रतीक्षा', 'तुमच्या उत्तराची प्रतीक्षा'],
 } satisfies Record<string, [string, string, string]>));
 export function statusText(status: string, lang: Lang = 'en') {
   const words = STATUS.get(status);

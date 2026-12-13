@@ -1,6 +1,7 @@
 import {locales, type Locale} from '@skillsetu/i18n';
 import trades from './trades.json';
 import pages from './pages.json';
+import {fillRules, helpArticles} from './help';
 
 export {trades, pages, locales};
 export type {Locale};
@@ -13,11 +14,15 @@ export function translator(locale: Locale) {
 export function localized(words: string[], locale: Locale) {
   return words.at(locales.indexOf(locale)) ?? words[0];
 }
-export const paths = ['', 'services', ...trades.map(item => 'services/' + item.slug), ...pages.map(item => item.slug)];
+// The help centre has its own routes (app/[locale]/help); the catch-all serves the rest.
+export const paths = ['', 'services', ...trades.map(item => 'services/' + item.slug), ...pages.filter(item => item.slug !== 'help').map(item => item.slug)];
+export const helpPaths = ['help', ...helpArticles.map(a => 'help/' + a.slug)];
 export function describe(locale: Locale, path: string) {
   const t = translator(locale);
   const trade = trades.find(item => 'services/' + item.slug === path);
   const page = pages.find(item => item.slug === path);
+  const article = helpArticles.find(a => 'help/' + a.slug === path);
+  if (article) return {title: localized(article.title, locale), summary: fillRules(localized(article.summary, locale))};
   if (trade) return {title: localized(trade.name, locale), summary: localized(trade.scope, locale)};
   if (page) return {title: localized(page.title, locale), summary: localized(page.intro, locale)};
   if (path === 'services') return {title: t('Service directory','सेवा निर्देशिका','सेवा निर्देशिका'), summary: t('Explore eight repair trades.','आठ मरम्मत सेवाओं को जानें।','आठ दुरुस्ती सेवा जाणून घ्या.')};

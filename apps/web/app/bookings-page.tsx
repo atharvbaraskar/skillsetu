@@ -5,6 +5,7 @@ import { EmptyState, ErrorState, Icon, Modal, Skeleton, StatusBadge, useConfirm,
 import { errorText, rupees } from '@skillsetu/ui/api';
 import { statusText, when } from '@skillsetu/ui/format';
 import { useSession } from './session';
+import { GetHelpButton } from './help-centre';
 import { BillTable, BookingMeta, Timeline, type BillItem, type Booking } from './booking-parts';
 import { ReportModal, RescheduleModal, RetryModal, TripCard } from './booking-care';
 import { PolicyNotices, ReviewModal, ReworkModal } from './booking-policy';
@@ -162,6 +163,7 @@ export function CustomerBookings() {
                 })) void act(b, '/cancel', charge > 0 ? { acceptCharge: true } : {}, t('Booking cancelled.', 'बुकिंग रद्द।', 'बुकिंग रद्द.'));
               }}>{t('Cancel', 'रद्द करें', 'रद्द करा')}</button>}
               {['Requested', 'Accepted', 'InProgress', 'Completed', 'Disputed'].includes(b.status) && <button className="btn btn-quiet btn-small sos-button" onClick={() => setReport(b)}><Icon name="Siren" size={14} /> {t('Report a problem / SOS', 'समस्या / SOS', 'अडचण / SOS')}</button>}
+              <GetHelpButton booking={{ id: b.id, ref: b.ref }} className="btn btn-quiet btn-small" />
               {b.status === 'Closed' && !b.review && <button className="btn btn-primary btn-small" onClick={() => setReview(b)}>{t('Leave review', 'समीक्षा दें', 'अभिप्राय द्या')}</button>}
               {b.review?.editableUntil && Date.parse(b.review.editableUntil) > Date.now() && <button className="btn btn-outline btn-small" onClick={() => setReview(b)}>{t('Edit review', 'समीक्षा बदलें', 'अभिप्राय बदला')}</button>}
               {b.reworkUntil && <button className="btn btn-outline btn-small" onClick={() => setRework(b)}><Icon name="Wrench" size={14} /> {t('Request rework', 'दोबारा काम माँगें', 'पुन्हा काम मागा')}</button>}
