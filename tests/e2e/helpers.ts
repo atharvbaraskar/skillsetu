@@ -23,9 +23,14 @@ export async function register(page: Page, name = 'E2E Customer') {
 export async function signUpCustomer(page: Page, name = 'E2E Customer') {
   const email = await register(page, name);
   const box = page.getByRole('note', {name: 'Development mailbox'});
+  await expect(box).toContainText('Email code');
+  const emailCode = (await box.locator('strong').textContent())!.trim();
   await box.getByRole('button', {name: 'Fill code'}).click();
   await page.getByRole('button', {name: 'Verify', exact: true}).click();
+  await expect(page.getByText('Email verified. Now enter the code sent to your phone.')).toBeVisible();
   await expect(box).toContainText('Phone (SMS) code');
+  // Wait for the mailbox to show the new phone code, not the email code it showed before.
+  await expect(box.locator('strong')).not.toHaveText(emailCode);
   await box.getByRole('button', {name: 'Fill code'}).click();
   await page.getByRole('button', {name: 'Verify', exact: true}).click();
   await expect(page).toHaveURL(/\/en\/find$/);
@@ -144,9 +149,9 @@ export async function bookScheduled(page: Page, professional: string, trade: str
   throw new Error('No free slot found');
 }
 
-/** Cancels the signed-in customer's open (Requested/Accepted) bookings, e.g. left by a failed earlier run. */
+/** Cancels the signed-in customer's open (Requested/Accepted/Unassigned) bookings, e.g. left by a failed earlier run. */
 export async function cancelOpenBookings(page: Page) {
   const list = await apiCall(page, '/market/bookings');
   for (const b of (list.json?.bookings ?? []) as {id: string; status: string}[])
-    if (b.status === 'Requested' || b.status === 'Accepted') await apiCall(page, `/market/bookings/${b.id}/cancel`, {});
+    if (['Requested', 'Accepted', 'Unassigned'].includes(b.status)) await apiCall(page, `/market/bookings/${b.id}/cancel`, {});
 }

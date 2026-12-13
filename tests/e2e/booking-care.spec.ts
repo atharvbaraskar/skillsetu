@@ -1,4 +1,4 @@
-import {expect, test, type Page} from '@playwright/test';
+import {expect, test} from '@playwright/test';
 import {execFileSync} from 'node:child_process';
 import {existsSync} from 'node:fs';
 import {apiCall, bookScheduled, cancelOpenBookings, customer, demoLogin} from './helpers';
@@ -6,14 +6,6 @@ import {apiCall, bookScheduled, cancelOpenBookings, customer, demoLogin} from '.
 // Local demo professional Amit Kulkarni (carpenter). The test cancels its bookings at the end.
 const PRO = {id: '1fe5aac0-97e1-4a72-96c9-92476a6f583f', email: 'amit.kulkarni.demo@skillsetu.local', password: 'DemoWorker123!'};
 const STAFF_URL = process.env.E2E_STAFF_URL ?? 'http://127.0.0.1:5174';
-
-/** Formats an ISO time as the value of a datetime-local input in the browser's time zone. */
-const localValue = (page: Page, iso: string) =>
-  page.evaluate((iso) => {
-    const d = new Date(iso);
-    const p = (n: number) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
-  }, iso);
 
 test('customer reschedules, follows the simulated trip and reports a safety problem; staff sees it privately', async ({page, browser}, info) => {
   test.setTimeout(240000);
@@ -23,22 +15,27 @@ test('customer reschedules, follows the simulated trip and reports a safety prob
   const b = await bookScheduled(page, PRO.id, 'carpenter', 'Second visit used to test the slot guard');
   const bSlot = (await apiCall(page, '/market/bookings')).json.bookings.find((x: {id: string}) => x.id === b.id).slotStart as string;
 
-  // Reschedule onto the professional's other open slot is refused; a free slot works.
+  // The server refuses the professional's other booked window; the picker only offers free ones.
+  const aSlot = (await apiCall(page, '/market/bookings')).json.bookings.find((x: {id: string}) => x.id === a.id).slotStart as string;
+  const clash = await apiCall(page, `/market/bookings/${a.id}/reschedule`, {slot: new Date(bSlot).toISOString()});
+  expect(clash.status).toBe(409);
+  expect(clash.json.error).toBe('slot_taken');
   await page.goto('/en/bookings');
   const cardA = page.locator('.booking-card', {hasText: a.ref});
   await cardA.getByRole('button', {name: 'Reschedule'}).click();
-  let dialog = page.getByRole('dialog', {name: 'Reschedule visit'});
-  await dialog.getByLabel('New date and time').fill(await localValue(page, bSlot));
-  await dialog.getByRole('button', {name: 'Confirm new time'}).click();
-  await expect(dialog.locator('.form-error')).toContainText('already has a job at that time');
-  const free = new Date(Date.parse(bSlot) + 2 * 3600000).toISOString();
-  await dialog.getByLabel('New date and time').fill(await localValue(page, free));
+  const dialog = page.getByRole('dialog', {name: 'Reschedule visit'});
+  const times = dialog.getByRole('radiogroup', {name: 'Time'}).getByRole('radio');
+  await expect(times.first()).toBeVisible();
+  await times.first().click();
+  await expect(times.first()).toHaveAttribute('aria-checked', 'true');
   await dialog.getByRole('button', {name: 'Confirm new time'}).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByText(`Visit moved. ${a.ref} is now on the new time.`)).toBeVisible();
   const moved = (await apiCall(page, '/market/bookings')).json.bookings.find((x: {id: string}) => x.id === a.id);
-  expect(Date.parse(moved.slotStart)).toBe(Date.parse(free));
+  expect(Date.parse(moved.slotStart)).not.toBe(Date.parse(aSlot));
+  expect(Date.parse(moved.slotStart)).not.toBe(Date.parse(bSlot));
   expect(moved.events.map((e: {event: string}) => e.event)).toContain('Rescheduled');
+  const free = moved.slotStart as string;
 
   // Only the customer may reschedule.
   const pro = await (await browser.newContext({baseURL: test.info().project.use.baseURL})).newPage();
