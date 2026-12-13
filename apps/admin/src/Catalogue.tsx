@@ -35,6 +35,7 @@ export function Catalogue({ api, role }: { api: Api; role: string }) {
   const [trades, setTrades] = useState<Trade[] | null>(null);
   const [settings, setSettings] = useState<Setting[] | null>(null);
   const [audit, setAudit] = useState<Audit[]>([]);
+  const [names, setNames] = useState(new Map<string, string>());
   const [error, setError] = useState('');
   const [editing, setEditing] = useState<{ trade: string; service?: Service } | null>(null);
   const [band, setBand] = useState<Trade | null>(null);
@@ -46,8 +47,9 @@ export function Catalogue({ api, role }: { api: Api; role: string }) {
       api<{ trades: Trade[] }>('/market/staff/catalogue'),
       api<{ settings: Setting[] }>('/market/settings'),
       api<{ audit: Audit[] }>('/market/staff/catalogue/audit'),
+      api<{ trades: { slug: string; name: string }[] }>('/market/catalog'),
     ])
-      .then(([c, s, a]) => { setTrades(c.trades); setSettings(s.settings); setAudit(a.audit); })
+      .then(([c, s, a, n]) => { setTrades(c.trades); setSettings(s.settings); setAudit(a.audit); setNames(new Map(n.trades.map((x) => [x.slug, x.name]))); })
       .catch((e) => setError(errorText(e)));
   }, [api]);
   useEffect(() => {
@@ -72,7 +74,7 @@ export function Catalogue({ api, role }: { api: Api; role: string }) {
           {trades.map((t) => (
             <section className="table-panel u-mt-16" key={t.trade} aria-labelledby={'trade-' + t.trade}>
               <div className="panel-heading">
-                <h2 id={'trade-' + t.trade}>{t.trade}</h2>
+                <h2 id={'trade-' + t.trade}>{names.get(t.trade) ?? t.trade}</h2>
                 <div className="row-actions">
                   <span className="muted">Visit charge {rupees(t.visitMinPaise)}–{rupees(t.visitMaxPaise)}</span>
                   <button className="btn btn-outline btn-small" onClick={() => setBand(t)}>Edit band</button>
