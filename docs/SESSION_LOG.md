@@ -11,4 +11,6 @@ One line when a task starts and "done, commit <sha>" when it ends, so a crashed 
 | 2026-12-09 | 0 | 0.4 Trained comparator problem-ml-v1 and one blind run | feat/phase-0-stabilise | done: lexicon 0.867, ML 0.670, hybrid 0.889; hybrid not shipped (see AI_EVALUATION_REPORT) |
 | 2026-12-09 | P | P.1–P.3 Pattern study, code audit, PRODUCT_BLUEPRINT.md v0.1 | feat/phase-0-stabilise | done, waiting for approval; browser audit pass pending Docker |
 | 2026-12-10 | 0 | Database-backed checks after Docker restart | feat/phase-0-stabilise | done: integration 2/2, flow 14/14, stack e2e 24/24, axe 12 pages clean; public suite 3/5 (memory, see TEST_REPORT) |
-| 2026-12-10 | Q | Q1 consistency pass (formats, status chips, confirm dialogs, retry, tab bar, terminology, buttons) | feat/phase-q-core-product | in progress |
+| 2026-12-10 | Q | Q1 consistency pass (formats, status chips, confirm dialogs, retry, tab bar, terminology, buttons) | feat/phase-q-core-product | paused: laptop out of memory; WIP commit 8525641 |
+| 2026-12-13 | Q | Q1 resumed after restart: verify 8525641, tab bar, "professional", buttons, inline styles | feat/phase-q-core-product | done, commits 322bd9d 62df0e5 65084b8 506a8c5 0c1a970; typecheck, lint, unit 8+7, flow 14/14, stack e2e 23/24 then fixed (see TEST_REPORT) |
+| 2026-12-13 | Q | Q2 catalogue: migrations 008 settings, 009 bands and price cards, API, price card, admin editor | feat/phase-q-core-product | in progress: commits 93ca089 f135240 35fcefe; database tests pending |
