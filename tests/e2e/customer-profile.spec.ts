@@ -35,6 +35,8 @@ test('customer edits their name, saves and removes addresses, and picks a saved 
   await page.screenshot({path: info.outputPath('customer-profile.png'), fullPage: true});
 
   await page.getByRole('button', {name: 'Remove Office'}).click();
+  // Removing an address asks "Are you sure?" first.
+  await page.getByRole('dialog').getByRole('button', {name: 'Remove address'}).click();
   await expect(page.locator('.address-list li')).toHaveCount(1);
   await page.reload();
   await expect(page.locator('.address-list li')).toHaveCount(1);

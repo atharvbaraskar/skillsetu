@@ -121,6 +121,8 @@ test('customer reschedules, follows the simulated trip and reports a safety prob
     await expect(row).toContainText(`Booking ${a.ref}`);
     await staff.screenshot({path: info.outputPath('staff-reports.png'), fullPage: true});
     await row.getByRole('button', {name: 'Mark handled'}).click();
+    // Closing a report asks "Are you sure?" first.
+    await staff.getByRole('dialog').getByRole('button', {name: 'Mark handled'}).click();
     await expect(row.getByRole('button', {name: 'Mark handled'})).toHaveCount(0);
     await expect(row).toContainText('Closed');
     // Close test reports left open by earlier failed runs so the demo queue stays clean.
@@ -128,6 +130,7 @@ test('customer reschedules, follows the simulated trip and reports a safety prob
     while (await stale.count()) {
       const before = await stale.count();
       await stale.first().click();
+      await staff.getByRole('dialog').getByRole('button', {name: 'Mark handled'}).click();
       await expect(stale).toHaveCount(before - 1);
     }
   }
