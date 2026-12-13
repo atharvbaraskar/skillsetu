@@ -21,6 +21,9 @@ export const RULE_DEFAULTS: Record<string, number> = {
   dispute_resolution_hours: 72,
   offer_window_scheduled_minutes: 30,
   max_offers_per_booking: 3,
+  offer_window_asap_minutes: 10,
+  // Derived from platform_fee_paise.
+  platform_fee_rupees: 0,
 };
 
 export const helpTopics: { key: HelpArticle['topic']; title: T3 }[] = [

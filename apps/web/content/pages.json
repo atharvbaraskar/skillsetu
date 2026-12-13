@@ -30,9 +30,9 @@
       "ओळख आणि कौशल्य वेगवेगळे तपासले जाईल. प्रत्येक निर्णयाचे कारण परीक्षक नोंदवेल."
     ],
     "detail": [
-      "AI will flag evidence for inspection. A confirmed skill applies only to the task reviewed. Reputation will use completed work and genuine reviews.",
-      "एआई जाँच के संकेत देगा। पुष्टि केवल जाँचे गए कौशल की होगी। प्रतिष्ठा पूरे काम और वास्तविक समीक्षाओं पर आधारित होगी।",
-      "एआय तपासणीसाठी संकेत देईल. मान्यता तपासलेल्या कौशल्यापुरती असेल. प्रतिष्ठा पूर्ण कामे आणि खऱ्या अभिप्रायांवर ठरेल."
+      "Automated checks flag evidence for a reviewer; they never decide. A confirmed skill applies only to the task reviewed. Trust scores use completed work and genuine reviews, and new professionals start at a neutral score.",
+      "स्वचालित जाँच समीक्षक के लिए प्रमाण चिह्नित करती है; निर्णय नहीं लेती। पुष्ट कौशल केवल जाँचे गए काम पर लागू होता है। भरोसा अंक पूरे हुए काम और सच्ची समीक्षाओं से बनता है, और नए पेशेवर तटस्थ अंक से शुरू करते हैं।",
+      "स्वयंचलित तपासणी परीक्षकासाठी पुरावे चिन्हांकित करते; निर्णय घेत नाही. निश्चित कौशल्य फक्त तपासलेल्या कामाला लागू होते. विश्वास गुण पूर्ण कामे आणि खऱ्या अभिप्रायांवरून ठरतात, आणि नवीन व्यावसायिक तटस्थ गुणांपासून सुरू करतात."
     ]
   },
   {
@@ -48,9 +48,9 @@
       "तुमची कौशल्ये, भाषा, उपलब्ध वेळ आणि सेवाक्षेत्र यांची यादी करा."
     ],
     "detail": [
-      "Onboarding will open after secure accounts and private uploads are ready. Prepare a safe demonstration of one skill. Keep identity documents private.",
-      "सुरक्षित खाते और निजी अपलोड तैयार होने पर आवेदन खुलेंगे। एक कौशल का सुरक्षित प्रदर्शन तैयार करें। पहचान दस्तावेज़ निजी रखें।",
-      "सुरक्षित खाती आणि खासगी अपलोड तयार झाल्यावर अर्ज सुरू होतील. एका कौशल्याचे सुरक्षित प्रात्यक्षिक तयार करा. ओळखपत्रे खासगी ठेवा."
+      "Create a professional account, then apply with your identity, service area and a short practice video for each skill. Keep identity documents private: they are stored encrypted and never sent to an outside AI service.",
+      "पेशेवर खाता बनाएँ, फिर पहचान, सेवा क्षेत्र और हर कौशल के छोटे अभ्यास वीडियो के साथ आवेदन करें। पहचान दस्तावेज़ निजी रखें: वे एन्क्रिप्ट करके रखे जाते हैं और कभी बाहरी AI सेवा को नहीं भेजे जाते।",
+      "व्यावसायिक खाते तयार करा, मग ओळख, सेवा क्षेत्र आणि प्रत्येक कौशल्याच्या छोट्या सराव व्हिडिओसह अर्ज करा. ओळखपत्रे खाजगी ठेवा: ती एन्क्रिप्ट करून ठेवली जातात आणि कधीही बाहेरील AI सेवेला पाठवली जात नाहीत."
     ]
   },
   {
@@ -66,9 +66,9 @@
       "पुणे, महाराष्ट्र हे नियोजित पायलट शहर आहे. उपलब्धता परिसर, कौशल्य आणि व्यावसायिकाच्या वेळेवर ठरेल."
     ],
     "detail": [
-      "Browse all guides from any location. Booking and address lookup are not open yet.",
-      "कहीं से भी गाइड पढ़ें। बुकिंग और पता खोज अभी शुरू नहीं हुई है।",
-      "कोठूनही मार्गदर्शक वाचा. बुकिंग आणि पत्ता शोध अद्याप सुरू झालेले नाहीत."
+      "Pick your area from the location button in the header. Only professionals who serve your area and are free at the time you choose are offered.",
+      "हेडर में लोकेशन बटन से अपना इलाका चुनें। केवल वे पेशेवर दिखते हैं जो आपके इलाके में काम करते हैं और चुने समय पर खाली हैं।",
+      "हेडरमधील लोकेशन बटणातून तुमचा परिसर निवडा. तुमच्या परिसरात काम करणारे आणि निवडलेल्या वेळी मोकळे असलेले व्यावसायिकच दाखवले जातात."
     ]
   },
   {
@@ -97,14 +97,14 @@
       "संपर्क आणि मदत"
     ],
     "intro": [
-      "The public preview provides self-service guides. Support tickets will open with customer accounts.",
-      "सार्वजनिक पूर्वावलोकन में गाइड उपलब्ध हैं। खाते शुरू होने पर सहायता टिकट खुलेंगे।",
-      "सार्वजनिक पूर्वावलोकनात मार्गदर्शक उपलब्ध आहेत. खाती सुरू झाल्यावर मदत विनंत्या सुरू होतील."
+      "Most questions are answered in the help centre. For anything about a booking, open a help request and a person will reply.",
+      "ज़्यादातर प्रश्नों के जवाब सहायता केंद्र में हैं। किसी बुकिंग के बारे में सहायता अनुरोध खोलें, एक व्यक्ति जवाब देगा।",
+      "बहुतेक प्रश्नांची उत्तरे मदत केंद्रात आहेत. बुकिंगबद्दल काहीही असल्यास मदत विनंती उघडा, एक व्यक्ती उत्तर देईल."
     ],
     "detail": [
-      "For questions about booking, prices or verification, visit the help centre. Do not post private contact details or documents publicly.",
-      "बुकिंग, कीमत या जाँच के लिए सहायता केंद्र देखें। निजी संपर्क या दस्तावेज़ सार्वजनिक न करें।",
-      "बुकिंग, किंमत किंवा पडताळणीसाठी मदत केंद्र पहा. खासगी संपर्क किंवा कागदपत्रे सार्वजनिक करू नका."
+      "Support hours: 10 AM–6 PM, Monday to Saturday. Do not post private contact details or documents publicly.",
+      "सहायता समय: सुबह 10 से शाम 6, सोमवार से शनिवार। निजी संपर्क जानकारी या दस्तावेज़ सार्वजनिक रूप से न डालें।",
+      "सहाय्य वेळ: सकाळी 10 ते संध्याकाळी 6, सोमवार ते शनिवार. खाजगी संपर्क माहिती किंवा कागदपत्रे सार्वजनिकपणे टाकू नका."
     ]
   },
   {
@@ -151,9 +151,9 @@
       "गोपनीयता सूचना"
     ],
     "intro": [
-      "Guide search runs in your browser. Avoid entering names, phone numbers, addresses or ID details.",
-      "गाइड खोज आपके ब्राउज़र में होती है। नाम, फोन, पता या पहचान विवरण न डालें।",
-      "मार्गदर्शक शोध तुमच्या ब्राउझरमध्ये होतो. नाव, फोन, पत्ता किंवा ओळखपत्राचा तपशील लिहू नका."
+      "What SkillSetu collects, how it is protected, who sees it and how to ask for a copy or deletion.",
+      "SkillSetu क्या एकत्र करता है, इसे कैसे सुरक्षित रखता है, कौन देखता है, और प्रति या हटाने का अनुरोध कैसे करें।",
+      "SkillSetu काय गोळा करते, ती कशी सुरक्षित ठेवते, कोण पाहते आणि प्रत किंवा हटवण्याची विनंती कशी करावी."
     ],
     "detail": [
       "Private evidence uploads are unavailable in this preview. Before account launch the notice must identify the operator, contact, purposes, retention periods and rights process.",
@@ -169,14 +169,32 @@
       "वापराच्या अटी"
     ],
     "intro": [
-      "Use the preview to read about repair categories. A guide does not confirm a diagnosis or reserve a professional.",
-      "सेवा श्रेणियों की जानकारी के लिए गाइड पढ़ें। गाइड से निदान या बुकिंग की पुष्टि नहीं होती।",
-      "सेवा प्रकार समजण्यासाठी मार्गदर्शक वाचा. यामुळे निदान किंवा बुकिंग निश्चित होत नाही."
+      "The rules for using SkillSetu to book or to offer repair work during the Pune pilot.",
+      "पुणे पायलट के दौरान मरम्मत का काम बुक करने या देने के लिए SkillSetu उपयोग के नियम।",
+      "पुणे पायलटदरम्यान दुरुस्तीचे काम बुक करण्यासाठी किंवा देण्यासाठी SkillSetu वापरण्याचे नियम."
     ],
     "detail": [
       "Marketplace and partner terms require legal review before bookings open. No payment is collected here.",
       "बुकिंग से पहले बाज़ार और पेशेवर शर्तों की कानूनी समीक्षा होगी। यहाँ भुगतान नहीं लिया जाता।",
       "बुकिंगपूर्वी मंचाच्या आणि व्यावसायिकांच्या अटींचे कायदेशीर परीक्षण होईल. येथे पैसे घेतले जात नाहीत."
+    ]
+  },
+  {
+    "slug": "partner-terms",
+    "title": [
+      "Partner terms",
+      "पार्टनर शर्तें",
+      "भागीदार अटी"
+    ],
+    "intro": [
+      "The terms for professionals who offer work through SkillSetu: verification, prices, offers and conduct at the job.",
+      "SkillSetu के ज़रिए काम करने वाले पेशेवरों की शर्तें: सत्यापन, कीमतें, प्रस्ताव और काम पर व्यवहार।",
+      "SkillSetu मार्फत काम करणाऱ्या व्यावसायिकांच्या अटी: पडताळणी, किंमती, प्रस्ताव आणि कामावरील वर्तन."
+    ],
+    "detail": [
+      "",
+      "",
+      ""
     ]
   },
   {
@@ -187,9 +205,9 @@
       "रद्द करणे व परतावा"
     ],
     "intro": [
-      "The preview accepts no bookings or payments. There are no preview cancellation fees.",
-      "अभी बुकिंग या भुगतान नहीं लिए जाते। पूर्वावलोकन में रद्दीकरण शुल्क नहीं है।",
-      "सध्या बुकिंग किंवा पैसे घेतले जात नाहीत. पूर्वावलोकनात रद्द करण्याचे शुल्क नाही."
+      "When cancelling is free, when a visit charge applies, how payment and disputes work, and the free revisit.",
+      "रद्द करना कब मुफ़्त है, विज़िट शुल्क कब लगता है, भुगतान और विवाद कैसे होते हैं, और मुफ़्त दोबारा विज़िट।",
+      "रद्द करणे कधी मोफत आहे, भेट शुल्क कधी लागते, पेमेंट आणि तक्रारी कशा होतात, आणि मोफत पुन्हा भेट."
     ],
     "detail": [
       "Cancellation windows, refund eligibility and processing times will be published before paid services open.",
@@ -205,9 +223,9 @@
       "समुदाय मार्गदर्शक तत्त्वे"
     ],
     "intro": [
-      "Describe the work respectfully. Never share someone else’s address, identity documents or private video.",
-      "सम्मानपूर्वक काम बताएं। किसी का पता, दस्तावेज़ या निजी वीडियो साझा न करें।",
-      "काम आदराने समजावून सांगा. दुसऱ्यांचा पत्ता, ओळखपत्र किंवा खासगी व्हिडिओ शेअर करू नका."
+      "How customers and professionals treat each other on SkillSetu, and how reports are handled.",
+      "SkillSetu पर ग्राहक और पेशेवर एक-दूसरे से कैसे पेश आते हैं, और रिपोर्ट कैसे संभाली जाती हैं।",
+      "SkillSetu वर ग्राहक आणि व्यावसायिक एकमेकांशी कसे वागतात, आणि अहवाल कसे हाताळले जातात."
     ],
     "detail": [
       "Report concerns through support once tickets are available. A signal must be investigated by a person before action is taken.",
@@ -223,9 +241,9 @@
       "कुकी आणि साठवण"
     ],
     "intro": [
-      "Language is chosen by the page address. This preview sets no advertising or analytics cookies.",
-      "भाषा पेज के पते से चुनी जाती है। यह पूर्वावलोकन विज्ञापन या विश्लेषण कुकी नहीं लगाता।",
-      "पानाच्या पत्त्यावरून भाषा ठरते. हे पूर्वावलोकन जाहिरात किंवा विश्लेषण कुकी वापरत नाही."
+      "One sign-in cookie, your chosen area in this browser, and no advertising or analytics cookies.",
+      "एक साइन-इन कुकी, इस ब्राउज़र में आपका चुना इलाका, और कोई विज्ञापन या एनालिटिक्स कुकी नहीं।",
+      "एक साइन-इन कुकी, या ब्राउझरमध्ये तुम्ही निवडलेला परिसर, आणि जाहिरात किंवा अॅनालिटिक्स कुकीज नाहीत."
     ],
     "detail": [
       "The offline page can be cached on your device. Clear site data in browser settings to remove it.",

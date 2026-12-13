@@ -8,6 +8,9 @@ import {HomeSearch, VerifiedPros} from '../../home-islands';
 import {iconFor} from '../../../content/trade-icons';
 import {PriceCard} from '../../price-card';
 import {SupportContact} from '../../support-contact';
+import {legalDocs} from '../../../content/legal';
+import {RuleText} from '../../help-centre';
+import {day} from '@skillsetu/ui/format';
 
 type Params = {params: Promise<{locale:string; slug?:string[]}>};
 export const dynamicParams = false;
@@ -118,18 +121,19 @@ export default async function PublicPage(props:Params) {
   if (path==='how-it-works') return <>{ld}<HowItWorks locale={locale} title={title} summary={summary}/></>;
   const page=pages.find(p=>p.slug===path);
   const trade=trades.find(p=>'services/'+p.slug===path);
-  const isPolicy=['terms','privacy','refunds','cookies','community'].includes(path);
+  const legal=legalDocs.find(d=>d.slug===path);
   const nav=(key:string)=> <Link key={key} className="chip" href={href(locale,key)}>{describe(locale,key).title}</Link>;
   if (path==='services') return <>{ld}<div className="subpage"><div className="subpage-hero"><span className="section-kicker">{t('SERVICE DIRECTORY','सेवा निर्देशिका','सेवा निर्देशिका')}</span><h1>{title}</h1><p>{summary}</p></div><div className="u-mt-24"><TradeGrid locale={locale}/></div></div></>;
   return <>{ld}<div className="article-page">
     <Link className="back-link" href={trade?href(locale,'services'):href(locale)}><Icon name="ArrowLeft" size={15}/> {trade?t('All services','सभी सेवाएँ','सर्व सेवा'):'SkillSetu'}</Link>
     <div className="dashboard-heading"><div><span className="section-kicker">{trade?t('SERVICE GUIDE','सेवा गाइड','सेवा मार्गदर्शक'):t('SKILLSETU','स्किलसेतु','स्किलसेतू')}</span><h1>{title}</h1><p className="lead">{summary}</p></div>{trade&&<span className="trade-icon trade-0" style={{width:58,height:58}}><Icon name={iconFor(trade.slug)} size={28}/></span>}</div>
     <div className="article-body">
-      {isPolicy && <p className="preview-flag"><Icon name="Info" size={13}/> {t('Preview policy · legal review pending','पूर्वावलोकन नीति · कानूनी समीक्षा बाकी','पूर्वावलोकन धोरण · कायदेशीर परीक्षण बाकी')}</p>}
-      {page && <p>{localized(page.detail,locale)}</p>}
+      {legal && <p className="preview-flag"><Icon name="Info" size={13}/> {t('Draft for an academic project; not legal advice','एक शैक्षणिक प्रोजेक्ट का मसौदा; कानूनी सलाह नहीं','शैक्षणिक प्रकल्पाचा मसुदा; कायदेशीर सल्ला नाही')} · {t('Last updated','अंतिम अपडेट','शेवटचे अद्यतन')} {day(legal.updated+'T12:00:00+05:30',locale)}</p>}
+      {legal ? legal.sections.map(s=><section key={s.h[0]}><h2>{localized(s.h,locale)}</h2>{s.p.map(words=><p key={words[0]}><RuleText text={localized(words,locale)}/></p>)}</section>)
+        : page && <p>{localized(page.detail,locale)}</p>}
       {path==='contact' && <SupportContact locale={locale}/>}
       {trade && <><h2>{t('What to note','क्या ध्यान दें','काय नोंदवावे')}</h2><p>{localized(trade.question,locale)}</p><PriceCard trade={trade.slug}/>
         <p><Link className="btn btn-primary" href={href(locale,'find')+'?trade='+trade.slug}>{t('Find a verified professional','सत्यापित पेशेवर खोजें','सत्यापित व्यावसायिक शोधा')} <Icon name="ArrowRight" size={16}/></Link></p></>}
-      <div className="related-links">{(path==='contact'?['help','guides']:['services','help']).map(nav)}</div>
+      <div className="related-links">{(legal?legalDocs.map(d=>d.slug).filter(s=>s!==path):path==='contact'?['help','guides']:['services','help']).map(nav)}</div>
     </div></div></>;
 }

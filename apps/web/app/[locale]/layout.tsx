@@ -33,7 +33,7 @@ function SiteFooter({locale}: {locale: Locale}) {
       </div>
       <div className="footer-links">
         <Link href={href(locale,'find')}>{t('Find a professional','पेशेवर खोजें','व्यावसायिक शोधा')}</Link>
-        {['how-it-works','services','trust','professionals','coverage','help','contact','privacy','terms','refunds'].map(link)}
+        {['how-it-works','services','trust','professionals','coverage','help','contact','privacy','terms','partner-terms','refunds','community','cookies'].map(link)}
       </div>
       <div className="footer-note"><Icon name="ShieldCheck" size={17}/> {t('Built around trust, skill and transparency.','भरोसे, हुनर और पारदर्शिता पर आधारित।','विश्वास, कौशल्य आणि पारदर्शकतेवर आधारित.')}</div>
     </div>

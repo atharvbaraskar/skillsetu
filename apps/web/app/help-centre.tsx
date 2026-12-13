@@ -18,7 +18,13 @@ export function useRules() {
   const [rules, setRules] = useState(RULE_DEFAULTS);
   useEffect(() => {
     rulesOnce ??= api<{ settings: { key: string; value: unknown }[] }>('/market/settings')
-      .then((r) => ({ ...RULE_DEFAULTS, ...Object.fromEntries(r.settings.map((s) => [s.key, Number(s.value)]).filter(([, v]) => Number.isFinite(v))) }))
+      .then((r) => {
+        const live = new Map<string, number>();
+        for (const x of r.settings) if (Number.isFinite(Number(x.value))) live.set(x.key, Number(x.value));
+        const fee = live.get('platform_fee_paise');
+        if (fee !== undefined) live.set('platform_fee_rupees', fee / 100);
+        return { ...RULE_DEFAULTS, ...Object.fromEntries(live) };
+      })
       .catch(() => {
         rulesOnce = null;
         return RULE_DEFAULTS;
