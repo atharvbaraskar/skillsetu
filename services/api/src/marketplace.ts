@@ -11,6 +11,7 @@ import { tag } from './security.ts';
 import { visitFeeAllowed } from './catalogue.ts';
 import { availabilityOf, availableFor, createOffer, eligible, offerNext, rankedFor, setting } from './dispatch.ts';
 import { canTakeNow, freeAt, isWindowStart, windowStarts } from './availability.ts';
+import { cancelTerms, isLate, within } from './policies.ts';
 
 type Actor = { id: string; role: string; display_name: string };
 const fail = (status: number, reason: string): never => {
@@ -229,7 +230,7 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
     if (!r) fail(404, 'not_found');
     // Genuine reviews only: one per paid, closed booking.
     const reviews = await pool.query(
-      `SELECT r.rating, r.comment, r.created_at, b.trade FROM marketplace.reviews r
+      `SELECT r.rating, r.comment, r.created_at, b.trade FROM marketplace.published_reviews r
        JOIN marketplace.bookings b ON b.id=r.booking
        WHERE r.professional=$1 AND b.status='Closed' AND b.payment_status='Paid'
        ORDER BY r.created_at DESC LIMIT 10`,
@@ -260,7 +261,10 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
         l.lat AS job_lat, l.lng AS job_lng, pl.lat AS base_lat, pl.lng AS base_lng,
         (SELECT json_agg(json_build_object('id',i.id,'kind',i.kind,'label',i.label,'quantity',i.quantity,
           'unitPaise',i.unit_paise,'approval',i.approval) ORDER BY i.created_at) FROM marketplace.bill_items i WHERE i.booking=b.id) AS items,
-        (SELECT json_build_object('rating',r.rating,'comment',r.comment) FROM marketplace.reviews r WHERE r.booking=b.id) AS review,
+        (SELECT json_build_object('rating',r.rating,'comment',r.comment,'tags',r.tags,'createdAt',r.created_at,'editedAt',r.edited_at) FROM marketplace.reviews r WHERE r.booking=b.id) AS review,
+        EXISTS (SELECT 1 FROM marketplace.customer_ratings c WHERE c.booking=b.id) AS customer_rated,
+        (SELECT json_build_object('status',w.status,'note',w.note,'response',w.response,'createdAt',w.created_at) FROM marketplace.rework_claims w WHERE w.booking=b.id) AS rework,
+        (SELECT i.unit_paise FROM marketplace.bill_items i WHERE i.booking=b.id AND i.kind='visit' ORDER BY i.created_at LIMIT 1) AS visit_paise,
         (SELECT json_agg(json_build_object('event',e.event,'at',e.created_at,'note',e.note) ORDER BY e.id) FROM marketplace.booking_events e WHERE e.booking=b.id) AS events,
         (SELECT o.expires_at FROM marketplace.offers o WHERE o.booking=b.id AND o.status='Offered') AS offer_expires_at,
         (SELECT count(*) FROM marketplace.offers o WHERE o.booking=b.id AND o.round=b.dispatch_round)::int AS offers_made
@@ -272,9 +276,19 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
        WHERE ${where} ORDER BY b.created_at DESC LIMIT 100`,
       args,
     );
+    const [lateMin, noShowMin, confirmHours, reworkDays, editHours] = await Promise.all([
+      setting(pool, 'late_arrival_free_cancel_minutes', 30), setting(pool, 'no_show_minutes', 45), setting(pool, 'auto_complete_hours', 24),
+      setting(pool, 'rework_claim_days', 7), setting(pool, 'review_edit_hours', 48),
+    ]);
+    const now = clock();
+    const plus = (t: Date | string | null, hours: number) => (t ? new Date(new Date(t).getTime() + hours * 3600000).toISOString() : null);
     return rows.map((b) => {
       const items = (b.items ?? []) as { approval: string; quantity: number; unitPaise: number }[];
-      const total = items.filter((i) => ['Included', 'Approved'].includes(i.approval)).reduce((n, i) => n + i.quantity * i.unitPaise, 0);
+      // A cancelled booking owes nothing unless the customer cancelled after the professional set out (§7.4).
+      const total = b.status === 'Cancelled' ? (b.cancel_charge_paise ?? 0)
+        : items.filter((i) => ['Included', 'Approved'].includes(i.approval)).reduce((n, i) => n + i.quantity * i.unitPaise, 0);
+      // The professional sees the customer's review once it is published (§7.7).
+      const reviewPublished = !!b.review && (b.customer_rated || now >= new Date(b.review.createdAt).getTime() + 48 * 3600000);
       const addressVisible = viewer !== 'professional' || !['Requested', 'Declined', 'Unassigned', 'Cancelled'].includes(b.status);
       // Simulated tracking: travel time is estimated from the distance between the
       // professional's base area and the job area (city speed ~18 km/h + 5 min). No GPS.
@@ -311,7 +325,20 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
         offer: b.status === 'Requested' ? { expiresAt: b.offer_expires_at, made: b.offers_made } : null,
         customer: { name: viewer === 'professional' ? b.customer_name.split(' ')[0] : b.customer_name },
         items,
-        review: b.review,
+        review: b.review && (viewer !== 'professional' || reviewPublished)
+          ? { rating: b.review.rating, comment: b.review.comment, tags: b.review.tags ?? [], editableUntil: viewer === 'customer' ? plus(b.review.createdAt, editHours) : null }
+          : null,
+        customerRated: viewer === 'professional' ? b.customer_rated : undefined,
+        cancelTerms: viewer === 'customer' && ['Requested', 'Accepted', 'Unassigned'].includes(b.status)
+          ? cancelTerms({ ...b, visit_paise: b.visit_paise ?? 0 }, now, lateMin) : null,
+        late: isLate(b, now, lateMin),
+        noShow: isLate(b, now, noShowMin),
+        cancelChargePaise: b.cancel_charge_paise,
+        completedAt: b.completed_at,
+        confirmBy: b.status === 'Completed' ? plus(b.completed_at, confirmHours) : null,
+        cashReportedAt: b.cash_reported_at,
+        rework: b.rework,
+        reworkUntil: b.status === 'Closed' && !b.rework && within(b.closed_at, reworkDays * 24, now) ? plus(b.closed_at, reworkDays * 24) : null,
         events: b.events ?? [],
         startCode: viewer === 'customer' && b.status === 'Accepted' ? b.start_code : undefined,
         trip: { stage: tripStage, updatedAt: tripStage ? b.trip_updated_at : null, travelMinutes, etaAt, distanceKm: km === null ? null : Math.round(km * 10) / 10 },
@@ -331,7 +358,7 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
     const l = await locality(slugValue);
     return { lat: l!.lat, lng: l!.lng };
   }
-  const settable = ['start_code', 'payment_status', 'payment_method'] as const;
+  const settable = ['start_code', 'payment_status', 'payment_method', 'completed_at', 'confirmed_at', 'closed_at'] as const;
   async function move(id: string, owner: { column: 'customer' | 'professional'; id: string } | null, from: string[], to: string, actorId: string, event: string, note: string | null, set: Partial<Record<(typeof settable)[number], string>> = {}) {
     const args: unknown[] = [id, to, from];
     let ownerClause = '';
@@ -466,12 +493,52 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
     const a = await as(req, ['customer']);
     res.json({ bookings: await bookingsFor('b.customer=$1', [a.id], 'customer') });
   });
+  // Cancellation (§7.4): free until the professional sets out, and free whenever they are
+  // more than late_arrival_free_cancel_minutes late. After "On my way" the visit charge
+  // applies, and the customer must agree to it (acceptCharge) after seeing the amount.
   router.post('/bookings/:id/cancel', async (req, res) => {
     const a = await as(req, ['customer']);
-    const { reason } = z.strictObject({ reason: z.string().trim().max(300).optional() }).parse(req.body);
+    const { reason, acceptCharge } = z.strictObject({ reason: z.string().trim().max(300).optional(), acceptCharge: z.boolean().default(false) }).parse(req.body);
     const id = uuid.parse(req.params.id);
-    await move(id, { column: 'customer', id: a.id }, ['Requested', 'Accepted', 'Unassigned'], 'Cancelled', a.id, 'Cancelled by customer', reason ?? null);
-    await pool.query("UPDATE marketplace.offers SET status='Withdrawn',responded_at=$2 WHERE booking=$1 AND status='Offered'", [id, new Date(clock())]);
+    const now = clock();
+    const lateMin = await setting(pool, 'late_arrival_free_cancel_minutes', 30);
+    await transaction(pool, async (db) => {
+      const { rows: [b] } = await db.query(
+        `SELECT b.*, (SELECT i.unit_paise FROM marketplace.bill_items i WHERE i.booking=b.id AND i.kind='visit' ORDER BY i.created_at LIMIT 1) AS visit_paise
+         FROM marketplace.bookings b WHERE b.id=$1 AND b.customer=$2 AND b.status IN ('Requested','Accepted','Unassigned') FOR UPDATE`,
+        [id, a.id],
+      );
+      if (!b) fail(409, 'booking_state');
+      const terms = cancelTerms({ ...b, visit_paise: b.visit_paise ?? 0 }, now, lateMin);
+      if (terms.charge > 0 && !acceptCharge) fail(409, 'cancel_charge_applies');
+      await db.query('UPDATE marketplace.bookings SET status=$2,cancel_charge_paise=$3 WHERE id=$1', [id, 'Cancelled', terms.charge > 0 ? terms.charge : null]);
+      await db.query("UPDATE marketplace.offers SET status='Withdrawn',responded_at=$2 WHERE booking=$1 AND status='Offered'", [id, new Date(now)]);
+      await db.query('INSERT INTO marketplace.booking_events(booking,actor,event,note) VALUES($1,$2,$3,$4)', [id, a.id, 'Cancelled by customer', reason ?? null]);
+      if (terms.why === 'professional_late') {
+        await db.query("INSERT INTO marketplace.reliability_events(professional,booking,kind) VALUES($1,$2,'late') ON CONFLICT DO NOTHING", [b.professional, id]);
+        await db.query("INSERT INTO marketplace.booking_events(booking,actor,event) VALUES($1,NULL,'Free cancellation: professional late')", [id]);
+      } else if (terms.why === 'after_on_the_way') {
+        await db.query("INSERT INTO marketplace.booking_events(booking,actor,event,note) VALUES($1,NULL,'Visit charge applies',$2)", [id, String(terms.charge)]);
+      }
+    });
+    res.json((await bookingsFor('b.id=$1', [id], 'customer'))[0]);
+  });
+  // No-show (§7.4): the professional has not arrived no_show_minutes after the window start.
+  // The customer confirms it; the job becomes Unassigned (search again or cancel, both free).
+  router.post('/bookings/:id/no-show', async (req, res) => {
+    const a = await as(req, ['customer']);
+    z.strictObject({}).parse(req.body ?? {});
+    const id = uuid.parse(req.params.id);
+    const now = clock();
+    const minutes = await setting(pool, 'no_show_minutes', 45);
+    await transaction(pool, async (db) => {
+      const { rows: [b] } = await db.query("SELECT * FROM marketplace.bookings WHERE id=$1 AND customer=$2 AND status='Accepted' FOR UPDATE", [id, a.id]);
+      if (!b) fail(409, 'booking_state');
+      if (!isLate(b, now, minutes)) fail(409, 'too_early');
+      await db.query("INSERT INTO marketplace.reliability_events(professional,booking,kind) VALUES($1,$2,'no_show') ON CONFLICT DO NOTHING", [b.professional, id]);
+      await db.query("UPDATE marketplace.bookings SET status='Unassigned',start_code=NULL,trip_stage=NULL,trip_updated_at=NULL WHERE id=$1", [id]);
+      await db.query("INSERT INTO marketplace.booking_events(booking,actor,event) VALUES($1,$2,'Professional did not arrive')", [id, a.id]);
+    });
     res.json((await bookingsFor('b.id=$1', [id], 'customer'))[0]);
   });
   // Unassigned -> Requested: search again with best match, at the same or another time (§8.1).
@@ -486,7 +553,9 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
       if (!b || b.status !== 'Unassigned') fail(409, 'booking_state');
       const tradeSkills = (await db.query('SELECT slug FROM onboarding.skills WHERE trade=$1', [b.trade])).rows.map((r) => r.slug as string);
       const { rows: [place] } = await db.query('SELECT lat,lng FROM marketplace.localities WHERE slug=$1', [b.locality]);
-      const next = await eligible(db, { trade: b.trade, skills: b.skills, tradeSkills, lat: place?.lat ?? null, lng: place?.lng ?? null, mode: d.mode, slot: slot.getTime(), customer: a.id }, now);
+      // Whoever cancelled after accepting or did not arrive is not asked again for this job.
+      const dropped = (await db.query('SELECT professional FROM marketplace.reliability_events WHERE booking=$1', [id])).rows.map((r) => r.professional as string);
+      const next = await eligible(db, { trade: b.trade, skills: b.skills, tradeSkills, lat: place?.lat ?? null, lng: place?.lng ?? null, mode: d.mode, slot: slot.getTime(), customer: a.id, exclude: dropped }, now);
       for (const c of next) {
         await db.query('SAVEPOINT retry');
         try {
@@ -528,7 +597,20 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
     const id = uuid.parse(req.params.id);
     const pending = await pool.query("SELECT 1 FROM marketplace.bill_items WHERE booking=$1 AND approval='Pending'", [id]);
     if (pending.rowCount) fail(409, 'items_pending');
-    await move(id, { column: 'customer', id: a.id }, ['Completed'], 'Closed', a.id, method === 'cash' ? 'Paid in cash' : 'Paid (simulated UPI, no money moved)', null, { payment_status: 'Paid', payment_method: method });
+    const event = method === 'cash' ? 'Paid in cash' : 'Paid (simulated UPI, no money moved)';
+    // A visit charge after a late cancellation is paid without reopening the booking.
+    const charge = await pool.query(
+      `UPDATE marketplace.bookings SET payment_status='Paid',payment_method=$3,updated_at=now()
+       WHERE id=$1 AND customer=$2 AND status='Cancelled' AND cancel_charge_paise>0 AND payment_status='Unpaid' RETURNING id`,
+      [id, a.id, method],
+    );
+    if (charge.rowCount) {
+      await pool.query('INSERT INTO marketplace.booking_events(booking,actor,event) VALUES($1,$2,$3)', [id, a.id, event]);
+    } else {
+      const at = new Date(clock()).toISOString();
+      await move(id, { column: 'customer', id: a.id }, ['Completed', 'PaymentDue'], 'Closed', a.id, event, null, { payment_status: 'Paid', payment_method: method, closed_at: at });
+      await pool.query('UPDATE marketplace.bookings SET confirmed_at=coalesce(confirmed_at,$2) WHERE id=$1', [id, at]);
+    }
     res.json((await bookingsFor('b.id=$1', [id], 'customer'))[0]);
   });
   router.post('/bookings/:id/dispute', async (req, res) => {
@@ -538,15 +620,55 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
     await move(id, { column: 'customer', id: a.id }, ['Completed'], 'Disputed', a.id, 'Dispute raised', reason);
     res.json((await bookingsFor('b.id=$1', [id], 'customer'))[0]);
   });
+  // Ratings (§7.7): 2 or less needs a reason; the review can be edited for review_edit_hours.
+  const REVIEW_TAGS = ['late', 'quality', 'price', 'behaviour', 'cleanliness', 'incomplete'] as const;
+  const reviewBody = {
+    parse(body: unknown) {
+      const d = z.strictObject({ rating: z.number().int().min(1).max(5), comment: z.string().trim().max(600).default(''), tags: z.array(z.enum(REVIEW_TAGS)).max(6).default([]) }).parse(body);
+      if (d.rating <= 2 && !d.tags.length && d.comment.length < 5) fail(400, 'reason_required');
+      return d;
+    },
+  };
+  router.post('/bookings/:id/review/edit', async (req, res) => {
+    const a = await as(req, ['customer']);
+    const d = reviewBody.parse(req.body);
+    const id = uuid.parse(req.params.id);
+    const hours = await setting(pool, 'review_edit_hours', 48);
+    const r = await pool.query(
+      `UPDATE marketplace.reviews SET rating=$3,comment=$4,tags=$5,edited_at=$6
+       WHERE booking=$1 AND customer=$2 AND created_at >= $6::timestamptz - make_interval(hours => $7) RETURNING booking`,
+      [id, a.id, d.rating, d.comment, d.tags, new Date(clock()), hours],
+    );
+    if (!r.rowCount) fail(409, 'review_locked');
+    await pool.query("INSERT INTO marketplace.booking_events(booking,actor,event) VALUES($1,$2,'Review edited')", [id, a.id]);
+    res.json((await bookingsFor('b.id=$1', [id], 'customer'))[0]);
+  });
+  // Rework or warranty claim (§7.6): once per booking, within rework_claim_days of Closed.
+  router.post('/bookings/:id/rework', async (req, res) => {
+    const a = await as(req, ['customer']);
+    const { note } = z.strictObject({ note: z.string().trim().min(5).max(500) }).parse(req.body);
+    const id = uuid.parse(req.params.id);
+    const days = await setting(pool, 'rework_claim_days', 7);
+    const r = await pool.query(
+      `INSERT INTO marketplace.rework_claims(booking,customer,professional,note)
+       SELECT b.id,b.customer,b.professional,$3 FROM marketplace.bookings b
+       WHERE b.id=$1 AND b.customer=$2 AND b.status='Closed' AND b.closed_at >= $4::timestamptz - make_interval(days => $5)
+       ON CONFLICT (booking) DO NOTHING RETURNING booking`,
+      [id, a.id, note, new Date(clock()), days],
+    );
+    if (!r.rowCount) fail(409, 'rework_not_allowed');
+    await pool.query("INSERT INTO marketplace.booking_events(booking,actor,event) VALUES($1,$2,'Rework requested')", [id, a.id]);
+    res.json((await bookingsFor('b.id=$1', [id], 'customer'))[0]);
+  });
   router.post('/bookings/:id/review', async (req, res) => {
     const a = await as(req, ['customer']);
-    const d = z.strictObject({ rating: z.number().int().min(1).max(5), comment: z.string().trim().max(600).default('') }).parse(req.body);
+    const d = reviewBody.parse(req.body);
     const id = uuid.parse(req.params.id);
     const r = await pool.query(
-      `INSERT INTO marketplace.reviews(booking,customer,professional,rating,comment)
-       SELECT b.id,b.customer,b.professional,$3,$4 FROM marketplace.bookings b WHERE b.id=$1 AND b.customer=$2 AND b.status='Closed'
+      `INSERT INTO marketplace.reviews(booking,customer,professional,rating,comment,tags)
+       SELECT b.id,b.customer,b.professional,$3,$4,$5 FROM marketplace.bookings b WHERE b.id=$1 AND b.customer=$2 AND b.status='Closed'
        ON CONFLICT (booking) DO NOTHING RETURNING booking`,
-      [id, a.id, d.rating, d.comment],
+      [id, a.id, d.rating, d.comment, d.tags],
     );
     if (!r.rowCount) fail(409, 'review_not_allowed');
     await pool.query("INSERT INTO marketplace.booking_events(booking,actor,event) VALUES($1,$2,'Reviewed')", [id, a.id]);
@@ -730,10 +852,20 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
     ['Arrived at the address', 'arrived'],
     ['New job offer', 'new_booking'],
     ['No professional accepted in time', 'unassigned'],
+    ['Professional cancelled', 'pro_cancelled'],
+    ['Professional did not arrive', 'no_show'],
+    ['Visit charge applies', 'cancel_charge'],
+    ['Professional recorded cash received', 'cash_recorded'],
+    ['Auto-confirmed: payment due', 'payment_due'],
+    ['Auto-confirmed: cash recorded by the professional', 'auto_closed'],
+    ['Rework requested', 'rework'],
+    ['Rework accepted', 'rework_answered'],
+    ['Rework declined', 'rework_answered'],
+    ['Review edited', 'reviewed'],
   ]);
   // Shown only to the professional the job is offered to, or only to the customer.
   const PRO_ONLY = ['New job offer'];
-  const CUSTOMER_ONLY = ['No professional accepted in time'];
+  const CUSTOMER_ONLY = ['No professional accepted in time', 'Professional cancelled'];
   const notifyEvents = [...NOTIFY.keys()];
   // Static constants, quoted as SQL array literals (no user input).
   const sqlList = (xs: string[]) => `'{${xs.map((x) => `"${x}"`).join(',')}}'::text[]`;
@@ -910,7 +1042,7 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
   router.post('/pro/bookings/:id/:action', async (req, res) => {
     const a = await as(req, ['professional']);
     const id = uuid.parse(req.params.id);
-    const action = z.enum(['accept', 'decline', 'on-the-way', 'arrived', 'start', 'items', 'complete']).parse(req.params.action);
+    const action = z.enum(['accept', 'decline', 'on-the-way', 'arrived', 'start', 'items', 'complete', 'cancel', 'cash-received', 'rate-customer', 'rework']).parse(req.params.action);
     const owner = { column: 'professional' as const, id: a.id };
     if (action === 'accept' || action === 'decline') {
       const { reason } = action === 'decline' ? z.strictObject({ reason: z.string().trim().max(300).optional() }).parse(req.body ?? {}) : { reason: undefined };
@@ -970,8 +1102,54 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
       );
       if (!r.rowCount) fail(409, 'booking_state');
       await pool.query('INSERT INTO marketplace.booking_events(booking,actor,event,note) VALUES($1,$2,$3,$4)', [id, a.id, 'Extra work proposed', d.label]);
+    } else if (action === 'cancel') {
+      // Cancelling after accepting (§7.4): recorded for reliability (ops only) and the job is
+      // offered to the next best match at once; this professional is not asked again.
+      const { reason } = z.strictObject({ reason: z.string().trim().min(3).max(300) }).parse(req.body);
+      const now = clock();
+      await transaction(pool, async (db) => {
+        const { rows: [b] } = await db.query("SELECT id FROM marketplace.bookings WHERE id=$1 AND professional=$2 AND status='Accepted' FOR UPDATE", [id, a.id]);
+        if (!b) fail(409, 'booking_state');
+        await db.query("INSERT INTO marketplace.reliability_events(professional,booking,kind,note) VALUES($1,$2,'cancelled_after_accept',$3) ON CONFLICT DO NOTHING", [a.id, id, reason]);
+        await db.query(
+          `UPDATE marketplace.bookings SET status='Requested',start_code=NULL,start_attempts=0,trip_stage=NULL,trip_updated_at=NULL,
+           dispatch='best_match',dispatch_round=dispatch_round+1 WHERE id=$1`,
+          [id],
+        );
+        await db.query("INSERT INTO marketplace.booking_events(booking,actor,event) VALUES($1,$2,'Professional cancelled')", [id, a.id]);
+        await offerNext(db, id, now);
+      });
+      res.json({ id, status: 'Cancelled' });
+      return;
+    } else if (action === 'cash-received') {
+      // The professional records cash; the customer confirms it (or it auto-confirms after the window).
+      z.strictObject({}).parse(req.body ?? {});
+      const r = await pool.query(
+        "UPDATE marketplace.bookings SET cash_reported_at=$3,updated_at=now() WHERE id=$1 AND professional=$2 AND status IN ('Completed','PaymentDue') AND payment_status='Unpaid' AND cash_reported_at IS NULL RETURNING id",
+        [id, a.id, new Date(clock())],
+      );
+      if (!r.rowCount) fail(409, 'booking_state');
+      await pool.query("INSERT INTO marketplace.booking_events(booking,actor,event) VALUES($1,$2,'Professional recorded cash received')", [id, a.id]);
+    } else if (action === 'rate-customer') {
+      // Private, for operations only. Rating also publishes the customer's review (§7.7).
+      const d = z.strictObject({ rating: z.number().int().min(1).max(5), note: z.string().trim().max(300).default('') }).parse(req.body);
+      const r = await pool.query(
+        `INSERT INTO marketplace.customer_ratings(booking,professional,customer,rating,note)
+         SELECT b.id,b.professional,b.customer,$3,$4 FROM marketplace.bookings b WHERE b.id=$1 AND b.professional=$2 AND b.status='Closed'
+         ON CONFLICT (booking) DO NOTHING RETURNING booking`,
+        [id, a.id, d.rating, d.note],
+      );
+      if (!r.rowCount) fail(409, 'review_not_allowed');
+    } else if (action === 'rework') {
+      const d = z.strictObject({ decision: z.enum(['Accepted', 'Declined']), response: z.string().trim().min(3).max(500) }).parse(req.body);
+      const r = await pool.query(
+        "UPDATE marketplace.rework_claims SET status=$3,response=$4,updated_at=now() WHERE booking=$1 AND professional=$2 AND status='Open' RETURNING booking",
+        [id, a.id, d.decision, d.response],
+      );
+      if (!r.rowCount) fail(409, 'booking_state');
+      await pool.query('INSERT INTO marketplace.booking_events(booking,actor,event,note) VALUES($1,$2,$3,$4)', [id, a.id, d.decision === 'Accepted' ? 'Rework accepted' : 'Rework declined', d.response]);
     } else {
-      await move(id, owner, ['InProgress'], 'Completed', a.id, 'Work completed', null);
+      await move(id, owner, ['InProgress'], 'Completed', a.id, 'Work completed', null, { completed_at: new Date(clock()).toISOString() });
     }
     res.json((await bookingsFor('b.id=$1', [id], 'professional'))[0]);
   });
@@ -1040,7 +1218,7 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
     const a = await as(req, ['super_admin', 'support']);
     const { reason } = z.strictObject({ reason: z.string().trim().min(5).max(500) }).parse(req.body);
     const id = uuid.parse(req.params.id);
-    await move(id, null, ['Disputed'], 'Closed', a.id, 'Dispute resolved by staff', reason);
+    await move(id, null, ['Disputed'], 'Closed', a.id, 'Dispute resolved by staff', reason, { closed_at: new Date(clock()).toISOString() });
     res.json((await bookingsFor('b.id=$1', [id], 'staff'))[0]);
   });
 

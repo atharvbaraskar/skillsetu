@@ -117,13 +117,15 @@ export async function offerNext(db: pg.PoolClient, bookingId: string, now: numbe
   const { rows: live } = await db.query("SELECT 1 FROM marketplace.offers WHERE booking=$1 AND status='Offered'", [bookingId]);
   if (live.length) return 'unchanged';
   const { rows: tried } = await db.query('SELECT professional FROM marketplace.offers WHERE booking=$1 AND round=$2', [bookingId, b.dispatch_round]);
+  // Whoever cancelled after accepting, or did not arrive, is never offered this job again.
+  const { rows: dropped } = await db.query('SELECT professional FROM marketplace.reliability_events WHERE booking=$1', [bookingId]);
   const max = b.dispatch === 'best_match' ? await setting(db, 'max_offers_per_booking', 3) : 1;
   if (tried.length < max) {
     const tradeSkills = (await db.query('SELECT slug FROM onboarding.skills WHERE trade=$1', [b.trade])).rows.map((r) => r.slug as string);
     const { rows: [place] } = await db.query('SELECT lat,lng FROM marketplace.localities WHERE slug=$1', [b.locality]);
     const next = await eligible(db, {
       trade: b.trade, skills: b.skills, tradeSkills, lat: place?.lat ?? null, lng: place?.lng ?? null,
-      mode: b.mode, slot: ms(b.slot_start), customer: b.customer, exclude: tried.map((r) => r.professional),
+      mode: b.mode, slot: ms(b.slot_start), customer: b.customer, exclude: [...tried, ...dropped].map((r) => r.professional),
     }, now);
     for (const c of next) {
       await db.query('SAVEPOINT reassign');

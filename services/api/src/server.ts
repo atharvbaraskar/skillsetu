@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { createApp } from './app.ts';
 import { database, transaction } from './database.ts';
 import { tick } from './dispatch.ts';
+import { settle } from './policies.ts';
 import { defaultLimits, identity } from './identity.ts';
 import { localDelivery, peekLocalMailbox, routedDelivery, smtpDelivery } from './provider.ts';
 import { brainClient } from './brain.ts';
@@ -95,6 +96,8 @@ const dispatcher = setInterval(async () => {
   try {
     const moved = await tick(pool, Date.now(), transaction);
     if (moved) console.info(JSON.stringify({ event: 'dispatch_tick', moved }));
+    const settled = await settle(pool, Date.now(), transaction);
+    if (settled) console.info(JSON.stringify({ event: 'auto_confirm_tick', settled }));
   } catch {
     console.error(JSON.stringify({ event: 'dispatch_failed' }));
   } finally {
