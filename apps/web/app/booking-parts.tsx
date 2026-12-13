@@ -44,6 +44,8 @@ export interface Booking {
   rework: { status: 'Open' | 'Accepted' | 'Declined' | 'Done'; note: string; response: string | null; createdAt: string } | null;
   reworkUntil: string | null;
   customerRated?: boolean;
+  absentAt?: string | null;
+  absentCancelAt?: string | null;
   events: { event: string; at: string; note: string | null }[];
   startCode?: string;
   /** Simulated trip progress (no GPS): stage tapped by the professional, travel estimated from area distance. */

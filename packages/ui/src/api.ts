@@ -53,6 +53,7 @@ const messages: Record<string, string> = {
   reason_required: 'For a rating of 2 or less, pick a reason or write a few words.',
   review_locked: 'Reviews can be edited only for 48 hours.',
   rework_not_allowed: 'Rework can be requested once, within 7 days of the job closing.',
+  already_reported: 'This has already been reported.',
   hold_expired: 'The time we held for you has ended. Choose the time again.',
   no_professional_available: 'No verified professional is free at that time. Choose another time or area.',
   professional_offline: 'This professional is not online for an immediate visit. Choose a time instead.',

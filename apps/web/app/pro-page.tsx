@@ -225,6 +225,25 @@ function Jobs({ bookings, act, refresh }: { bookings: Booking[]; act: Act; refre
                     }}>{t('Decline', 'मना करें', 'नाकारा')}</button>
                   </>
                 )}
+                {b.status === 'Accepted' && b.trip?.stage === 'Arrived' && !b.absentAt && <button className="btn btn-outline btn-small" onClick={async () => {
+                  if (await confirm({
+                    title: t('Customer not available?', 'ग्राहक उपलब्ध नहीं?', 'ग्राहक उपलब्ध नाही?'),
+                    body: t('We tell the customer you are at the door and open a support request. Wait 15 minutes; then you may cancel. Support decides whether the visit charge applies.', 'हम ग्राहक को बताएँगे कि आप दरवाज़े पर हैं और सहायता अनुरोध खोलेंगे। 15 मिनट रुकें; फिर आप रद्द कर सकते हैं। विज़िट शुल्क लगेगा या नहीं, यह सहायता टीम तय करेगी।', 'आम्ही ग्राहकाला सांगू की तुम्ही दारात आहात आणि सहाय्य विनंती उघडू. 15 मिनिटे थांबा; मग तुम्ही रद्द करू शकता. भेट शुल्क लागेल की नाही हे सहाय्य टीम ठरवेल.'),
+                    confirm: t('Report it', 'बताएँ', 'कळवा'),
+                    cancel: t('Go back', 'वापस जाएँ', 'मागे जा'),
+                  })) void act(b, 'customer-absent', {}, t('Reported. The customer has been told you are at the door.', 'बता दिया। ग्राहक को सूचना दी गई कि आप दरवाज़े पर हैं।', 'कळवले. तुम्ही दारात असल्याचे ग्राहकाला सांगितले.'));
+                }}><Icon name="UserRound" size={14} /> {t('Customer not available', 'ग्राहक उपलब्ध नहीं', 'ग्राहक उपलब्ध नाही')}</button>}
+                {b.status === 'Accepted' && b.absentCancelAt && (Date.now() >= new Date(b.absentCancelAt).getTime()
+                  ? <button className="btn btn-danger btn-small" onClick={async () => {
+                      if (await confirm({
+                        title: t('Cancel: customer not available?', 'रद्द करें: ग्राहक उपलब्ध नहीं?', 'रद्द करा: ग्राहक उपलब्ध नाही?'),
+                        body: t('The job is cancelled without a charge for now. Support reviews your request and decides about the visit charge. This does not lower your trust score.', 'काम अभी बिना शुल्क रद्द होगा। सहायता टीम आपका अनुरोध देखकर विज़िट शुल्क तय करेगी। इससे आपका भरोसा अंक नहीं घटता।', 'काम सध्या शुल्काशिवाय रद्द होईल. सहाय्य टीम तुमची विनंती पाहून भेट शुल्क ठरवेल. याने तुमचे विश्वास गुण कमी होत नाहीत.'),
+                        confirm: t('Cancel the job', 'काम रद्द करें', 'काम रद्द करा'),
+                        cancel: t('Keep waiting', 'इंतज़ार करें', 'वाट पाहा'),
+                        danger: true,
+                      })) void act(b, 'absent-cancel', {}, t('Job cancelled. Support will follow up on your help request.', 'काम रद्द। सहायता टीम आपके अनुरोध पर संपर्क करेगी।', 'काम रद्द. सहाय्य टीम तुमच्या विनंतीवर पाठपुरावा करेल.'));
+                    }}>{t('Cancel: customer not available', 'रद्द करें: ग्राहक उपलब्ध नहीं', 'रद्द करा: ग्राहक उपलब्ध नाही')}</button>
+                  : <p className="fine-print"><Icon name="Timer" size={12} /> {t(`Customer not available reported. If they still do not answer, you can cancel from ${when(b.absentCancelAt, locale)}.`, `ग्राहक उपलब्ध नहीं, यह बताया गया। अगर वे फिर भी जवाब न दें तो आप ${when(b.absentCancelAt, locale)} से रद्द कर सकते हैं।`, `ग्राहक उपलब्ध नाही असे कळवले. तरीही उत्तर न मिळाल्यास तुम्ही ${when(b.absentCancelAt, locale)} पासून रद्द करू शकता.`)}</p>)}
                 {b.status === 'Accepted' && <button className="btn btn-danger btn-small" onClick={() => setCancelJob(b)}>{t('Cancel job', 'काम रद्द करें', 'काम रद्द करा')}</button>}
                 {['Completed', 'PaymentDue'].includes(b.status) && b.paymentStatus !== 'Paid' && !b.cashReportedAt && <button className="btn btn-outline btn-small" onClick={async () => {
                   if (await confirm({

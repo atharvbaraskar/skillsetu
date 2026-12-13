@@ -55,10 +55,10 @@ async function insertTicket(
 }
 
 /** Opens one system help request per booking and reason (idempotent). */
-export async function openSystemTicket(db: Db, t: { booking: string; owner: string; category: 'payment_due' | 'rework' | 'customer_absent'; subject: string; body: string; now: number }) {
+export async function openSystemTicket(db: Db, t: { booking: string; owner: string; ownerRole?: 'customer' | 'professional'; category: 'payment_due' | 'rework' | 'customer_absent'; subject: string; body: string; now: number }) {
   const open = await db.query("SELECT 1 FROM marketplace.tickets WHERE booking=$1 AND category=$2 AND source='system'", [t.booking, t.category]);
   if (open.rowCount) return null;
-  return insertTicket(db, { ...t, ownerRole: 'customer', source: 'system', urgent: false, author: null });
+  return insertTicket(db, { ...t, ownerRole: t.ownerRole ?? 'customer', source: 'system', urgent: false, author: null });
 }
 
 export function tickets({ pool, actor, clock = Date.now }: { pool: pg.Pool; actor: (req: Request) => Promise<Actor>; clock?: () => number }) {

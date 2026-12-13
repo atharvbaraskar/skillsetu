@@ -144,6 +144,36 @@ test('help requests: privacy, due times, states, support queue and system reques
     const after = (await cust.call('/tickets')).body.tickets.filter((t: { source: string }) => t.source === 'system').map((t: { category: string }) => t.category).sort();
     assert.deepEqual(after, ['payment_due', 'rework']);
 
+    // Customer not available (§7): only after arriving and once the window has started; one
+    // request for the professional; cancel after the wait with no automatic charge or penalty.
+    const visit = await cust.call('/bookings', { trade: 'mason', problem: 'Wall needs patching', address: 'Synthetic test address', locality: 'kothrud', mode: 'scheduled', dispatch: 'chosen', professional: pro.id, slot: new Date(windowStarts(now)[5]!).toISOString(), idempotencyKey: randomUUID() });
+    assert.equal(visit.status, 201);
+    const visitId = visit.body.id as string;
+    assert.equal((await pro.call(`/pro/bookings/${visitId}/accept`, {})).status, 200);
+    assert.equal((await pro.call(`/pro/bookings/${visitId}/customer-absent`, {})).body.error, 'booking_state');
+    await pro.call(`/pro/bookings/${visitId}/on-the-way`, {});
+    await pro.call(`/pro/bookings/${visitId}/arrived`, {});
+    assert.equal((await pro.call(`/pro/bookings/${visitId}/customer-absent`, {})).body.error, 'too_early');
+    now = new Date(visit.body.slotStart).getTime() + 5 * 60000;
+    const absent = await pro.call(`/pro/bookings/${visitId}/customer-absent`, {});
+    assert.equal(absent.status, 200);
+    assert.ok(absent.body.absentAt && absent.body.absentCancelAt);
+    assert.equal((await pro.call(`/pro/bookings/${visitId}/customer-absent`, {})).body.error, 'already_reported');
+    const proSys = (await pro.call('/tickets')).body.tickets.filter((t: { category: string }) => t.category === 'customer_absent');
+    assert.equal(proSys.length, 1);
+    assert.equal(proSys[0].source, 'system');
+    assert.ok(!(await cust.call('/tickets')).body.tickets.some((t: { category: string }) => t.category === 'customer_absent'));
+    assert.equal((await pro.call(`/pro/bookings/${visitId}/absent-cancel`, {})).body.error, 'too_early');
+    now += 16 * 60000;
+    const gone = await pro.call(`/pro/bookings/${visitId}/absent-cancel`, {});
+    assert.equal(gone.status, 200);
+    assert.equal(gone.body.status, 'Cancelled');
+    const { rows: [after2] } = await admin.query('SELECT cancel_charge_paise FROM marketplace.bookings WHERE id=$1', [visitId]);
+    assert.equal(after2.cancel_charge_paise, null);
+    assert.equal((await admin.query('SELECT 1 FROM marketplace.reliability_events WHERE booking=$1', [visitId])).rowCount, 0);
+    const thread = (await pro.call(`/tickets/${proSys[0].id}`)).body.messages.map((m: { role: string }) => m.role);
+    assert.deepEqual(thread, ['system', 'system']);
+
     // Privileges: the app cannot delete requests or rewrite messages.
     await assert.rejects(pool.query('DELETE FROM marketplace.tickets'));
     await assert.rejects(pool.query("UPDATE marketplace.ticket_messages SET body='x'"));
