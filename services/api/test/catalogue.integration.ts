@@ -60,7 +60,7 @@ test('catalogue, price cards and settings: public read, super-admin edits with a
     assert.equal(cat.platformFeePaise, 0);
     assert.equal(cat.basis, 'indicative_pilot');
     const plumber = cat.trades.find((t: { trade: string }) => t.trade === 'plumber');
-    assert.deepEqual([plumber.visitMinPaise, plumber.visitMaxPaise], [14900, 29900]);
+    assert.deepEqual([plumber.visitMinPaise, plumber.visitMaxPaise], [14900, 34900]);
     assert(plumber.services.length >= 3);
     for (const t of cat.trades)
       for (const s of t.services) {

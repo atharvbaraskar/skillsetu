@@ -49,13 +49,13 @@ CREATE INDEX IF NOT EXISTS catalogue_audit_entity ON marketplace.catalogue_audit
 
 INSERT INTO marketplace.trade_fees (trade, visit_min_paise, visit_max_paise) VALUES
   ('electrician', 14900, 29900),
-  ('plumber', 14900, 29900),
+  ('plumber', 14900, 34900),
   ('carpenter', 14900, 29900),
   ('painter', 19900, 39900),
-  ('ac-technician', 19900, 39900),
+  ('ac-technician', 19900, 49900),
   ('appliance-technician', 19900, 34900),
   ('mechanic', 14900, 29900),
-  ('mason', 19900, 39900)
+  ('mason', 19900, 49900)
 ON CONFLICT (trade) DO NOTHING;
 
 INSERT INTO marketplace.services (slug, trade, name_en, name_hi, name_mr, price_kind, labour_paise, min_labour_paise, typical_minutes, sort) VALUES
