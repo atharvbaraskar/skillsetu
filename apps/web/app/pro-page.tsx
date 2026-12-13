@@ -171,7 +171,7 @@ function Jobs({ bookings, act }: { bookings: Booking[]; act: Act }) {
                 {b.status === 'Accepted' && b.trip?.stage === 'OnTheWay' && <div className="row-actions u-mt-12"><button className="btn btn-outline btn-small" type="button" onClick={() => act(b, 'arrived', {}, t('The customer can see that you have arrived.', 'ग्राहक देख सकते हैं कि आप पहुँच गए हैं।', 'तुम्ही पोहोचलात हे ग्राहकाला दिसते.'))}><Icon name="MapPin" size={14} /> {t('Arrived', 'पहुँच गया', 'पोहोचलो')}</button></div>}
                 {b.status === 'Accepted' && (
                   <form className="row-actions u-mt-12" onSubmit={(e) => { e.preventDefault(); void act(b, 'start', { code: codes[b.id] ?? '' }, t('Start code verified. Job in progress.', 'कोड सही है। काम शुरू।', 'कोड बरोबर. काम सुरू.')); }}>
-                    <input className="otp-input field field-code" inputMode="numeric" pattern="\d{4}" maxLength={4} required placeholder="0000" aria-label={t('Customer start code', 'ग्राहक का स्टार्ट कोड', 'ग्राहकाचा स्टार्ट कोड')} value={codes[b.id] ?? ''} onChange={(e) => setCodes((c) => ({ ...c, [b.id]: e.target.value.replace(/\D/g, '') }))} />
+                    <input className="otp-input input-sm input-code" inputMode="numeric" pattern="\d{4}" maxLength={4} required placeholder="0000" aria-label={t('Customer start code', 'ग्राहक का स्टार्ट कोड', 'ग्राहकाचा स्टार्ट कोड')} value={codes[b.id] ?? ''} onChange={(e) => setCodes((c) => ({ ...c, [b.id]: e.target.value.replace(/\D/g, '') }))} />
                     <button className="btn btn-primary btn-small" type="submit"><Icon name="KeyRound" size={14} /> {t('Start job', 'काम शुरू करें', 'काम सुरू करा')}</button>
                   </form>
                 )}
@@ -183,7 +183,7 @@ function Jobs({ bookings, act }: { bookings: Booking[]; act: Act }) {
                       <input placeholder={t('e.g. Replace capacitor', 'जैसे, कैपेसिटर बदलना', 'उदा. कॅपॅसिटर बदलणे')} value={draft.label} onChange={(e) => setItem((m) => ({ ...m, [b.id]: { ...draft, label: e.target.value } }))} minLength={2} maxLength={120} required aria-label={t('Item', 'काम या पुर्ज़ा', 'काम किंवा सुटा भाग')} />
                       <input type="number" min={1} max={100} value={draft.quantity} onChange={(e) => setItem((m) => ({ ...m, [b.id]: { ...draft, quantity: e.target.value } }))} required aria-label={t('Quantity', 'मात्रा', 'नग')} />
                       <input type="number" min={0} step="1" placeholder="₹" value={draft.rupees} onChange={(e) => setItem((m) => ({ ...m, [b.id]: { ...draft, rupees: e.target.value } }))} required aria-label={t('Unit price in rupees', 'प्रति इकाई कीमत (₹)', 'प्रति नग किंमत (₹)')} />
-                      <select value={draft.kind} onChange={(e) => setItem((m) => ({ ...m, [b.id]: { ...draft, kind: e.target.value as 'labour' | 'material' } }))} aria-label={t('Kind', 'प्रकार', 'प्रकार')} className="field">
+                      <select value={draft.kind} onChange={(e) => setItem((m) => ({ ...m, [b.id]: { ...draft, kind: e.target.value as 'labour' | 'material' } }))} aria-label={t('Kind', 'प्रकार', 'प्रकार')} className="input-sm">
                         <option value="labour">{t('Labour', 'मज़दूरी', 'मजुरी')}</option>
                         <option value="material">{t('Parts', 'पुर्ज़े', 'सुटे भाग')}</option>
                       </select>
@@ -264,7 +264,7 @@ function Profile({ summary, onSaved }: { summary: Summary; onSaved: () => Promis
           <h3>{t('Verification status', 'सत्यापन स्थिति', 'पडताळणी स्थिती')}</h3>
           <StatusBadge status={summary.application.status} lang={locale} />
           {summary.skills.length > 0 ? (
-            <div> className="u-mt-12"
+            <div className="u-mt-12">
               {summary.skills.map((k) => (
                 <div className="admin-row" key={k.skill}>
                   <div className="admin-row-main"><strong>{k.label}</strong>{k.reason && <small>{k.reason}</small>}</div>

@@ -95,7 +95,7 @@ export function BookingModal(props: {
         <strong>{rupees(props.pro.visitFeePaise)}</strong>
       </div>
       {signedIn !== 'customer' ? (
-        <div> className="u-mt-16"
+        <div className="u-mt-16">
           <p className="fine-print">
             {signedIn
               ? t('Sign in with a customer account to book. Professional accounts cannot book jobs.', 'बुक करने के लिए ग्राहक खाते से साइन इन करें।', 'बुक करण्यासाठी ग्राहक खात्याने साइन इन करा.')

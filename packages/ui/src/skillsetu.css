@@ -337,7 +337,7 @@ a.btn{text-decoration:none}
 .u-m-0{margin:0}.u-mt-0{margin-top:0}.u-mt-4{margin-top:4px}.u-mt-8{margin-top:8px}.u-mt-12{margin-top:12px}.u-mt-16{margin-top:16px}.u-mt-24{margin-top:24px}.u-mb-0{margin-bottom:0}.u-mb-8{margin-bottom:8px}.u-pt-32{padding-top:32px}.u-wrap{flex-wrap:wrap}.u-items-start{align-items:flex-start}.u-justify-start{justify-content:flex-start}.u-justify-center{justify-content:center}.u-right{text-align:right}.u-max-140{max-width:140px}.u-teal{color:var(--teal)}.u-full{width:100%}.u-summary{cursor:pointer;font-weight:700}.u-row-center{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
 .price-figure{font-family:Manrope,sans-serif;font-weight:800;font-size:18px}
 /* Compact form field for inline editors (bill items, start code, per-skill reasons). */
-.field{border:1px solid #dfe6de;border-radius:8px;padding:9px;font-size:12px;background:#fff;color:var(--ink)}.field-code{width:130px}
+.input-sm{border:1px solid #dfe6de;border-radius:8px;padding:9px;font-size:12px;background:#fff;color:var(--ink)}.input-code{width:130px}
 .finding.finding-danger{background:#fae9e7;color:#a35048}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media (max-width:760px){.nav-actions>.btn-primary{display:none}}

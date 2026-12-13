@@ -155,7 +155,7 @@ function CaseDetail({ api, owner, onBack }: { api: Api; owner: string; onBack: (
                 <div>
                   <strong>{s.label}</strong> <StatusBadge status={s.outcome === 'Claimed' ? 'Submitted' : s.outcome} label={s.outcome} />
                   {status === 'UnderReview' && (
-                    <input className="field u-full u-mt-8" placeholder="Reason for this skill (optional, defaults to the main reason)" value={outcomes[s.skill]?.reason ?? ''} onChange={(e) => setOutcomes((o) => ({ ...o, [s.skill]: { ...o[s.skill]!, reason: e.target.value } }))} />
+                    <input className="input-sm u-full u-mt-8" placeholder="Reason for this skill (optional, defaults to the main reason)" value={outcomes[s.skill]?.reason ?? ''} onChange={(e) => setOutcomes((o) => ({ ...o, [s.skill]: { ...o[s.skill]!, reason: e.target.value } }))} />
                   )}
                 </div>
                 {status === 'UnderReview' && (

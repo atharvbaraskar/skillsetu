@@ -272,7 +272,7 @@ export function FindPage() {
                 </button>
               )) ?? <Skeleton />}
             </div>
-            <h3> className="u-mt-16"{t('Where?', 'कहाँ?', 'कुठे?')}</h3>
+            <h3 className="u-mt-16">{t('Where?', 'कहाँ?', 'कुठे?')}</h3>
             <p className="place-line u-m-0 u-mb-8">
               <Icon name="MapPin" size={15} />
               {place ? <strong>{place.name}, {t('Pune', 'पुणे', 'पुणे')}</strong> : t('No area chosen yet', 'अभी इलाका नहीं चुना', 'अद्याप परिसर निवडला नाही')}
@@ -348,9 +348,9 @@ export function FindPage() {
                         <strong>{r.score}</strong>
                         <small>{t('MATCH SCORE / 100', 'मिलान अंक / 100', 'जुळणी गुण / 100')}</small>
                       </div>
-                      <div> className="u-right"
+                      <div className="u-right">
                         <small className="muted">{t('Visit fee', 'विज़िट शुल्क', 'भेट शुल्क')}</small>
-                        <div> className="price-figure"{rupees(r.visitFeePaise)}</div>
+                        <div className="price-figure">{rupees(r.visitFeePaise)}</div>
                       </div>
                       <button className="btn btn-primary btn-small" onClick={() => setBooking(r)}>
                         {t('Book', 'बुक करें', 'बुक करा')} <Icon name="ArrowRight" size={14} />
