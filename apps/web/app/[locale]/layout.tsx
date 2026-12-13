@@ -2,7 +2,7 @@ import type {ReactNode} from 'react';
 import type {Metadata, Viewport} from 'next';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
-import {ToastProvider, Icon} from '@skillsetu/ui/kit';
+import {ConfirmProvider, ToastProvider, Icon} from '@skillsetu/ui/kit';
 import '@skillsetu/ui/skillsetu.css';
 import '../public.css';
 import {describe, href, isLocale, locales, site, translator, type Locale} from '../../content/catalog';
@@ -51,12 +51,12 @@ export default async function Layout({children, params}: {children: ReactNode; p
   return <html lang={locale}><body>
     {loopbackRedirect && <script dangerouslySetInnerHTML={{__html: loopbackRedirect}}/>}
     <a className="skip-link" href="#main">{t('Skip to content','सामग्री पर जाएँ','मजकुरावर जा')}</a>
-    <SessionProvider apiOrigin={apiOrigin} locale={locale}><ToastProvider>
+    <SessionProvider apiOrigin={apiOrigin} locale={locale}><ToastProvider><ConfirmProvider>
       <div className="app-shell">
         <SiteHeader/>
         <main id="main">{children}</main>
         <SiteFooter locale={locale}/>
       </div>
-    </ToastProvider></SessionProvider>
+    </ConfirmProvider></ToastProvider></SessionProvider>
   </body></html>;
 }

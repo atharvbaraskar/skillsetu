@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { EmptyState, Icon, Skeleton, StatCard, StatusBadge, useToast } from '@skillsetu/ui/kit';
+import { EmptyState, ErrorState, Icon, Skeleton, StatCard, StatusBadge, useConfirm, useToast } from '@skillsetu/ui/kit';
 import { errorText, rupees } from '@skillsetu/ui/api';
 import { useSession } from './session';
 import { BillTable, BookingMeta, Timeline, type Booking } from './booking-parts';
@@ -76,7 +76,9 @@ export function ProDashboard({ tab }: { tab: Tab }) {
           <Link className="btn btn-outline" href={`/${locale}/professional/application`}><Icon name="ShieldCheck" size={16} /> {t('Skill application', 'कौशल आवेदन', 'कौशल्य अर्ज')}</Link>
         )}
       </div>
-      {error && <div className="form-error" role="alert">{error}</div>}
+      {error && (summary
+        ? <div className="form-error" role="alert">{error} <button className="link-button" onClick={() => void load()}>{t('Try again', 'फिर कोशिश करें', 'पुन्हा प्रयत्न करा')}</button></div>
+        : <ErrorState title={t('Your workspace could not load', 'आपका कार्यक्षेत्र लोड नहीं हुआ', 'तुमचे कार्यक्षेत्र लोड झाले नाही')} retryLabel={t('Try again', 'फिर कोशिश करें', 'पुन्हा प्रयत्न करा')} onRetry={() => void load()}>{error}</ErrorState>)}
       {!summary && !error && <Skeleton lines={5} />}
       {summary && tab === 'overview' && <Overview summary={summary} bookings={bookings ?? []} act={act} />}
       {summary && tab === 'jobs' && <Jobs bookings={bookings ?? []} act={act} />}
@@ -121,7 +123,7 @@ function Overview({ summary, bookings, act }: { summary: Summary; bookings: Book
             </div>
             <div className="booking-actions">
               <strong>{rupees(b.totalPaise)}</strong>
-              {b.status === 'Requested' && <button className="btn btn-primary btn-small" onClick={() => act(b, 'accept', {}, 'Job accepted. Ask the customer for the start code at the door.')}>{t('Accept', 'स्वीकारें', 'स्वीकारा')}</button>}
+              {b.status === 'Requested' && <button className="btn btn-primary btn-small" onClick={() => act(b, 'accept', {}, t('Job accepted. Ask the customer for the start code at the door.', 'काम स्वीकार हुआ। दरवाज़े पर ग्राहक से शुरू करने का कोड पूछें।', 'काम स्वीकारले. दारात ग्राहकाकडून सुरुवात कोड विचारा.'))}>{t('Accept', 'स्वीकारें', 'स्वीकारा')}</button>}
               {b.status !== 'Requested' && <Link className="btn btn-outline btn-small" href={`/${locale}/pro/jobs`}>{t('Open', 'खोलें', 'उघडा')}</Link>}
             </div>
           </article>
@@ -134,6 +136,7 @@ function Overview({ summary, bookings, act }: { summary: Summary; bookings: Book
 
 function Jobs({ bookings, act }: { bookings: Booking[]; act: Act }) {
   const { t, locale } = useSession();
+  const confirm = useConfirm();
   const [filter, setFilter] = useState('Open');
   const [codes, setCodes] = useState<Record<string, string>>({});
   const [report, setReport] = useState<Booking | null>(null);
@@ -144,7 +147,7 @@ function Jobs({ bookings, act }: { bookings: Booking[]; act: Act }) {
     e.preventDefault();
     const draft = item[b.id];
     if (!draft) return;
-    const ok = await act(b, 'items', { kind: draft.kind, label: draft.label, quantity: Number(draft.quantity), unitPaise: Math.round(Number(draft.rupees) * 100) }, 'Extra work sent to the customer for approval.');
+    const ok = await act(b, 'items', { kind: draft.kind, label: draft.label, quantity: Number(draft.quantity), unitPaise: Math.round(Number(draft.rupees) * 100) }, t('Extra work sent to the customer for approval.', 'अतिरिक्त काम ग्राहक की मंज़ूरी के लिए भेजा गया।', 'अतिरिक्त काम ग्राहकाच्या मंजुरीसाठी पाठवले.'));
     if (ok) setItem((m) => ({ ...m, [b.id]: { kind: 'labour', label: '', quantity: '1', rupees: '' } }));
   }
   return (
@@ -163,10 +166,10 @@ function Jobs({ bookings, act }: { bookings: Booking[]; act: Act }) {
                 <Timeline status={b.status} />
                 {b.status === 'Requested' && <p className="fine-print">{t('The full address is shared after you accept.', 'स्वीकार करने के बाद पूरा पता दिखेगा।', 'स्वीकारल्यानंतर पूर्ण पत्ता दिसेल.')}</p>}
                 <TripCard booking={b} who="professional" />
-                {b.status === 'Accepted' && !b.trip?.stage && <div className="row-actions" style={{ marginTop: 10 }}><button className="btn btn-outline btn-small" type="button" onClick={() => act(b, 'on-the-way', {}, 'The customer can see that you are on the way.')}><Icon name="Navigation" size={14} /> {t('On my way', 'मैं रास्ते में हूँ', 'मी वाटेत आहे')}</button></div>}
-                {b.status === 'Accepted' && b.trip?.stage === 'OnTheWay' && <div className="row-actions" style={{ marginTop: 10 }}><button className="btn btn-outline btn-small" type="button" onClick={() => act(b, 'arrived', {}, 'The customer can see that you have arrived.')}><Icon name="MapPin" size={14} /> {t('Arrived', 'पहुँच गया', 'पोहोचलो')}</button></div>}
+                {b.status === 'Accepted' && !b.trip?.stage && <div className="row-actions" style={{ marginTop: 10 }}><button className="btn btn-outline btn-small" type="button" onClick={() => act(b, 'on-the-way', {}, t('The customer can see that you are on the way.', 'ग्राहक देख सकते हैं कि आप रास्ते में हैं।', 'तुम्ही वाटेत आहात हे ग्राहकाला दिसते.'))}><Icon name="Navigation" size={14} /> {t('On my way', 'मैं रास्ते में हूँ', 'मी वाटेत आहे')}</button></div>}
+                {b.status === 'Accepted' && b.trip?.stage === 'OnTheWay' && <div className="row-actions" style={{ marginTop: 10 }}><button className="btn btn-outline btn-small" type="button" onClick={() => act(b, 'arrived', {}, t('The customer can see that you have arrived.', 'ग्राहक देख सकते हैं कि आप पहुँच गए हैं।', 'तुम्ही पोहोचलात हे ग्राहकाला दिसते.'))}><Icon name="MapPin" size={14} /> {t('Arrived', 'पहुँच गया', 'पोहोचलो')}</button></div>}
                 {b.status === 'Accepted' && (
-                  <form className="row-actions" style={{ marginTop: 12 }} onSubmit={(e) => { e.preventDefault(); void act(b, 'start', { code: codes[b.id] ?? '' }, 'Start code verified. Job in progress.'); }}>
+                  <form className="row-actions" style={{ marginTop: 12 }} onSubmit={(e) => { e.preventDefault(); void act(b, 'start', { code: codes[b.id] ?? '' }, t('Start code verified. Job in progress.', 'कोड सही है। काम शुरू।', 'कोड बरोबर. काम सुरू.')); }}>
                     <input className="otp-input" style={{ width: 130, border: '1px solid #dfe6de', borderRadius: 9, padding: 8 }} inputMode="numeric" pattern="\d{4}" maxLength={4} required placeholder="0000" aria-label={t('Customer start code', 'ग्राहक का स्टार्ट कोड', 'ग्राहकाचा स्टार्ट कोड')} value={codes[b.id] ?? ''} onChange={(e) => setCodes((c) => ({ ...c, [b.id]: e.target.value.replace(/\D/g, '') }))} />
                     <button className="btn btn-primary btn-small" type="submit"><Icon name="KeyRound" size={14} /> {t('Start job', 'काम शुरू करें', 'काम सुरू करा')}</button>
                   </form>
@@ -186,7 +189,7 @@ function Jobs({ bookings, act }: { bookings: Booking[]; act: Act }) {
                     </div>
                     <div className="row-actions">
                       <button className="btn btn-outline btn-small" type="submit"><Icon name="Plus" size={14} /> {t('Add for approval', 'मंज़ूरी हेतु जोड़ें', 'मंजुरीसाठी जोडा')}</button>
-                      <button className="btn btn-primary btn-small" type="button" onClick={() => act(b, 'complete', {}, 'Job marked complete. The customer will pay against the bill.')}><Icon name="CheckCircle2" size={14} /> {t('Mark complete', 'काम पूरा', 'काम पूर्ण')}</button>
+                      <button className="btn btn-primary btn-small" type="button" onClick={() => act(b, 'complete', {}, t('Job marked complete. The customer will pay against the bill.', 'काम पूरा दर्ज हुआ। ग्राहक बिल के अनुसार भुगतान करेंगे।', 'काम पूर्ण नोंदवले. ग्राहक बिलानुसार पैसे देतील.'))}><Icon name="CheckCircle2" size={14} /> {t('Mark complete', 'काम पूरा', 'काम पूर्ण')}</button>
                     </div>
                   </form>
                 )}
@@ -197,8 +200,16 @@ function Jobs({ bookings, act }: { bookings: Booking[]; act: Act }) {
                 <strong>{rupees(b.totalPaise)}</strong>
                 {b.status === 'Requested' && (
                   <>
-                    <button className="btn btn-primary btn-small" onClick={() => act(b, 'accept', {}, 'Job accepted. Ask the customer for the start code at the door.')}>{t('Accept', 'स्वीकारें', 'स्वीकारा')}</button>
-                    <button className="btn btn-quiet btn-small" onClick={() => act(b, 'decline', {}, 'Request declined.')}>{t('Decline', 'मना करें', 'नाकारा')}</button>
+                    <button className="btn btn-primary btn-small" onClick={() => act(b, 'accept', {}, t('Job accepted. Ask the customer for the start code at the door.', 'काम स्वीकार हुआ। दरवाज़े पर ग्राहक से शुरू करने का कोड पूछें।', 'काम स्वीकारले. दारात ग्राहकाकडून सुरुवात कोड विचारा.'))}>{t('Accept', 'स्वीकारें', 'स्वीकारा')}</button>
+                    <button className="btn btn-quiet btn-small" onClick={async () => {
+                      if (await confirm({
+                        title: t('Decline this request?', 'यह अनुरोध मना करें?', 'ही विनंती नाकारायची?'),
+                        body: t('The customer will be told and can book someone else.', 'ग्राहक को बताया जाएगा और वे किसी और को बुक कर सकते हैं।', 'ग्राहकाला कळवले जाईल आणि ते दुसऱ्याला बुक करू शकतात.'),
+                        confirm: t('Yes, decline', 'हाँ, मना करें', 'होय, नाकारा'),
+                        cancel: t('Go back', 'वापस जाएँ', 'मागे जा'),
+                        danger: true,
+                      })) void act(b, 'decline', {}, t('Request declined.', 'अनुरोध मना किया।', 'विनंती नाकारली.'));
+                    }}>{t('Decline', 'मना करें', 'नाकारा')}</button>
                   </>
                 )}
                 {['Accepted', 'InProgress', 'Completed', 'Disputed'].includes(b.status) && <button className="btn btn-quiet btn-small sos-button" onClick={() => setReport(b)}><Icon name="Siren" size={14} /> {t('Report a problem / SOS', 'समस्या / SOS', 'अडचण / SOS')}</button>}

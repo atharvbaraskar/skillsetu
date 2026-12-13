@@ -326,3 +326,6 @@ a.btn{text-decoration:none}
 .status-included,.status-open{background:#e5eefb;color:#3a5e8f}.status-included i,.status-open i{background:#5b8fd0}
 .status-claimed{background:#fff2d9;color:#7a5612}.status-claimed i{background:#e2ad39}
 .bill-declined{text-decoration:line-through;color:#7d8a84}
+.btn-danger{background:#fff;border-color:#e3b9b3;color:#96443d}.btn-danger:hover{background:#fbeeec;border-color:#c76d61}
+.confirm-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:22px}
+.error-state svg{color:#b0573d}

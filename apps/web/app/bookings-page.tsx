@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { EmptyState, Icon, Modal, Skeleton, StatusBadge, useToast } from '@skillsetu/ui/kit';
+import { EmptyState, ErrorState, Icon, Modal, Skeleton, StatusBadge, useConfirm, useToast } from '@skillsetu/ui/kit';
 import { errorText, rupees } from '@skillsetu/ui/api';
 import { useSession } from './session';
 import { BillTable, BookingMeta, Timeline, type BillItem, type Booking } from './booking-parts';
@@ -13,6 +13,7 @@ const filterLabel = new Map([['InProgress', 'In progress']]);
 export function CustomerBookings() {
   const { api, account, ready, locale, t } = useSession();
   const toast = useToast();
+  const confirm = useConfirm();
   const [bookings, setBookings] = useState<Booking[] | null>(null);
   const [filter, setFilter] = useState('All');
   const [open, setOpen] = useState<string | null>(null);
@@ -48,7 +49,7 @@ export function CustomerBookings() {
     }
   }
   const decide = (b: Booking) => (item: BillItem, decision: 'Approved' | 'Declined') =>
-    act(b, `/items/${item.id}`, { decision }, decision === 'Approved' ? `Approved: ${item.label}` : `Declined: ${item.label}`);
+    act(b, `/items/${item.id}`, { decision }, decision === 'Approved' ? t(`Approved: ${item.label}`, `मंज़ूर: ${item.label}`, `मंजूर: ${item.label}`) : t(`Declined: ${item.label}`, `अस्वीकार: ${item.label}`, `नाकारले: ${item.label}`));
 
   if (ready && account?.role !== 'customer')
     return (
@@ -74,7 +75,9 @@ export function CustomerBookings() {
           <button key={s} className={filter === s ? 'pill active' : 'pill'} onClick={() => setFilter(s)} aria-pressed={filter === s}>{filterLabel.get(s) ?? s}</button>
         ))}
       </div>
-      {error && <div className="form-error" role="alert">{error}</div>}
+      {error && (bookings
+        ? <div className="form-error" role="alert">{error} <button className="link-button" onClick={() => void load()}>{t('Try again', 'फिर कोशिश करें', 'पुन्हा प्रयत्न करा')}</button></div>
+        : <ErrorState title={t('Your bookings could not load', 'आपकी बुकिंग लोड नहीं हुईं', 'तुमची बुकिंग लोड झाली नाहीत')} retryLabel={t('Try again', 'फिर कोशिश करें', 'पुन्हा प्रयत्न करा')} onRetry={() => void load()}>{error}</ErrorState>)}
       {!bookings && !error && <Skeleton lines={5} />}
       <div className="booking-list">
         {visible.map((b) => (
@@ -114,7 +117,15 @@ export function CustomerBookings() {
             <div className="booking-actions">
               <strong>{rupees(b.totalPaise)}</strong>
               {['Requested', 'Accepted'].includes(b.status) && <button className="btn btn-outline btn-small" onClick={() => setReschedule(b)}><Icon name="CalendarDays" size={14} /> {t('Reschedule', 'समय बदलें', 'वेळ बदला')}</button>}
-              {['Requested', 'Accepted'].includes(b.status) && <button className="btn btn-quiet btn-small" onClick={() => act(b, '/cancel', {}, t('Booking cancelled.', 'बुकिंग रद्द।', 'बुकिंग रद्द.'))}>{t('Cancel', 'रद्द करें', 'रद्द करा')}</button>}
+              {['Requested', 'Accepted'].includes(b.status) && <button className="btn btn-quiet btn-small" onClick={async () => {
+                if (await confirm({
+                  title: t('Cancel this booking?', 'यह बुकिंग रद्द करें?', 'ही बुकिंग रद्द करायची?'),
+                  body: t(`${b.ref} will be cancelled and the professional told. This cannot be undone.`, `${b.ref} रद्द होगी और पेशेवर को बताया जाएगा। इसे वापस नहीं किया जा सकता।`, `${b.ref} रद्द होईल आणि व्यावसायिकाला कळवले जाईल. हे परत करता येणार नाही.`),
+                  confirm: t('Yes, cancel booking', 'हाँ, बुकिंग रद्द करें', 'होय, बुकिंग रद्द करा'),
+                  cancel: t('Keep booking', 'बुकिंग रखें', 'बुकिंग ठेवा'),
+                  danger: true,
+                })) void act(b, '/cancel', {}, t('Booking cancelled.', 'बुकिंग रद्द।', 'बुकिंग रद्द.'));
+              }}>{t('Cancel', 'रद्द करें', 'रद्द करा')}</button>}
               {['Requested', 'Accepted', 'InProgress', 'Completed', 'Disputed'].includes(b.status) && <button className="btn btn-quiet btn-small sos-button" onClick={() => setReport(b)}><Icon name="Siren" size={14} /> {t('Report a problem / SOS', 'समस्या / SOS', 'अडचण / SOS')}</button>}
               {b.status === 'Closed' && !b.review && <button className="btn btn-dark btn-small" onClick={() => setReview(b)}>{t('Leave review', 'समीक्षा दें', 'अभिप्राय द्या')}</button>}
               <button className="text-button" onClick={() => setOpen(open === b.id ? null : b.id)}>{open === b.id ? t('Hide bill', 'बिल छिपाएँ', 'बिल लपवा') : t('View bill', 'बिल देखें', 'बिल पहा')} <Icon name="ChevronDown" size={14} /></button>

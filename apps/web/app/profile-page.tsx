@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { EmptyState, Icon, Skeleton, useToast } from '@skillsetu/ui/kit';
+import { EmptyState, ErrorState, Icon, Skeleton, useConfirm, useToast } from '@skillsetu/ui/kit';
 import { errorText } from '@skillsetu/ui/api';
 import { useSession } from './session';
 import type { SavedAddress } from './booking-modal';
@@ -15,6 +15,7 @@ interface Locality {
 export function CustomerProfile() {
   const { api, account, ready, refresh, locale, t, place } = useSession();
   const toast = useToast();
+  const confirm = useConfirm();
   const [name, setName] = useState('');
   const [nameBusy, setNameBusy] = useState(false);
   const [nameError, setNameError] = useState('');
@@ -40,7 +41,7 @@ export function CustomerProfile() {
       setAddresses((await api<{ addresses: SavedAddress[] }>('/market/addresses')).addresses);
     } catch (e) {
       setLoadError(errorText(e));
-      setAddresses([]);
+      setAddresses(null);
     }
   }, [api]);
   useEffect(() => {
@@ -81,6 +82,14 @@ export function CustomerProfile() {
     }
   }
   async function remove(a: SavedAddress) {
+    const sure = await confirm({
+      title: t(`Remove “${a.label}”?`, `“${a.label}” हटाएँ?`, `“${a.label}” काढायचा?`),
+      body: t('Bookings already made keep their address.', 'पहले की गई बुकिंग में पता बना रहेगा।', 'आधी केलेल्या बुकिंगमधील पत्ता तसाच राहील.'),
+      confirm: t('Remove address', 'पता हटाएँ', 'पत्ता काढा'),
+      cancel: t('Keep it', 'रखें', 'ठेवा'),
+      danger: true,
+    });
+    if (!sure) return;
     try {
       setAddresses((await api<{ addresses: SavedAddress[] }>(`/market/addresses/${a.id}/remove`, { body: {} })).addresses);
       toast(t(`Removed “${a.label}”.`, `“${a.label}” हटाया गया।`, `“${a.label}” काढला.`));
@@ -133,8 +142,8 @@ export function CustomerProfile() {
         </section>
         <section className="profile-card" aria-labelledby="address-heading">
           <h2 id="address-heading"><Icon name="MapPin" size={18} /> {t('Saved addresses', 'सहेजे गए पते', 'जतन केलेले पत्ते')}</h2>
-          {loadError && <div className="form-error" role="alert">{loadError}</div>}
-          {addresses === null ? (
+          {loadError && <ErrorState title={t('Saved addresses could not load', 'सहेजे गए पते लोड नहीं हुए', 'जतन केलेले पत्ते लोड झाले नाहीत')} retryLabel={t('Try again', 'फिर कोशिश करें', 'पुन्हा प्रयत्न करा')} onRetry={() => void load()}>{loadError}</ErrorState>}
+          {loadError ? null : addresses === null ? (
             <Skeleton lines={2} />
           ) : addresses.length === 0 ? (
             <p className="fine-print">{t('No saved addresses yet. Add one below and pick it when you book.', 'अभी कोई पता सहेजा नहीं है। नीचे जोड़ें और बुकिंग के समय चुनें।', 'अजून पत्ता जतन केलेला नाही. खाली जोडा आणि बुकिंग करताना निवडा.')}</p>

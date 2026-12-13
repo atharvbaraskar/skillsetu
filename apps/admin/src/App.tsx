@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from 'react';
-import { EmptyState, Icon, Modal, Skeleton, StatCard, StatusBadge, useToast, type IconName } from '@skillsetu/ui/kit';
+import { EmptyState, Icon, Modal, Skeleton, StatCard, StatusBadge, useConfirm, useToast, type IconName } from '@skillsetu/ui/kit';
 import { createApi, errorText, rupees, dateTime, type Api } from '@skillsetu/ui/api';
 import { Verification } from './Verification.tsx';
 
@@ -248,6 +248,7 @@ interface Report {
 const reportKinds = new Map([['safety', 'Safety concern'], ['no_show', 'Did not arrive'], ['quality', 'Work quality'], ['behaviour', 'Behaviour'], ['billing', 'Billing'], ['other', 'Other']]);
 function Reports({ api, role }: { api: Api; role: string }) {
   const toast = useToast();
+  const confirm = useConfirm();
   const [rows, setRows] = useState<Report[] | null>(null);
   const [error, setError] = useState('');
   const canAct = ['super_admin', 'support'].includes(role);
@@ -256,6 +257,13 @@ function Reports({ api, role }: { api: Api; role: string }) {
     if (canAct) void load();
   }, [load, canAct]);
   async function close(r: Report) {
+    const sure = await confirm({
+      title: `Mark ${r.reference} as handled?`,
+      body: 'The report leaves the open queue. Its history stays in the booking record.',
+      confirm: 'Mark handled',
+      cancel: 'Keep open',
+    });
+    if (!sure) return;
     try {
       await api(`/market/staff/complaints/${r.id}/close`, { body: {} });
       toast(`${r.reference} closed.`);

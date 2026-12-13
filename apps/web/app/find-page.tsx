@@ -76,9 +76,10 @@ export function FindPage() {
   const [booking, setBooking] = useState<Result | null>(null);
   const started = useRef(false);
 
+  const [catalogTry, setCatalogTry] = useState(0);
   useEffect(() => {
     api<{ trades: Trade[]; localities: Locality[] }>('/market/catalog').then(setCatalog).catch((e) => setError(errorText(e)));
-  }, [api]);
+  }, [api, catalogTry]);
 
   const runMatch = useCallback(
     async (tradeSlug: string, skillList: string[], area: string, requestId?: string) => {
@@ -201,7 +202,7 @@ export function FindPage() {
       </section>
 
       <div className="dashboard-page" style={{ paddingTop: 36 }}>
-        {error && <div className="form-error" role="alert">{error}</div>}
+        {error && <div className="form-error" role="alert">{error}{!catalog && <> <button className="link-button" onClick={() => { setError(''); setCatalogTry((n) => n + 1); }}>{t('Try again', 'फिर कोशिश करें', 'पुन्हा प्रयत्न करा')}</button></>}</div>}
         {interp?.safety?.length ? (
           <div className="safety-alert" role="alert">
             <Icon name="Siren" size={22} />

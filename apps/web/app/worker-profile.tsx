@@ -31,6 +31,7 @@ export function WorkerProfile({ id, tradeNames }: { id: string; tradeNames: Reco
   const [trade, setTrade] = useState('');
   const [booking, setBooking] = useState(false);
   const names = new Map(Object.entries(tradeNames));
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     api<Profile>('/market/professionals/' + encodeURIComponent(id))
       .then((p) => {
@@ -38,7 +39,7 @@ export function WorkerProfile({ id, tradeNames }: { id: string; tradeNames: Reco
         setTrade(p.trades[0] ?? '');
       })
       .catch((e) => setError({ missing: e instanceof ApiError && e.status === 404, text: errorText(e) }));
-  }, [api, id]);
+  }, [api, id, attempt]);
 
   if (error)
     return (
@@ -46,7 +47,9 @@ export function WorkerProfile({ id, tradeNames }: { id: string; tradeNames: Reco
         <EmptyState
           icon={error.missing ? 'Search' : 'AlertTriangle'}
           title={error.missing ? t('This professional is not listed', 'यह पेशेवर सूची में नहीं है', 'हा व्यावसायिक यादीत नाही') : t('The profile could not load', 'प्रोफ़ाइल लोड नहीं हुई', 'प्रोफाइल लोड झाले नाही')}
-          action={<Link className="btn btn-primary" href={`/${locale}/find`}>{t('Find a professional', 'पेशेवर खोजें', 'व्यावसायिक शोधा')}</Link>}
+          action={error.missing
+            ? <Link className="btn btn-primary" href={`/${locale}/find`}>{t('Find a professional', 'पेशेवर खोजें', 'व्यावसायिक शोधा')}</Link>
+            : <button className="btn btn-outline" onClick={() => { setError(null); setAttempt((n) => n + 1); }}><Icon name="RefreshCw" size={15} /> {t('Try again', 'फिर कोशिश करें', 'पुन्हा प्रयत्न करा')}</button>}
         >
           {error.missing ? t('Only professionals whose skills a reviewer confirmed are shown.', 'केवल समीक्षक-पुष्ट कौशल वाले पेशेवर दिखते हैं।', 'फक्त परीक्षकाने खात्री केलेले व्यावसायिक दिसतात.') : error.text}
         </EmptyState>

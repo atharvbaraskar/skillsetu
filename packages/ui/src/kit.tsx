@@ -118,3 +118,61 @@ export function Stars({ value }: { value: number }) {
     </span>
   );
 }
+
+/** A failed load: plain message plus "Try again" (blueprint §5 standard states). */
+export function ErrorState({ title, children, retryLabel, onRetry }: { title: string; children?: ReactNode; retryLabel: string; onRetry: () => void }) {
+  return (
+    <div className="empty-state error-state" role="alert">
+      <Icon name="AlertTriangle" size={28} />
+      <h3>{title}</h3>
+      {children && <p>{children}</p>}
+      <button className="btn btn-outline" onClick={onRetry}>
+        <Icon name="RefreshCw" size={15} /> {retryLabel}
+      </button>
+    </div>
+  );
+}
+
+export interface ConfirmOptions {
+  title: string;
+  body?: string;
+  confirm: string;
+  cancel: string;
+  /** Red confirm button, for actions that cannot be undone. */
+  danger?: boolean;
+}
+type Ask = (options: ConfirmOptions) => Promise<boolean>;
+const ConfirmContext = createContext<Ask>(async (o) => window.confirm(o.title));
+/** "Are you sure?" before destructive actions: const confirm = useConfirm(); if (await confirm({...})) ... */
+export function ConfirmProvider({ children }: { children: ReactNode }) {
+  const [request, setRequest] = useState<ConfirmOptions | null>(null);
+  const resolver = useRef<(answer: boolean) => void>(undefined);
+  const ask = useCallback<Ask>((options) => {
+    resolver.current?.(false);
+    setRequest(options);
+    return new Promise<boolean>((resolve) => {
+      resolver.current = resolve;
+    });
+  }, []);
+  const answer = useCallback((value: boolean) => {
+    resolver.current?.(value);
+    resolver.current = undefined;
+    setRequest(null);
+  }, []);
+  const cancel = useCallback(() => answer(false), [answer]);
+  return (
+    <ConfirmContext.Provider value={ask}>
+      {children}
+      {request && (
+        <Modal title={request.title} icon={request.danger ? 'AlertTriangle' : 'CircleHelp'} onClose={cancel}>
+          {request.body && <p>{request.body}</p>}
+          <div className="confirm-actions">
+            <button className="btn btn-quiet" onClick={cancel}>{request.cancel}</button>
+            <button className={`btn ${request.danger ? 'btn-danger' : 'btn-primary'}`} onClick={() => answer(true)}>{request.confirm}</button>
+          </div>
+        </Modal>
+      )}
+    </ConfirmContext.Provider>
+  );
+}
+export const useConfirm = () => useContext(ConfirmContext);

@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Icon, useToast, type IconName } from '@skillsetu/ui/kit';
+import { Icon, useConfirm, useToast, type IconName } from '@skillsetu/ui/kit';
 import { locales } from '../content/catalog';
 import { useSession } from './session';
 import { LocationButton, LocationModal } from './location';
@@ -13,6 +13,7 @@ export function SiteHeader() {
   const pathname = usePathname() ?? '/' + locale;
   const router = useRouter();
   const toast = useToast();
+  const confirm = useConfirm();
   const [open, setOpen] = useState(false);
   const rest = pathname.split('/').slice(2).join('/');
   const href = (path: string) => '/' + locale + (path ? '/' + path : '');
@@ -30,6 +31,12 @@ export function SiteHeader() {
         ];
   const active = (path: string) => rest === path || (path === 'pro' && rest === 'pro');
   async function signOut() {
+    const sure = await confirm({
+      title: t('Sign out?', 'साइन आउट करें?', 'साइन आउट करायचे?'),
+      confirm: t('Sign out', 'साइन आउट', 'साइन आउट'),
+      cancel: t('Stay signed in', 'साइन इन रहें', 'साइन इन राहा'),
+    });
+    if (!sure) return;
     await logout();
     toast(t('You have been signed out.', 'आप साइन आउट हो गए हैं।', 'तुम्ही साइन आउट झाला आहात.'));
     router.push(href(''));
