@@ -32,7 +32,18 @@ export interface Booking {
   offer: { expiresAt: string | null; made: number } | null;
   customer: { name: string };
   items: BillItem[];
-  review: { rating: number; comment: string } | null;
+  review: { rating: number; comment: string; tags: string[]; editableUntil: string | null } | null;
+  /** Customer only: what cancelling costs now (§7.4). */
+  cancelTerms: { charge: number; why: 'before_acceptance' | 'before_on_the_way' | 'professional_late' | 'after_on_the_way' } | null;
+  late: boolean;
+  noShow: boolean;
+  cancelChargePaise: number | null;
+  completedAt: string | null;
+  confirmBy: string | null;
+  cashReportedAt: string | null;
+  rework: { status: 'Open' | 'Accepted' | 'Declined' | 'Done'; note: string; response: string | null; createdAt: string } | null;
+  reworkUntil: string | null;
+  customerRated?: boolean;
   events: { event: string; at: string; note: string | null }[];
   startCode?: string;
   /** Simulated trip progress (no GPS): stage tapped by the professional, travel estimated from area distance. */
@@ -59,7 +70,7 @@ export function Timeline({ status }: { status: string }) {
   }));
   if (['Declined', 'Cancelled', 'Disputed', 'Unassigned'].includes(status))
     return <div className="timeline"><span className="now"><i />{status === 'Disputed' ? t('Under dispute review', 'विवाद की समीक्षा जारी', 'वादाची तपासणी सुरू') : <StatusBadge status={status} lang={locale} />}</span></div>;
-  const at = stages.indexOf(status as (typeof stages)[number]);
+  const at = stages.indexOf((status === 'PaymentDue' ? 'Completed' : status) as (typeof stages)[number]);
   return (
     <div className="timeline" aria-label={t('Booking progress', 'बुकिंग की प्रगति', 'बुकिंगची प्रगती')}>
       {stages.map((s, i) => (

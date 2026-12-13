@@ -23,7 +23,7 @@ test('customer reschedules, follows the simulated trip and reports a safety prob
   await page.goto('/en/bookings');
   const cardA = page.locator('.booking-card', {hasText: a.ref});
   await cardA.getByRole('button', {name: 'Reschedule'}).click();
-  const dialog = page.getByRole('dialog', {name: 'Reschedule visit'});
+  let dialog = page.getByRole('dialog', {name: 'Reschedule visit'});
   const times = dialog.getByRole('radiogroup', {name: 'Time'}).getByRole('radio');
   await expect(times.first()).toBeVisible();
   await times.first().click();
@@ -132,8 +132,8 @@ test('customer reschedules, follows the simulated trip and reports a safety prob
     }
   }
 
-  // Clean up: free both slots.
-  expect((await apiCall(page, `/market/bookings/${a.id}/cancel`, {})).status).toBe(200);
+  // Clean up: free both slots (the first visit is past "On my way", so its charge is accepted).
+  expect((await apiCall(page, `/market/bookings/${a.id}/cancel`, {acceptCharge: true})).status).toBe(200);
   expect((await apiCall(page, `/market/bookings/${b.id}/cancel`, {})).status).toBe(200);
 });
 
@@ -157,5 +157,7 @@ test('booking care screens fit 390px in Hindi and Marathi', async ({page, browse
     expect(overflow, locale).toBeLessThanOrEqual(0);
     await page.keyboard.press('Escape');
   }
-  expect((await apiCall(page, `/market/bookings/${a.id}/cancel`, {})).status).toBe(200);
+  // After "On my way" the visit charge applies and must be accepted explicitly (§7.4).
+  expect((await apiCall(page, `/market/bookings/${a.id}/cancel`, {})).json.error).toBe('cancel_charge_applies');
+  expect((await apiCall(page, `/market/bookings/${a.id}/cancel`, {acceptCharge: true})).status).toBe(200);
 });

@@ -110,7 +110,15 @@ await step('Payment closes the booking; review allowed once', async () => {
   const paid = await customer('/market/bookings/' + booking.id + '/pay', { method: 'upi-simulated' });
   assert.equal(paid.body.status, 'Closed');
   assert.equal((await customer('/market/bookings/' + booking.id + '/review', { rating: 5, comment: 'Cooling fixed quickly.' })).status, 200);
-  assert.equal((await customer('/market/bookings/' + booking.id + '/review', { rating: 1 })).status, 409);
+  assert.equal((await customer('/market/bookings/' + booking.id + '/review', { rating: 1 })).body.error, 'reason_required', 'a low rating needs a reason');
+  assert.equal((await customer('/market/bookings/' + booking.id + '/review', { rating: 1, tags: ['quality'] })).status, 409, 'one review per booking');
+});
+await step('Professional rates the customer privately; customer can claim rework once', async () => {
+  assert.equal((await pro('/market/pro/bookings/' + booking.id + '/rate-customer', { rating: 5, note: 'Synthetic flow rating' })).status, 200);
+  const claim = await customer('/market/bookings/' + booking.id + '/rework', { note: 'Cooling dropped again next day' });
+  assert.equal(claim.body.rework.status, 'Open');
+  assert.equal((await customer('/market/bookings/' + booking.id + '/rework', { note: 'Again' })).status, 409);
+  assert.equal((await pro('/market/pro/bookings/' + booking.id + '/rework', { decision: 'Accepted', response: 'Will check the gas pressure' })).body.rework.status, 'Accepted');
 });
 await step('Invalid transition is refused', async () => {
   assert.equal((await pro('/market/pro/bookings/' + booking.id + '/accept', {})).status, 409);

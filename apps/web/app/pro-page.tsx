@@ -8,6 +8,7 @@ import { useSession } from './session';
 import { BillTable, BookingMeta, Timeline, type Booking } from './booking-parts';
 import { ReportModal, TripCard } from './booking-care';
 import { AvailabilityEditor, OnlineCard } from './pro-availability';
+import { ProCancelModal, RateCustomerModal, ReworkAnswerModal } from './booking-policy';
 
 interface Summary {
   account: { name: string };
@@ -84,7 +85,7 @@ export function ProDashboard({ tab }: { tab: Tab }) {
         : <ErrorState title={t('Your workspace could not load', 'आपका कार्यक्षेत्र लोड नहीं हुआ', 'तुमचे कार्यक्षेत्र लोड झाले नाही')} retryLabel={t('Try again', 'फिर कोशिश करें', 'पुन्हा प्रयत्न करा')} onRetry={() => void load()}>{error}</ErrorState>)}
       {!summary && !error && <Skeleton lines={5} />}
       {summary && tab === 'overview' && <Overview summary={summary} bookings={bookings ?? []} act={act} />}
-      {summary && tab === 'jobs' && <Jobs bookings={bookings ?? []} act={act} />}
+      {summary && tab === 'jobs' && <Jobs bookings={bookings ?? []} act={act} refresh={load} />}
       {summary && tab === 'profile' && <><Profile summary={summary} onSaved={load} /><AvailabilityEditor /></>}
     </div>
   );
@@ -138,15 +139,19 @@ function Overview({ summary, bookings, act }: { summary: Summary; bookings: Book
   );
 }
 
-function Jobs({ bookings, act }: { bookings: Booking[]; act: Act }) {
+function Jobs({ bookings, act, refresh }: { bookings: Booking[]; act: Act; refresh: () => Promise<void> }) {
   const { t, locale } = useSession();
   const confirm = useConfirm();
+  const toast = useToast();
+  const [cancelJob, setCancelJob] = useState<Booking | null>(null);
+  const [rate, setRate] = useState<Booking | null>(null);
+  const [rework, setRework] = useState<Booking | null>(null);
   const [filter, setFilter] = useState('Open');
   const [codes, setCodes] = useState<Record<string, string>>({});
   const [report, setReport] = useState<Booking | null>(null);
   const [item, setItem] = useState<Record<string, { kind: 'labour' | 'material'; label: string; quantity: string; rupees: string }>>({});
   const filters = ['Open', 'Requested', 'Accepted', 'InProgress', 'Completed', 'Closed', 'All'];
-  const visible = bookings.filter((b) => filter === 'All' || (filter === 'Open' ? ['Requested', 'Accepted', 'InProgress', 'Completed'].includes(b.status) : b.status === filter));
+  const visible = bookings.filter((b) => filter === 'All' || (filter === 'Open' ? ['Requested', 'Accepted', 'InProgress', 'Completed', 'PaymentDue'].includes(b.status) || b.rework?.status === 'Open' : b.status === filter || (filter === 'Completed' && b.status === 'PaymentDue')));
   async function addItem(e: FormEvent, b: Booking) {
     e.preventDefault();
     const draft = item[b.id];
@@ -198,7 +203,9 @@ function Jobs({ bookings, act }: { bookings: Booking[]; act: Act }) {
                     </div>
                   </form>
                 )}
-                {b.status === 'Completed' && <p className="fine-print">{b.pendingItems ? t('Waiting for the customer to approve extra work.', 'ग्राहक की मंज़ूरी की प्रतीक्षा।', 'ग्राहकाच्या मंजुरीची प्रतीक्षा.') : t('Waiting for the customer to pay.', 'ग्राहक के भुगतान की प्रतीक्षा।', 'ग्राहकाच्या पेमेंटची प्रतीक्षा.')}</p>}
+                {b.status === 'Completed' && <p className="fine-print">{b.pendingItems ? t('Waiting for the customer to approve extra work.', 'ग्राहक की मंज़ूरी की प्रतीक्षा।', 'ग्राहकाच्या मंजुरीची प्रतीक्षा.') : b.cashReportedAt ? t('Cash recorded. Waiting for the customer to confirm; it confirms automatically after 24 hours.', 'नकद दर्ज। ग्राहक की पुष्टि की प्रतीक्षा; 24 घंटे बाद अपने आप पक्का होगा।', 'रोख नोंदवले. ग्राहकाच्या पुष्टीची प्रतीक्षा; 24 तासांनी आपोआप निश्चित होईल.') : t('Waiting for the customer to pay.', 'ग्राहक के भुगतान की प्रतीक्षा।', 'ग्राहकाच्या पेमेंटची प्रतीक्षा.')}</p>}
+                {b.status === 'PaymentDue' && <p className="fine-print">{t('Confirmed automatically after 24 hours; payment is due from the customer. Support follows up.', '24 घंटे बाद अपने आप पक्का हुआ; ग्राहक से भुगतान बाकी है। सहायता टीम संपर्क करेगी।', '24 तासांनी आपोआप निश्चित झाले; ग्राहकाकडून पेमेंट बाकी आहे. सहाय्य टीम पाठपुरावा करेल.')}</p>}
+                {b.rework && <p className="fine-print"><Icon name="Wrench" size={12} /> {b.rework.status === 'Open' ? t('Rework requested', 'दोबारा काम माँगा गया', 'पुन्हा काम मागितले') : statusText(b.rework.status, locale)}: {b.rework.note}</p>}
                 {b.review && <p className="fine-print"><Icon name="Star" size={12} fill="currentColor" /> {b.review.rating}/5 {b.review.comment && `— “${b.review.comment}”`}</p>}
               </div>
               <div className="booking-actions">
@@ -217,12 +224,26 @@ function Jobs({ bookings, act }: { bookings: Booking[]; act: Act }) {
                     }}>{t('Decline', 'मना करें', 'नाकारा')}</button>
                   </>
                 )}
+                {b.status === 'Accepted' && <button className="btn btn-danger btn-small" onClick={() => setCancelJob(b)}>{t('Cancel job', 'काम रद्द करें', 'काम रद्द करा')}</button>}
+                {['Completed', 'PaymentDue'].includes(b.status) && b.paymentStatus !== 'Paid' && !b.cashReportedAt && <button className="btn btn-outline btn-small" onClick={async () => {
+                  if (await confirm({
+                    title: t('Record cash received?', 'नकद मिलना दर्ज करें?', 'रोख मिळाल्याचे नोंदवायचे?'),
+                    body: t(`Record that the customer paid ${rupees(b.totalPaise)} in cash. The customer confirms it or can raise a dispute.`, `दर्ज करें कि ग्राहक ने ${rupees(b.totalPaise)} नकद दिए। ग्राहक पुष्टि करेंगे या विवाद दर्ज कर सकते हैं।`, `ग्राहकाने ${rupees(b.totalPaise)} रोख दिले असे नोंदवा. ग्राहक पुष्टी करतील किंवा तक्रार नोंदवू शकतात.`),
+                    confirm: t('Yes, I received cash', 'हाँ, नकद मिला', 'होय, रोख मिळाले'),
+                    cancel: t('Go back', 'वापस जाएँ', 'मागे जा'),
+                  })) void act(b, 'cash-received', {}, t('Cash recorded. The customer will confirm.', 'नकद दर्ज। ग्राहक पुष्टि करेंगे।', 'रोख नोंदवले. ग्राहक पुष्टी करतील.'));
+                }}><Icon name="Wallet" size={14} /> {t('Cash received', 'नकद मिला', 'रोख मिळाले')}</button>}
+                {b.status === 'Closed' && b.customerRated === false && <button className="btn btn-outline btn-small" onClick={() => setRate(b)}><Icon name="Star" size={14} /> {t('Rate this visit', 'इस विज़िट को रेटिंग दें', 'या भेटीला रेटिंग द्या')}</button>}
+                {b.rework?.status === 'Open' && <button className="btn btn-primary btn-small" onClick={() => setRework(b)}><Icon name="Wrench" size={14} /> {t('Answer rework request', 'दोबारा काम का जवाब दें', 'पुन्हा कामाला उत्तर द्या')}</button>}
                 {['Accepted', 'InProgress', 'Completed', 'Disputed'].includes(b.status) && <button className="btn btn-quiet btn-small sos-button" onClick={() => setReport(b)}><Icon name="Siren" size={14} /> {t('Report a problem / SOS', 'समस्या / SOS', 'अडचण / SOS')}</button>}
               </div>
             </article>
           );
         })}
         {report && <ReportModal booking={report} who="professional" onClose={() => setReport(null)} />}
+        {cancelJob && <ProCancelModal booking={cancelJob} onClose={() => setCancelJob(null)} onDone={() => { setCancelJob(null); toast(t('Job cancelled. The customer has been told and it is offered to another professional.', 'काम रद्द। ग्राहक को बताया गया और काम दूसरे पेशेवर को दिया जा रहा है।', 'काम रद्द. ग्राहकाला कळवले आणि काम दुसऱ्या व्यावसायिकाला दिले जात आहे.')); void refresh(); }} />}
+        {rate && <RateCustomerModal booking={rate} onClose={() => setRate(null)} onDone={() => { setRate(null); toast(t('Rating saved privately.', 'रेटिंग निजी रूप से सहेजी गई।', 'रेटिंग खाजगीरीत्या जतन केली.')); void refresh(); }} />}
+        {rework && <ReworkAnswerModal booking={rework} onClose={() => setRework(null)} onDone={() => { setRework(null); toast(t('Reply sent to the customer.', 'जवाब ग्राहक को भेजा गया।', 'उत्तर ग्राहकाला पाठवले.')); void refresh(); }} />}
         {visible.length === 0 && <EmptyState icon="ClipboardList" title={t('Nothing here', 'यहाँ कुछ नहीं', 'येथे काही नाही')}>{t('Jobs with this status will appear here.', 'इस स्थिति वाले काम यहाँ दिखेंगे।', 'या स्थितीतील कामे येथे दिसतील.')}</EmptyState>}
       </div>
     </>

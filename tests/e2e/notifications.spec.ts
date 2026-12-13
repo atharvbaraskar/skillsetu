@@ -18,7 +18,7 @@ test('booking updates reach the other party through the header bell', async ({pa
   await customer(page, 'notify', 'Notify Customer');
   // A reused test customer may still have unread updates from an earlier run.
   expect((await apiCall(page, '/market/notifications/read', {})).status).toBe(200);
-  const booking = await bookScheduled(page, PRO.id, 'mason', 'Crack in the balcony wall needs repair');
+  const booking = await bookScheduled(page, PRO.id, 'mason', 'Crack in the balcony wall needs repair', 'kharadi');
   const ref = booking.ref;
 
   // Professional: the new request shows as unread; "Mark all read" clears the count.

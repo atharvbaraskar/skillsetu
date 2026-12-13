@@ -383,3 +383,8 @@ a.btn{text-decoration:none}
 .time-off-form input{border:1px solid #dfe6de;border-radius:9px;padding:11px;font-size:12px;min-height:44px}
 .time-off-form .btn{min-height:44px}
 @media (max-width:760px){.time-off-form{grid-template-columns:1fr 1fr}.time-off-form .btn{grid-column:1/-1}.hours-row{flex-wrap:wrap}}
+/* Booking policies (Phase Q5) */
+.status-paymentdue{background:#fae9e7;color:#96443d}.status-paymentdue i{background:#c76d61}
+.tag-picker{border:0;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px}
+.tag-picker legend{font-size:11px;font-weight:700;color:#52655d;margin-bottom:8px;padding:0}
+.tag-picker .chip{min-height:44px}

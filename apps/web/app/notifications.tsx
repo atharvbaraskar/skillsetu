@@ -80,6 +80,14 @@ export function NotificationBell() {
       ['new_booking', t(`New booking request ${ref}`, `नया बुकिंग अनुरोध ${ref}`, `नवीन बुकिंग विनंती ${ref}`)],
       ['accepted', t(`${ref} was accepted. Share the start code at the door.`, `${ref} स्वीकार हुई। दरवाज़े पर स्टार्ट कोड बताएँ।`, `${ref} स्वीकारली. दारात स्टार्ट कोड सांगा.`)],
       ['declined', t(`${ref} was declined. Try another professional.`, `${ref} अस्वीकार हुई। दूसरा पेशेवर चुनें।`, `${ref} नाकारली. दुसरा व्यावसायिक निवडा.`)],
+      ['pro_cancelled', t(`Your professional cancelled ${ref}. We are offering it to another verified professional.`, `आपके पेशेवर ने ${ref} रद्द की। हम इसे दूसरे सत्यापित पेशेवर को दे रहे हैं।`, `तुमच्या व्यावसायिकाने ${ref} रद्द केली. आम्ही ती दुसऱ्या सत्यापित व्यावसायिकाला देत आहोत.`)],
+      ['no_show', t(`The customer reported that nobody arrived for ${ref}.`, `ग्राहक ने बताया कि ${ref} के लिए कोई नहीं पहुँचा।`, `${ref} साठी कोणी आले नाही असे ग्राहकाने कळवले.`)],
+      ['cancel_charge', t(`${ref} was cancelled after the professional set out. The visit charge applies.`, `${ref} पेशेवर के निकलने के बाद रद्द हुई। विज़िट शुल्क लगेगा।`, `${ref} व्यावसायिक निघाल्यानंतर रद्द झाली. भेट शुल्क लागेल.`)],
+      ['cash_recorded', t(`The professional recorded cash received for ${ref}. Please confirm.`, `पेशेवर ने ${ref} का नकद मिलना दर्ज किया। कृपया पुष्टि करें।`, `व्यावसायिकाने ${ref} साठी रोख मिळाल्याचे नोंदवले. कृपया पुष्टी करा.`)],
+      ['payment_due', t(`${ref} was confirmed automatically after 24 hours. Payment is due.`, `${ref} 24 घंटे बाद अपने आप पक्की हुई। भुगतान बाकी है।`, `${ref} 24 तासांनी आपोआप निश्चित झाली. पेमेंट बाकी आहे.`)],
+      ['auto_closed', t(`${ref} closed automatically as paid in cash.`, `${ref} नकद भुगतान के रूप में अपने आप बंद हुई।`, `${ref} रोख पेमेंट म्हणून आपोआप बंद झाली.`)],
+      ['rework', t(`The customer asked for rework on ${ref}.`, `ग्राहक ने ${ref} पर दोबारा काम माँगा।`, `ग्राहकाने ${ref} वर पुन्हा काम मागितले.`)],
+      ['rework_answered', t(`The professional replied to your rework request on ${ref}.`, `पेशेवर ने ${ref} पर आपके दोबारा काम के अनुरोध का जवाब दिया।`, `व्यावसायिकाने ${ref} वरील तुमच्या पुन्हा कामाच्या विनंतीला उत्तर दिले.`)],
       ['unassigned', t(`No professional accepted ${ref} in time. Open My bookings to search again.`, `समय पर किसी पेशेवर ने ${ref} स्वीकार नहीं किया। फिर खोजने के लिए मेरी बुकिंग खोलें।`, `वेळेत कोणत्याही व्यावसायिकाने ${ref} स्वीकारली नाही. पुन्हा शोधण्यासाठी माझी बुकिंग उघडा.`)],
       ['cancelled', t(`${ref} was cancelled by the customer.`, `ग्राहक ने ${ref} रद्द की।`, `ग्राहकाने ${ref} रद्द केली.`)],
       ['started', t(`Work started on ${ref}.`, `${ref} पर काम शुरू हुआ।`, `${ref} वर काम सुरू झाले.`)],
@@ -98,14 +106,16 @@ export function NotificationBell() {
     return messages.get(n.kind) ?? t(`Update on ${ref}`, `${ref} पर अपडेट`, `${ref} वर अपडेट`);
   };
   const when = (iso: string) => whenText(iso, locale);
+  // The badge text is part of the button's name (WCAG 2.5.3 label in name).
+  const shown = unread > 99 ? '99+' : String(unread);
   const label = unread
-    ? t(`Notifications, ${unread} unread`, `सूचनाएँ, ${unread} अपठित`, `सूचना, ${unread} न वाचलेल्या`)
+    ? t(`Notifications, ${shown} unread`, `सूचनाएँ, ${shown} अपठित`, `सूचना, ${shown} न वाचलेल्या`)
     : t('Notifications', 'सूचनाएँ', 'सूचना');
   return (
     <div className="notif" ref={wrap}>
       <button type="button" className="icon-btn notif-button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="notif-panel" aria-label={label} title={label}>
         <Icon name="Bell" size={18} />
-        {unread > 0 && <span className="notif-count" aria-hidden="true">{unread > 9 ? '9+' : unread}</span>}
+        {unread > 0 && <span className="notif-count" aria-hidden="true">{shown}</span>}
       </button>
       {open && (
         <div className="notif-panel" id="notif-panel" role="region" aria-label={t('Notifications', 'सूचनाएँ', 'सूचना')}>

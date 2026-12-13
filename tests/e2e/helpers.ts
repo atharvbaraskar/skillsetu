@@ -149,9 +149,9 @@ export async function bookScheduled(page: Page, professional: string, trade: str
   throw new Error('No free slot found');
 }
 
-/** Cancels the signed-in customer's open (Requested/Accepted/Unassigned) bookings, e.g. left by a failed earlier run. */
+/** Cancels the signed-in customer's open (Requested/Accepted/Unassigned) test bookings, accepting any visit charge,, e.g. left by a failed earlier run. */
 export async function cancelOpenBookings(page: Page) {
   const list = await apiCall(page, '/market/bookings');
   for (const b of (list.json?.bookings ?? []) as {id: string; status: string}[])
-    if (['Requested', 'Accepted', 'Unassigned'].includes(b.status)) await apiCall(page, `/market/bookings/${b.id}/cancel`, {});
+    if (['Requested', 'Accepted', 'Unassigned'].includes(b.status)) await apiCall(page, `/market/bookings/${b.id}/cancel`, {acceptCharge: true});
 }
