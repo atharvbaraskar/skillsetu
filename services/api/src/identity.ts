@@ -30,6 +30,8 @@ const purpose = z.enum(['email', 'phone', 'reset']);
 const name = z.string().trim().min(1).max(100);
 const staffRoles = ['super_admin', 'verifier', 'finance', 'support'];
 export interface IdentityConfig {
+  /** Clock for marketplace time rules; tests pass a fake one. Defaults to Date.now. */
+  clock?: () => number;
   pool: pg.Pool;
   key: Buffer;
   delivery: Delivery;
@@ -155,7 +157,7 @@ export async function identity(config: IdentityConfig) {
   router.use('/verification',verification(pool,actor,sessionKey));
   router.use('/market', catalogue({ pool, actor }));
   if (config.brain)
-    router.use('/market', marketplace({ pool, key, brain: config.brain, actor, peekMailbox: config.peekMailbox, emailProvider: config.emailProvider ?? 'local-mailbox' }));
+    router.use('/market', marketplace({ pool, key, brain: config.brain, actor, peekMailbox: config.peekMailbox, emailProvider: config.emailProvider ?? 'local-mailbox', clock: config.clock }));
   router.post('/register', async (req, res) => {
     if (staff(req)) throw new HttpError(403, 'role_denied');
     const data = z

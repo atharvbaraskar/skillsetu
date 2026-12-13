@@ -14,3 +14,4 @@ One line when a task starts and "done, commit <sha>" when it ends, so a crashed 
 | 2026-12-10 | Q | Q1 consistency pass (formats, status chips, confirm dialogs, retry, tab bar, terminology, buttons) | feat/phase-q-core-product | paused: laptop out of memory; WIP commit 8525641 |
 | 2026-12-13 | Q | Q1 resumed after restart: verify 8525641, tab bar, "professional", buttons, inline styles | feat/phase-q-core-product | done, commits 322bd9d 62df0e5 65084b8 506a8c5 0c1a970; typecheck, lint, unit 8+7, flow 14/14, stack e2e 23/24 then fixed (see TEST_REPORT) |
 | 2026-12-13 | Q | Q2 catalogue: migrations 008 settings, 009 bands and price cards, API, price card, admin editor | feat/phase-q-core-product | in progress: commits 93ca089 f135240 35fcefe; database tests pending |
+| 2026-12-13 | Q | Q3/Q4 booking flow, Book best match (offers, timeouts, reassignment), availability (010), offers (011), slot holds (012) | feat/phase-q-core-product | started |

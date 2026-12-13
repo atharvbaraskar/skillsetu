@@ -1,7 +1,8 @@
 import { evidenceStore } from './evidence.ts';
 import { z } from 'zod';
 import { createApp } from './app.ts';
-import { database } from './database.ts';
+import { database, transaction } from './database.ts';
+import { tick } from './dispatch.ts';
 import { defaultLimits, identity } from './identity.ts';
 import { localDelivery, peekLocalMailbox, routedDelivery, smtpDelivery } from './provider.ts';
 import { brainClient } from './brain.ts';
@@ -85,9 +86,26 @@ const timer = setInterval(async () => {
   }
 }, 60000);
 timer.unref();
+// Dispatch (PRODUCT_BLUEPRINT §8): expire overdue offers and offer the job to the next
+// professional, or tell the customer nobody accepted. Idempotent; runs every 30 s.
+let dispatching = false;
+const dispatcher = setInterval(async () => {
+  if (dispatching) return;
+  dispatching = true;
+  try {
+    const moved = await tick(pool, Date.now(), transaction);
+    if (moved) console.info(JSON.stringify({ event: 'dispatch_tick', moved }));
+  } catch {
+    console.error(JSON.stringify({ event: 'dispatch_failed' }));
+  } finally {
+    dispatching = false;
+  }
+}, 30000);
+dispatcher.unref();
 for (const signal of ['SIGINT', 'SIGTERM'] as const)
   process.once(signal, () => {
     clearInterval(timer);
+    clearInterval(dispatcher);
     server.close(() => {
       void pool.end();
     });

@@ -25,6 +25,9 @@ try {
       { table: 'marketplace.complaints', up: () => readFile('infra/migrations/007_booking_care.up.sql', 'utf8'), down: () => readFile('infra/migrations/007_booking_care.down.sql', 'utf8') },
       { table: 'marketplace.settings', up: () => readFile('infra/migrations/008_settings.up.sql', 'utf8'), down: () => readFile('infra/migrations/008_settings.down.sql', 'utf8') },
       { table: 'marketplace.services', up: () => readFile('infra/migrations/009_catalogue.up.sql', 'utf8'), down: () => readFile('infra/migrations/009_catalogue.down.sql', 'utf8') },
+      { table: 'marketplace.weekly_hours', up: () => readFile('infra/migrations/010_availability.up.sql', 'utf8'), down: () => readFile('infra/migrations/010_availability.down.sql', 'utf8') },
+      { table: 'marketplace.offers', up: () => readFile('infra/migrations/011_offers.up.sql', 'utf8'), down: () => readFile('infra/migrations/011_offers.down.sql', 'utf8') },
+      { table: 'marketplace.slot_holds', up: () => readFile('infra/migrations/012_slot_holds.up.sql', 'utf8'), down: () => readFile('infra/migrations/012_slot_holds.down.sql', 'utf8') },
     ];
     if (['down','down-onboarding','down-verification','down-marketplace','down-extensions'].includes(process.argv[2])) {
       if (market.live)
