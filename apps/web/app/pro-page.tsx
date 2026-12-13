@@ -7,6 +7,7 @@ import { statusText, when } from '@skillsetu/ui/format';
 import { useSession } from './session';
 import { BillTable, BookingMeta, Timeline, type Booking } from './booking-parts';
 import { ReportModal, TripCard } from './booking-care';
+import { AvailabilityEditor, OnlineCard } from './pro-availability';
 
 interface Summary {
   account: { name: string };
@@ -84,7 +85,7 @@ export function ProDashboard({ tab }: { tab: Tab }) {
       {!summary && !error && <Skeleton lines={5} />}
       {summary && tab === 'overview' && <Overview summary={summary} bookings={bookings ?? []} act={act} />}
       {summary && tab === 'jobs' && <Jobs bookings={bookings ?? []} act={act} />}
-      {summary && tab === 'profile' && <Profile summary={summary} onSaved={load} />}
+      {summary && tab === 'profile' && <><Profile summary={summary} onSaved={load} /><AvailabilityEditor /></>}
     </div>
   );
 }
@@ -98,7 +99,7 @@ function VerificationNotice({ summary }: { summary: Summary }) {
   if (s === 'Submitted' || s === 'UnderReview') return <div className="notice-card"><Icon name="Clock3" size={22} /><div><h3>{t('Your application is with the reviewers', 'आपका आवेदन समीक्षा में है', 'तुमचा अर्ज तपासणीत आहे')}</h3><p>{t('You will start receiving matched jobs after a reviewer confirms at least one skill.', 'कम से कम एक कौशल पुष्ट होने के बाद आपको काम मिलने लगेंगे।', 'किमान एक कौशल्य पुष्टी झाल्यावर कामे मिळू लागतील.')}</p></div><StatusBadge status={s} /></div>;
   if (s === 'Rejected') return <div className="notice-card warn"><Icon name="XCircle" size={22} /><div><h3>{t('Application not approved', 'आवेदन स्वीकृत नहीं', 'अर्ज मंजूर नाही')}</h3><p>{summary.application.reason}</p></div></div>;
   if (!summary.profile) return <div className="notice-card warn"><Icon name="MapPin" size={22} /><div><h3>{t('Set your service area and visit fee', 'सेवा क्षेत्र और विज़िट शुल्क सेट करें', 'सेवा क्षेत्र आणि भेट शुल्क सेट करा')}</h3><p>{t('Customers can find you once your locality and fee are set.', 'इलाका और शुल्क सेट होने पर ग्राहक आपको ढूँढ सकेंगे।', 'परिसर व शुल्क सेट झाल्यावर ग्राहक तुम्हाला शोधू शकतील.')}</p></div><Link className="btn btn-primary btn-small" href={`/${locale}/pro/profile`}>{t('Set up', 'सेट करें', 'सेट करा')}</Link></div>;
-  return <div className="notice-card"><Icon className="u-teal" name="BadgeCheck" size={22} /><div><h3>{t('You are verified for', 'आप सत्यापित हैं', 'तुम्ही सत्यापित आहात')}: {summary.skills.filter((k) => k.outcome === 'Confirmed').map((k) => k.label).join(', ')}</h3><p>{summary.profile.available ? t(`Taking jobs around ${summary.profile.localityName} within ${summary.profile.radiusKm} km.`, `${summary.profile.localityName} के ${summary.profile.radiusKm} किमी में काम ले रहे हैं।`, `${summary.profile.localityName} परिसरात ${summary.profile.radiusKm} किमीमध्ये कामे घेत आहात.`) : t('You are marked unavailable, so you will not appear in search.', 'आप अनुपलब्ध हैं, खोज में नहीं दिखेंगे।', 'तुम्ही अनुपलब्ध आहात, शोधात दिसणार नाही.')}</p></div><StatusBadge status="Approved" label={summary.profile.available ? 'Online' : 'Offline'} /></div>;
+  return <div className="notice-card"><Icon className="u-teal" name="BadgeCheck" size={22} /><div><h3>{t('You are verified for', 'आप सत्यापित हैं', 'तुम्ही सत्यापित आहात')}: {summary.skills.filter((k) => k.outcome === 'Confirmed').map((k) => k.label).join(', ')}</h3><p>{summary.profile.available ? t(`Taking jobs around ${summary.profile.localityName} within ${summary.profile.radiusKm} km.`, `${summary.profile.localityName} के ${summary.profile.radiusKm} किमी में काम ले रहे हैं।`, `${summary.profile.localityName} परिसरात ${summary.profile.radiusKm} किमीमध्ये कामे घेत आहात.`) : t('You are marked unavailable, so you will not appear in search.', 'आप अनुपलब्ध हैं, खोज में नहीं दिखेंगे।', 'तुम्ही अनुपलब्ध आहात, शोधात दिसणार नाही.')}</p></div><StatusBadge status="Approved" label={summary.profile.available ? t('In search', 'खोज में', 'शोधात') : t('Hidden', 'छिपा', 'लपलेले')} /></div>;
 }
 
 type Act = (b: Booking, action: string, body: unknown, message: string) => Promise<boolean>;
@@ -108,6 +109,7 @@ function Overview({ summary, bookings, act }: { summary: Summary; bookings: Book
   return (
     <>
       <VerificationNotice summary={summary} />
+      <OnlineCard />
       <div className="stats-grid">
         <StatCard icon="ClipboardList" label={t('New requests', 'नए अनुरोध', 'नवीन विनंत्या')} value={summary.stats.requested} note={t('Waiting for your response', 'आपके जवाब की प्रतीक्षा', 'तुमच्या उत्तराची प्रतीक्षा')} />
         <StatCard icon="Clock3" label={t('Active jobs', 'चालू काम', 'चालू कामे')} value={summary.stats.active} note={t('Accepted or in progress', 'स्वीकृत या जारी', 'स्वीकारलेली किंवा सुरू')} />

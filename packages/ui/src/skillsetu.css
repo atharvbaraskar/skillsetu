@@ -367,3 +367,19 @@ a.btn{text-decoration:none}
 .best-match-bar strong,.best-match-bar small{display:block}.best-match-bar strong{font-size:13px}.best-match-bar small{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}
 @media (max-width:560px){.best-match-bar{flex-direction:column;align-items:stretch}}
 .status-unassigned{background:#fff2d9;color:#7a5612}.status-unassigned i{background:#e2ad39}
+/* Professional availability (Phase Q4) */
+.online-card{align-items:center}.online-card>div{flex:1}.online-card.on{background:#eef8f2;border-color:#c5dfcf}.online-card>svg{color:var(--teal)}
+.online-card .btn{min-height:44px}
+.availability-panel{margin-top:18px}
+.hours-grid{display:grid;gap:6px;margin-bottom:6px}
+.hours-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;border-bottom:1px solid #edf0ea;padding:4px 0}
+.hours-row .check-row{align-items:center;font-size:12px;font-weight:700;color:var(--ink);min-width:120px}
+.hours-times{display:flex;align-items:center;gap:6px}.hours-times select{min-height:40px}
+.time-off-list{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}
+.time-off-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;background:#f5f7f1;border-radius:10px;padding:8px 10px}
+.time-off-list li span{display:flex;align-items:center;gap:6px}
+.time-off-form{display:grid;grid-template-columns:1fr 1fr 1.4fr auto;gap:10px;align-items:end}
+.time-off-form label{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;color:#52655d}
+.time-off-form input{border:1px solid #dfe6de;border-radius:9px;padding:11px;font-size:12px;min-height:44px}
+.time-off-form .btn{min-height:44px}
+@media (max-width:760px){.time-off-form{grid-template-columns:1fr 1fr}.time-off-form .btn{grid-column:1/-1}.hours-row{flex-wrap:wrap}}
