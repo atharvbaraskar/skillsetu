@@ -339,3 +339,5 @@ a.btn{text-decoration:none}
 /* Compact form field for inline editors (bill items, start code, per-skill reasons). */
 .field{border:1px solid #dfe6de;border-radius:8px;padding:9px;font-size:12px;background:#fff;color:var(--ink)}.field-code{width:130px}
 .finding.finding-danger{background:#fae9e7;color:#a35048}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (max-width:760px){.nav-actions>.btn-primary{display:none}}

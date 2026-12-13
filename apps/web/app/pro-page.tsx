@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { EmptyState, ErrorState, Icon, Skeleton, StatCard, StatusBadge, useConfirm, useToast } from '@skillsetu/ui/kit';
 import { errorText, rupees } from '@skillsetu/ui/api';
+import { statusText } from '@skillsetu/ui/format';
 import { useSession } from './session';
 import { BillTable, BookingMeta, Timeline, type Booking } from './booking-parts';
 import { ReportModal, TripCard } from './booking-care';
@@ -152,7 +153,7 @@ function Jobs({ bookings, act }: { bookings: Booking[]; act: Act }) {
   }
   return (
     <>
-      <div className="filter-pills">{filters.map((s) => <button key={s} className={filter === s ? 'pill active' : 'pill'} onClick={() => setFilter(s)} aria-pressed={filter === s}>{s === 'InProgress' ? 'In progress' : s}</button>)}</div>
+      <div className="filter-pills">{filters.map((s) => <button key={s} className={filter === s ? 'pill active' : 'pill'} onClick={() => setFilter(s)} aria-pressed={filter === s}>{s === 'All' ? t('All', 'सभी', 'सर्व') : s === 'Open' ? t('Open', 'खुले', 'उघडी') : statusText(s, locale)}</button>)}</div>
       <div className="booking-list">
         {visible.map((b) => {
           const draft = item[b.id] ?? { kind: 'labour' as const, label: '', quantity: '1', rupees: '' };

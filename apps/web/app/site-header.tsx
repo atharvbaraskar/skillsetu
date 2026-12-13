@@ -77,9 +77,11 @@ export function SiteHeader() {
           {account && <NotificationBell />}
           {account ? (
             <div className="user-menu">
-              <Link className="user-link" href={href(account.role === 'professional' ? 'pro/profile' : account.role === 'customer' ? 'profile' : '')} aria-label={t(`My profile (${account.display_name})`, `मेरी प्रोफ़ाइल (${account.display_name})`, `माझे प्रोफाइल (${account.display_name})`)}>
+              <Link className="user-link" href={href(account.role === 'professional' ? 'pro/profile' : account.role === 'customer' ? 'profile' : '')}>
                 <span className="user-avatar" aria-hidden="true">{account.display_name.slice(0, 1).toUpperCase()}</span>
-                <span className="user-name" aria-hidden="true">{account.display_name.split(' ')[0]}</span>
+                {/* The visible first name starts the link's name, as WCAG 2.5.3 asks. */}
+                <span className="user-name">{account.display_name.split(' ')[0]}</span>
+                <span className="sr-only">{t(` My profile (${account.display_name})`, ` मेरी प्रोफ़ाइल (${account.display_name})`, ` माझे प्रोफाइल (${account.display_name})`)}</span>
               </Link>
               <button className="icon-btn" onClick={signOut} title={t('Sign out', 'साइन आउट', 'साइन आउट')} aria-label={t('Sign out', 'साइन आउट', 'साइन आउट')}>
                 <Icon name="LogOut" size={17} />

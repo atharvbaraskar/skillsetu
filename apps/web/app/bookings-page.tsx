@@ -3,12 +3,12 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { EmptyState, ErrorState, Icon, Modal, Skeleton, StatusBadge, useConfirm, useToast } from '@skillsetu/ui/kit';
 import { errorText, rupees } from '@skillsetu/ui/api';
+import { statusText } from '@skillsetu/ui/format';
 import { useSession } from './session';
 import { BillTable, BookingMeta, Timeline, type BillItem, type Booking } from './booking-parts';
 import { ReportModal, RescheduleModal, TripCard } from './booking-care';
 
 const filters = ['All', 'Requested', 'Accepted', 'InProgress', 'Completed', 'Closed', 'Cancelled'];
-const filterLabel = new Map([['InProgress', 'In progress']]);
 
 export function CustomerBookings() {
   const { api, account, ready, locale, t } = useSession();
@@ -72,7 +72,7 @@ export function CustomerBookings() {
       </div>
       <div className="filter-pills">
         {filters.map((s) => (
-          <button key={s} className={filter === s ? 'pill active' : 'pill'} onClick={() => setFilter(s)} aria-pressed={filter === s}>{filterLabel.get(s) ?? s}</button>
+          <button key={s} className={filter === s ? 'pill active' : 'pill'} onClick={() => setFilter(s)} aria-pressed={filter === s}>{s === 'All' ? t('All', 'सभी', 'सर्व') : statusText(s, locale)}</button>
         ))}
       </div>
       {error && (bookings
