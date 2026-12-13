@@ -427,3 +427,10 @@ a.btn{text-decoration:none}
 .msg-head strong{color:var(--ink)}
 @media(max-width:760px){.ticket-layout.has-detail{grid-template-columns:1fr}.ticket-layout.has-detail .ticket-list{display:none}}
 .ticket-back{display:none}@media(max-width:760px){.ticket-back{display:inline-flex;margin-bottom:10px;min-height:44px}}
+.status-acknowledged{background:#e5eefb;color:#3a5e8f}.status-acknowledged i{background:#5b8fd0}
+.status-waitingforcustomer{background:#fff2d9;color:#7a5612}.status-waitingforcustomer i{background:#e2ad39}
+.overdue-badge{display:inline-block;margin-top:4px;background:#fae9e7;color:#96443d;border-radius:20px;padding:2px 9px;font-size:11px;font-weight:700}
+.support-booking{border:1px solid #e6ebe4;border-radius:12px;padding:10px 14px;margin:10px 0}
+.support-booking summary{font-weight:700;cursor:pointer;min-height:32px}
+.support-events{margin:6px 0 0;padding-left:18px;font-size:12px;line-height:1.7;color:#3f524c;max-height:200px;overflow:auto}
+.support-events time{color:var(--muted);margin-right:6px}

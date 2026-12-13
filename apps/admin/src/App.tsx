@@ -3,10 +3,11 @@ import { EmptyState, Icon, Modal, Skeleton, StatCard, StatusBadge, useConfirm, u
 import { createApi, errorText, rupees, dateTime, type Api } from '@skillsetu/ui/api';
 import { Verification } from './Verification.tsx';
 import { Catalogue } from './Catalogue.tsx';
+import { Support } from './Support.tsx';
 
 const apiOrigin = (import.meta as unknown as { env: Record<string, string | undefined> }).env.VITE_API_ORIGIN ?? 'http://127.0.0.1:4100';
 interface Staff { id: string; role: string; display_name: string }
-type Tab = 'overview' | 'verification' | 'bookings' | 'reports' | 'professionals' | 'catalogue';
+type Tab = 'overview' | 'verification' | 'bookings' | 'support' | 'reports' | 'professionals' | 'catalogue';
 interface Overview {
   customers: number; professionals: number; awaiting_review: number; approved: number; rejected: number;
   bookings: number; open_bookings: number; disputes: number; ai_requests: number; ai_corrections: number;
@@ -41,6 +42,7 @@ export function App() {
     ['overview', 'Overview', 'LayoutDashboard'],
     ['verification', 'Verification', 'ShieldCheck'],
     ['bookings', 'Bookings', 'CalendarDays'],
+    ['support', 'Support', 'LifeBuoy'],
     ['reports', 'Reports', 'Siren'],
     ['professionals', 'Professionals', 'Users'],
     ['catalogue', 'Catalogue', 'Receipt'],
@@ -86,6 +88,8 @@ export function App() {
           <Verification api={api} role={staff.role} />
         ) : tab === 'bookings' ? (
           <Bookings api={api} role={staff.role} />
+        ) : tab === 'support' ? (
+          <Support api={api} role={staff.role} />
         ) : tab === 'reports' ? (
           <Reports api={api} role={staff.role} />
         ) : tab === 'catalogue' ? (
