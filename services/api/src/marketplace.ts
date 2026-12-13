@@ -12,6 +12,7 @@ import { visitFeeAllowed } from './catalogue.ts';
 import { availabilityOf, availableFor, createOffer, eligible, offerNext, rankedFor, setting } from './dispatch.ts';
 import { canTakeNow, freeAt, isWindowStart, windowStarts } from './availability.ts';
 import { cancelTerms, isLate, within } from './policies.ts';
+import { openSystemTicket } from './tickets.ts';
 
 type Actor = { id: string; role: string; display_name: string };
 const fail = (status: number, reason: string): never => {
@@ -1148,6 +1149,15 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
       );
       if (!r.rowCount) fail(409, 'booking_state');
       await pool.query('INSERT INTO marketplace.booking_events(booking,actor,event,note) VALUES($1,$2,$3,$4)', [id, a.id, d.decision === 'Accepted' ? 'Rework accepted' : 'Rework declined', d.response]);
+      if (d.decision === 'Declined') {
+        // Support decides declined rework requests, with a written reason (§7.6).
+        const { rows: [b] } = await pool.query('SELECT ref,customer FROM marketplace.bookings WHERE id=$1', [id]);
+        await openSystemTicket(pool, {
+          booking: id, owner: b.customer, category: 'rework', now: clock(),
+          subject: `Rework declined on ${b.ref}`,
+          body: `The professional declined the rework request on ${b.ref}. SkillSetu support will review it and reply here.`,
+        });
+      }
     } else {
       await move(id, owner, ['InProgress'], 'Completed', a.id, 'Work completed', null, { completed_at: new Date(clock()).toISOString() });
     }

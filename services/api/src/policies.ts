@@ -2,6 +2,7 @@
 // auto-confirms completed work. Numbers come from marketplace.settings.
 import type pg from 'pg';
 import { setting } from './dispatch.ts';
+import { openSystemTicket } from './tickets.ts';
 
 export type CancelTerms =
   | { charge: 0; why: 'before_acceptance' | 'before_on_the_way' | 'professional_late' }
@@ -43,7 +44,7 @@ export async function settle(pool: pg.Pool, now: number, transaction: <T>(pool: 
   let moved = 0;
   for (const { id } of rows)
     await transaction(pool, async (db) => {
-      const { rows: [b] } = await db.query("SELECT id,cash_reported_at FROM marketplace.bookings WHERE id=$1 AND status='Completed' AND completed_at<=$2 FOR UPDATE", [id, due]);
+      const { rows: [b] } = await db.query("SELECT id,ref,customer,cash_reported_at FROM marketplace.bookings WHERE id=$1 AND status='Completed' AND completed_at<=$2 FOR UPDATE", [id, due]);
       if (!b) return;
       // Work with lines still waiting for approval cannot be confirmed for the customer.
       const { rows: pending } = await db.query("SELECT 1 FROM marketplace.bill_items WHERE booking=$1 AND approval='Pending'", [id]);
@@ -60,6 +61,12 @@ export async function settle(pool: pg.Pool, now: number, transaction: <T>(pool: 
       } else {
         await db.query("UPDATE marketplace.bookings SET status='PaymentDue',confirmed_at=$2 WHERE id=$1", [id, new Date(now)]);
         await db.query("INSERT INTO marketplace.booking_events(booking,actor,event,created_at) VALUES($1,NULL,'Auto-confirmed: payment due',$2)", [id, new Date(now)]);
+        // A person in support follows up on every unpaid job (§7.5).
+        await openSystemTicket(db, {
+          booking: id, owner: b.customer, category: 'payment_due', now,
+          subject: `Payment due for ${b.ref}`,
+          body: `The work on ${b.ref} was confirmed automatically after ${hours} hours and is unpaid. SkillSetu support will contact you. If something is wrong with the bill, reply here.`,
+        });
       }
       moved++;
     });
