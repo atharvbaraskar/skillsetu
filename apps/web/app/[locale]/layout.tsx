@@ -32,7 +32,7 @@ function SiteFooter({locale}: {locale: Locale}) {
         <div><strong>skillsetu</strong><p>{t('Bringing trust to every doorstep.','हर दरवाज़े तक भरोसा।','प्रत्येक दारापर्यंत विश्वास.')}</p></div>
       </div>
       <div className="footer-links">
-        <Link href={href(locale,'find')}>{t('Find a worker','कारीगर खोजें','कारागीर शोधा')}</Link>
+        <Link href={href(locale,'find')}>{t('Find a professional','पेशेवर खोजें','व्यावसायिक शोधा')}</Link>
         {['how-it-works','services','trust','professionals','coverage','help','contact','privacy','terms','refunds'].map(link)}
       </div>
       <div className="footer-note"><Icon name="ShieldCheck" size={17}/> {t('Built around trust, skill and transparency.','भरोसे, हुनर और पारदर्शिता पर आधारित।','विश्वास, कौशल्य आणि पारदर्शकतेवर आधारित.')}</div>

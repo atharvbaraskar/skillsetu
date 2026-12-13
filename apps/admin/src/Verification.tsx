@@ -33,7 +33,7 @@ export function Verification({ api, role }: { api: Api; role: string }) {
   return (
     <div className="dashboard-page">
       <div className="dashboard-heading">
-        <div><span className="section-kicker">VERIFICATION WORKSPACE</span><h1>Worker verification requests</h1><p>Flagged cases appear first. AI never approves anyone; you confirm each skill with a reason.</p></div>
+        <div><span className="section-kicker">VERIFICATION WORKSPACE</span><h1>Professional verification requests</h1><p>Flagged cases appear first. AI never approves anyone; you confirm each skill with a reason.</p></div>
         <button className="btn btn-outline btn-small" onClick={load}><Icon name="RefreshCw" size={14} /> Refresh</button>
       </div>
       <div className="admin-tabs">

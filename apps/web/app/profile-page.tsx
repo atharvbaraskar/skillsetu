@@ -155,7 +155,7 @@ export function CustomerProfile() {
                     <strong>{a.label}</strong>
                     <span>{a.line}{a.localityName ? ` · ${a.localityName}` : ''}</span>
                   </div>
-                  <button type="button" className="btn btn-light btn-small" onClick={() => remove(a)} aria-label={t(`Remove ${a.label}`, `${a.label} हटाएँ`, `${a.label} काढा`)}>
+                  <button type="button" className="btn btn-danger btn-small" onClick={() => remove(a)} aria-label={t(`Remove ${a.label}`, `${a.label} हटाएँ`, `${a.label} काढा`)}>
                     <Icon name="X" size={15} /> {t('Remove', 'हटाएँ', 'काढा')}
                   </button>
                 </li>

@@ -311,7 +311,7 @@ function Professionals({ api }: { api: Api }) {
       <div className="dashboard-heading"><div><span className="section-kicker">DIRECTORY</span><h1>Professionals</h1><p>Confirmed skills come only from recorded reviewer decisions.</p></div></div>
       {error && <div className="form-error" role="alert">{error}</div>}
       <div className="table-panel">
-        <div className="panel-heading"><h2>Worker directory</h2><span className="muted">{rows?.length ?? 0} profiles</span></div>
+        <div className="panel-heading"><h2>Professional directory</h2><span className="muted">{rows?.length ?? 0} profiles</span></div>
         {!rows && !error && <Skeleton />}
         {rows?.map((w, i) => (
           <div className="admin-row" key={w.id}>

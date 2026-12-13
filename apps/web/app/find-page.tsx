@@ -301,7 +301,7 @@ export function FindPage() {
             {busy === 'match' && <Skeleton lines={5} />}
             {!busy && match && match.results.length === 0 && (
               <EmptyState icon="Search" title={t('No verified professional covers this yet', 'अभी कोई सत्यापित पेशेवर उपलब्ध नहीं', 'अद्याप सत्यापित व्यावसायिक उपलब्ध नाही')}>
-                {t('Try another locality, clear the location, or check back later. We never show unverified workers.', 'दूसरा इलाका चुनें या बाद में देखें। हम असत्यापित कारीगर कभी नहीं दिखाते।', 'दुसरा परिसर निवडा किंवा नंतर पहा. आम्ही असत्यापित कारागीर कधीच दाखवत नाही.')}
+                {t('Try another locality, clear the location, or check back later. We never show unverified professionals.', 'दूसरा इलाका चुनें या बाद में देखें। हम असत्यापित पेशेवर कभी नहीं दिखाते।', 'दुसरा परिसर निवडा किंवा नंतर पहा. आम्ही असत्यापित व्यावसायिक कधीच दाखवत नाही.')}
               </EmptyState>
             )}
             {!busy && match && (
@@ -352,7 +352,7 @@ export function FindPage() {
                         <small className="muted">{t('Visit fee', 'विज़िट शुल्क', 'भेट शुल्क')}</small>
                         <div style={{ fontFamily: 'Manrope,sans-serif', fontWeight: 800, fontSize: 18 }}>{rupees(r.visitFeePaise)}</div>
                       </div>
-                      <button className="btn btn-dark btn-small" onClick={() => setBooking(r)}>
+                      <button className="btn btn-primary btn-small" onClick={() => setBooking(r)}>
                         {t('Book', 'बुक करें', 'बुक करा')} <Icon name="ArrowRight" size={14} />
                       </button>
                     </div>

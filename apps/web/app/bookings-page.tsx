@@ -68,7 +68,7 @@ export function CustomerBookings() {
           <h1>{t('My bookings', 'मेरी बुकिंग', 'माझी बुकिंग')}</h1>
           <p>{t('Track requests, share the start code at the door, approve extra work and pay after the job.', 'अनुरोध ट्रैक करें, दरवाज़े पर स्टार्ट कोड बताएँ, अतिरिक्त काम मंज़ूर करें और काम के बाद भुगतान करें।', 'विनंत्या पहा, दारात स्टार्ट कोड सांगा, अतिरिक्त काम मंजूर करा आणि कामानंतर पैसे द्या.')}</p>
         </div>
-        <Link className="btn btn-primary" href={`/${locale}/find`}>{t('Find a worker', 'कारीगर खोजें', 'कारागीर शोधा')} <Icon name="ArrowRight" size={16} /></Link>
+        <Link className="btn btn-primary" href={`/${locale}/find`}>{t('Find a professional', 'पेशेवर खोजें', 'व्यावसायिक शोधा')} <Icon name="ArrowRight" size={16} /></Link>
       </div>
       <div className="filter-pills">
         {filters.map((s) => (
@@ -127,7 +127,7 @@ export function CustomerBookings() {
                 })) void act(b, '/cancel', {}, t('Booking cancelled.', 'बुकिंग रद्द।', 'बुकिंग रद्द.'));
               }}>{t('Cancel', 'रद्द करें', 'रद्द करा')}</button>}
               {['Requested', 'Accepted', 'InProgress', 'Completed', 'Disputed'].includes(b.status) && <button className="btn btn-quiet btn-small sos-button" onClick={() => setReport(b)}><Icon name="Siren" size={14} /> {t('Report a problem / SOS', 'समस्या / SOS', 'अडचण / SOS')}</button>}
-              {b.status === 'Closed' && !b.review && <button className="btn btn-dark btn-small" onClick={() => setReview(b)}>{t('Leave review', 'समीक्षा दें', 'अभिप्राय द्या')}</button>}
+              {b.status === 'Closed' && !b.review && <button className="btn btn-primary btn-small" onClick={() => setReview(b)}>{t('Leave review', 'समीक्षा दें', 'अभिप्राय द्या')}</button>}
               <button className="text-button" onClick={() => setOpen(open === b.id ? null : b.id)}>{open === b.id ? t('Hide bill', 'बिल छिपाएँ', 'बिल लपवा') : t('View bill', 'बिल देखें', 'बिल पहा')} <Icon name="ChevronDown" size={14} /></button>
             </div>
           </article>

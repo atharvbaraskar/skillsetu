@@ -25,7 +25,7 @@ export function SiteHeader() {
           ['pro/profile', t('My profile', 'मेरी प्रोफ़ाइल', 'माझे प्रोफाइल'), 'UserRound'],
         ]
       : [
-          ['find', t('Find a worker', 'कारीगर खोजें', 'कारागीर शोधा'), 'Search'],
+          ['find', t('Find a professional', 'पेशेवर खोजें', 'व्यावसायिक शोधा'), 'Search'],
           ['bookings', t('My bookings', 'मेरी बुकिंग', 'माझी बुकिंग'), 'CalendarDays'],
           ['services', t('Services', 'सेवाएँ', 'सेवा'), 'Wrench'],
         ];
@@ -86,7 +86,7 @@ export function SiteHeader() {
               </button>
             </div>
           ) : (
-            <Link className="btn btn-dark btn-small" href={href('account')}>
+            <Link className="btn btn-primary btn-small" href={href('account')}>
               {t('Log in', 'लॉग इन', 'लॉग इन')} <Icon name="ArrowRight" size={15} />
             </Link>
           )}
@@ -101,6 +101,49 @@ export function SiteHeader() {
     </header>
     {/* Outside the header: its backdrop filter would trap a fixed-position dialog. */}
     {pickerOpen && <LocationModal />}
+    <TabBar />
     </>
+  );
+}
+
+/** Phone-width bottom navigation (blueprint §4). Hidden above 760 px, where the header carries the same items. */
+function TabBar() {
+  const { account, locale, t } = useSession();
+  const pathname = usePathname() ?? '/' + locale;
+  const rest = pathname.split('/').slice(2).join('/');
+  const href = (path: string) => '/' + locale + (path ? '/' + path : '');
+  // [path, label, icon, other paths that count as this tab]
+  type Tab = [string, string, IconName, string[]];
+  const help: Tab = ['help', t('Help', 'मदद', 'मदत'), 'CircleHelp', []];
+  const tabs: Tab[] =
+    account?.role === 'professional'
+      ? [
+          ['pro', t('Today', 'आज', 'आज'), 'LayoutDashboard', []],
+          ['pro/jobs', t('Jobs', 'काम', 'कामे'), 'ClipboardList', []],
+          help,
+          ['pro/profile', t('Account', 'खाता', 'खाते'), 'UserRound', []],
+        ]
+      : [
+          ['', t('Home', 'होम', 'होम'), 'Home', ['find']],
+          account
+            ? ['bookings', t('Bookings', 'बुकिंग', 'बुकिंग'), 'CalendarDays', []]
+            : ['services', t('Services', 'सेवाएँ', 'सेवा'), 'Wrench', []],
+          help,
+          account
+            ? ['profile', t('Account', 'खाता', 'खाते'), 'UserRound', []]
+            : ['account', t('Log in', 'लॉग इन', 'लॉग इन'), 'LogIn', []],
+        ];
+  return (
+    <nav className="tab-bar" aria-label={t('Quick navigation', 'त्वरित नेविगेशन', 'झटपट नेव्हिगेशन')}>
+      {tabs.map(([path, label, icon, also]) => {
+        const on = rest === path || also.some((a) => rest === a || rest.startsWith(a + '/'));
+        return (
+          <Link key={path || 'home'} href={href(path)} className={on ? 'tab active' : 'tab'} aria-current={on ? 'page' : undefined}>
+            <Icon name={icon} size={20} />
+            <span>{label}</span>
+          </Link>
+        );
+      })}
+    </nav>
   );
 }

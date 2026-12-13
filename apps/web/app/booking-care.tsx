@@ -97,7 +97,7 @@ export function ReportModal({ booking, who, onClose }: { booking: Booking; who: 
         <div>
           <strong>{t('In danger right now? Call 112.', 'अभी ख़तरे में हैं? 112 पर कॉल करें।', 'आत्ता धोक्यात आहात? 112 वर कॉल करा.')}</strong>
           <p>{t('112 is India’s emergency number (police, fire, ambulance). SkillSetu cannot send emergency help.', '112 भारत का आपातकालीन नंबर है (पुलिस, फ़ायर, एम्बुलेंस)। SkillSetu आपातकालीन मदद नहीं भेज सकता।', '112 हा भारताचा आणीबाणी क्रमांक आहे (पोलीस, अग्निशमन, रुग्णवाहिका). SkillSetu आणीबाणी मदत पाठवू शकत नाही.')}</p>
-          <a className="btn btn-dark btn-small" href="tel:112"><Icon name="Phone" size={14} /> {t('Call 112', '112 पर कॉल करें', '112 वर कॉल करा')}</a>
+          <a className="btn btn-danger btn-small" href="tel:112"><Icon name="Phone" size={14} /> {t('Call 112', '112 पर कॉल करें', '112 वर कॉल करा')}</a>
         </div>
       </div>
       {done ? (
