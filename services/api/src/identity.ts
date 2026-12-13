@@ -16,6 +16,7 @@ import {
 } from './security.ts';
 import type { Delivery } from './provider.ts';
 import { marketplace } from './marketplace.ts';
+import { catalogue } from './catalogue.ts';
 import type { Brain } from './brain.ts';
 
 const email = z
@@ -152,6 +153,7 @@ export async function identity(config: IdentityConfig) {
   if (config.evidence)
     router.use('/onboarding', onboarding(pool, config.evidence, key, actor));
   router.use('/verification',verification(pool,actor,sessionKey));
+  router.use('/market', catalogue({ pool, actor }));
   if (config.brain)
     router.use('/market', marketplace({ pool, key, brain: config.brain, actor, peekMailbox: config.peekMailbox, emailProvider: config.emailProvider ?? 'local-mailbox' }));
   router.post('/register', async (req, res) => {

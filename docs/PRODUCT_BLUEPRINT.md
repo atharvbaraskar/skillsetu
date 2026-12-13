@@ -119,6 +119,8 @@ Ranked by user impact: **H** blocks or misleads a user, **M** confuses or slows 
 
 **Worker app** (signed in as professional):
 - **Mobile tabs:** **Today** (online toggle, offers, next job) · **Jobs** (upcoming, history) · **Earnings** · **Account** (profile, availability, documents, help).
+  Until the earnings page exists (Phase E), the third tab is **Help**.
+- **Guests on a phone:** **Home** · **Services** · **Help** · **Log in**.
 - An incoming offer shows as a full-width card with a countdown on any tab.
 
 **Staff console** (separate origin, never linked from the public site):
@@ -521,7 +523,8 @@ States: `Accrued (closed booking) → Scheduled (weekly) → Paid (finance marks
 - **Quiet:** text.
 - **Danger:** red outline, always followed by a ConfirmDialog.
 
-`btn-dark` and `btn-light` are retired.
+`btn-dark` is retired. `btn-light` (white) remains only for a button on the dark trust band, where an outline button would not be readable.
+Exception: the **Call 112** link uses the danger style but has no confirm dialog, because an emergency call must never be delayed.
 
 **Formats** (one helper each in `packages/ui`):
 
@@ -653,3 +656,4 @@ Each migration is numbered from 008 and has a down script that keeps the data.
 | 2026-12-09 | Every rate-card job has a minimum labour charge | Team decision: keeps small jobs fair to the professional once the visit charge is waived |
 | 2026-12-09 | §7 numbers approved; one term "professional / पेशेवर / व्यावसायिक"; support hours 10 AM – 6 PM, Mon–Sat | Team decisions (open questions 1, 2, 4) |
 | 2026-12-09 | AI-03 stays `problem-lexicon-v2`; the hybrid with `problem-ml-v1` is not shipped | Blind set: +2.2 points top-1 but 9/33 out-of-scope requests given a trade (AI_EVALUATION_REPORT) |
+| 2026-12-13 | Professional tab bar shows Help in place of Earnings until Phase E; the white button stays on the dark band; Call 112 is never behind a confirm | Q1 build: no earnings page yet, readability, safety |

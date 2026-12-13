@@ -8,6 +8,7 @@ import { OnboardingError as ApiError } from './onboarding.ts';
 import type { Brain } from './brain.ts';
 import { MATCH_VERSION, WEIGHTS, distanceKm, rank, trustOf, type Candidate } from './matching.ts';
 import { tag } from './security.ts';
+import { visitFeeAllowed } from './catalogue.ts';
 
 type Actor = { id: string; role: string; display_name: string };
 const fail = (status: number, reason: string): never => {
@@ -672,6 +673,8 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
       })
       .parse(req.body);
     await locality(d.locality);
+    // The visit charge must sit inside the published band of each trade offered (§7.1).
+    if (!(await visitFeeAllowed(pool, a.id, d.visitFeePaise))) fail(400, 'visit_fee_outside_band');
     await pool.query(
       `INSERT INTO marketplace.pro_profiles(owner,locality,radius_km,visit_fee_paise,available,bio) VALUES($1,$2,$3,$4,$5,$6)
        ON CONFLICT (owner) DO UPDATE SET locality=excluded.locality,radius_km=excluded.radius_km,visit_fee_paise=excluded.visit_fee_paise,
