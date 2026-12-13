@@ -344,3 +344,26 @@ a.btn{text-decoration:none}
 /* Price card (blueprint §7.1) */
 .price-card{border:1px solid #e4eae2;background:#fff;border-radius:15px;padding:22px;margin:24px 0}.price-card h2{margin-top:0}.price-visit{display:flex;gap:12px;align-items:flex-start;background:#eff5ed;border-radius:12px;padding:13px 14px;color:var(--teal)}.price-visit strong{display:block;color:var(--ink);font-size:14px}.price-visit small{display:block;color:var(--muted);font-size:12px;margin-top:4px;line-height:1.5}.price-table{width:100%;border-collapse:collapse;margin:16px 0 6px;font-size:13px}.price-table th,.price-table td{text-align:left;padding:11px 8px;border-top:1px solid #edf0ea;vertical-align:top}.price-table thead th{font-size:11px;color:#5d6d69;border-top:0;font-weight:700}.price-table tbody th{font-weight:600;color:var(--ink)}.price-table td:nth-child(2){font-family:Manrope,sans-serif;font-weight:800;white-space:nowrap}.price-table td:nth-child(3){color:var(--muted);font-size:12px}.price-rules{padding-left:18px;font-size:12.5px;color:var(--muted);line-height:1.7;margin:12px 0}
 @media (max-width:420px){.price-card{padding:16px}.price-table th,.price-table td{padding:10px 4px}}
+/* Booking stepper and slot picker (Phase Q3) */
+.stepper{display:flex;gap:6px;list-style:none;padding:0;margin:18px 0 4px;font-size:11px;font-weight:700;color:#637069}
+.stepper li{flex:1;display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:3px solid #e4eae2}
+.stepper li span{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;background:#eef3ec;font-size:11px}
+.stepper li.active{color:var(--teal-dark);border-color:var(--teal)}
+.stepper li.active span,.stepper li.done span{background:var(--teal);color:#fff}
+.stepper li.done{border-color:#9ccab8}
+.modal-actions{display:flex;gap:10px;margin-top:8px}.modal-actions .btn-primary{flex:1}
+.slot-picker{margin-bottom:16px}
+.slot-days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.slot-day,.slot-time{min-height:44px;border:1px solid #dfe6de;background:#fff;border-radius:10px;font-size:12px;font-weight:700;color:var(--ink);padding:8px 12px;white-space:nowrap}
+.slot-day.active,.slot-time.active{background:var(--teal);border-color:var(--teal);color:#fff}
+.slot-day:hover:not(.active),.slot-time:hover:not(.active){border-color:#9ccab8;background:#eff7f2}
+.slot-times{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.confirm-list{margin:0 0 14px;display:grid;gap:8px}.confirm-list>div{display:grid;grid-template-columns:110px 1fr;gap:10px;font-size:12px}
+.confirm-list dt{color:var(--muted);font-weight:700}.confirm-list dd{margin:0;overflow-wrap:anywhere}
+.review-price th small{display:block;font-weight:400;color:var(--muted);font-size:10px;margin-top:2px}
+.review-price td{text-align:right;white-space:nowrap}
+.segmented button{min-height:44px}
+.best-match-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;background:#e6f0e8;border:1px solid #dce9dd;border-radius:13px;padding:14px 16px;margin-bottom:12px}
+.best-match-bar strong,.best-match-bar small{display:block}.best-match-bar strong{font-size:13px}.best-match-bar small{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}
+@media (max-width:560px){.best-match-bar{flex-direction:column;align-items:stretch}}
+.status-unassigned{background:#fff2d9;color:#7a5612}.status-unassigned i{background:#e2ad39}

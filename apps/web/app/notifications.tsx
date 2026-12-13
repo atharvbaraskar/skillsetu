@@ -80,6 +80,7 @@ export function NotificationBell() {
       ['new_booking', t(`New booking request ${ref}`, `नया बुकिंग अनुरोध ${ref}`, `नवीन बुकिंग विनंती ${ref}`)],
       ['accepted', t(`${ref} was accepted. Share the start code at the door.`, `${ref} स्वीकार हुई। दरवाज़े पर स्टार्ट कोड बताएँ।`, `${ref} स्वीकारली. दारात स्टार्ट कोड सांगा.`)],
       ['declined', t(`${ref} was declined. Try another professional.`, `${ref} अस्वीकार हुई। दूसरा पेशेवर चुनें।`, `${ref} नाकारली. दुसरा व्यावसायिक निवडा.`)],
+      ['unassigned', t(`No professional accepted ${ref} in time. Open My bookings to search again.`, `समय पर किसी पेशेवर ने ${ref} स्वीकार नहीं किया। फिर खोजने के लिए मेरी बुकिंग खोलें।`, `वेळेत कोणत्याही व्यावसायिकाने ${ref} स्वीकारली नाही. पुन्हा शोधण्यासाठी माझी बुकिंग उघडा.`)],
       ['cancelled', t(`${ref} was cancelled by the customer.`, `ग्राहक ने ${ref} रद्द की।`, `ग्राहकाने ${ref} रद्द केली.`)],
       ['started', t(`Work started on ${ref}.`, `${ref} पर काम शुरू हुआ।`, `${ref} वर काम सुरू झाले.`)],
       ['extra_work', t(`Extra work added to ${ref}${n.detail ? `: ${n.detail}` : ''}. Approve or decline it.`, `${ref} में अतिरिक्त काम जोड़ा गया${n.detail ? `: ${n.detail}` : ''}। मंज़ूर या अस्वीकार करें।`, `${ref} मध्ये अतिरिक्त काम जोडले${n.detail ? `: ${n.detail}` : ''}. मंजूर किंवा नामंजूर करा.`)],

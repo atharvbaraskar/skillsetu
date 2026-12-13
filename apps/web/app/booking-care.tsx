@@ -5,6 +5,7 @@ import { Icon, Modal } from '@skillsetu/ui/kit';
 import { errorText } from '@skillsetu/ui/api';
 import { useSession } from './session';
 import type { Booking } from './booking-parts';
+import { SlotPicker, useSlots } from './slot-picker';
 import { time, type Lang } from '@skillsetu/ui/format';
 
 const clock = (iso: string, locale: Lang) => time(iso, locale);
@@ -134,38 +135,75 @@ export function ReportModal({ booking, who, onClose }: { booking: Booking; who: 
   );
 }
 
-const pad = (n: number) => String(n).padStart(2, '0');
-const localInput = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-
-/** Customer-only: move a Requested or Accepted visit to another slot. */
+/** Customer-only: move a Requested or Accepted visit to another free window of the same professional. */
 export function RescheduleModal({ booking, onClose, onDone }: { booking: Booking; onClose: () => void; onDone: (b: Booking) => void }) {
   const { api, t } = useSession();
   const [slot, setSlot] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  // Earliest choice: 30+ minutes ahead, rounded up to the next quarter hour (the server rounds to 15 minutes).
-  const min = localInput(new Date(Math.ceil((Date.now() + 35 * 60000) / 900000) * 900000));
-  const max = localInput(new Date(Date.now() + 29 * 86400000));
+  const slots = useSlots({ trade: booking.trade, locality: booking.locality ?? undefined, professional: booking.professional?.id });
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError('');
     try {
-      onDone(await api<Booking>(`/market/bookings/${booking.id}/reschedule`, { body: { slot: new Date(slot).toISOString() } }));
+      onDone(await api<Booking>(`/market/bookings/${booking.id}/reschedule`, { body: { slot } }));
     } catch (err) {
       setError(errorText(err));
+      setSlot('');
+      slots.retry();
     } finally {
       setBusy(false);
     }
   }
   return (
     <Modal title={t('Reschedule visit', 'विज़िट का समय बदलें', 'भेटीची वेळ बदला')} kicker={`${t('BOOKING', 'बुकिंग', 'बुकिंग')} ${booking.ref}`} icon="CalendarDays" onClose={onClose}>
-      <p>{t('Pick a new time between 30 minutes and 30 days from now. If the professional already has a job then, you will be asked to choose another time.', 'अभी से 30 मिनट से 30 दिन के बीच नया समय चुनें। अगर उस समय पेशेवर का दूसरा काम है तो दूसरा समय चुनना होगा।', 'आतापासून 30 मिनिटे ते 30 दिवसांमधील नवीन वेळ निवडा. त्या वेळी व्यावसायिकाचे दुसरे काम असल्यास दुसरी वेळ निवडावी लागेल.')}</p>
+      <p>{t('Only times when the professional is free are shown.', 'केवल वे समय दिखते हैं जब पेशेवर खाली हैं।', 'फक्त व्यावसायिक मोकळे असलेल्या वेळा दिसतात.')}</p>
       <form className="modal-form" onSubmit={submit}>
         {error && <div className="form-error" role="alert">{error}</div>}
-        <label>{t('New date and time', 'नई तारीख और समय', 'नवीन तारीख आणि वेळ')}<input type="datetime-local" value={slot} min={min} max={max} onChange={(e) => setSlot(e.target.value)} required /></label>
+        <SlotPicker {...slots} value={slot} onChange={setSlot} exclude={booking.slotStart ? new Date(booking.slotStart).toISOString() : undefined} />
         {booking.status === 'Accepted' && <p className="fine-print">{t('The professional is notified of the new time.', 'पेशेवर को नए समय की सूचना मिलेगी।', 'व्यावसायिकाला नवीन वेळेची सूचना मिळेल.')}</p>}
         <button className="btn btn-primary btn-full" type="submit" disabled={busy || !slot}>{busy ? t('Saving…', 'सहेज रहे हैं…', 'जतन करत आहे…') : t('Confirm new time', 'नया समय पक्का करें', 'नवीन वेळ निश्चित करा')}</button>
+      </form>
+    </Modal>
+  );
+}
+
+/** Customer-only: nobody accepted in time, so search again (best match) for now or a new window. */
+export function RetryModal({ booking, onClose, onDone }: { booking: Booking; onClose: () => void; onDone: (b: Booking) => void }) {
+  const { api, t } = useSession();
+  const [mode, setMode] = useState<'now' | 'scheduled'>('scheduled');
+  const [slot, setSlot] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const slots = useSlots({ trade: booking.trade, locality: booking.locality ?? undefined, skills: booking.skills });
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      onDone(await api<Booking>(`/market/bookings/${booking.id}/retry`, { body: mode === 'now' ? { mode } : { mode, slot } }));
+    } catch (err) {
+      setError(errorText(err));
+      setSlot('');
+      slots.retry();
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Modal title={t('Search again', 'फिर से खोजें', 'पुन्हा शोधा')} kicker={`${t('BOOKING', 'बुकिंग', 'बुकिंग')} ${booking.ref}`} icon="Search" onClose={onClose}>
+      <p>{t('We offer the job again to verified professionals, one at a time, best match first.', 'हम काम फिर से सत्यापित पेशेवरों को एक-एक करके देंगे, सबसे उपयुक्त पहले।', 'आम्ही काम पुन्हा सत्यापित व्यावसायिकांना एकावेळी एक, सर्वोत्तम आधी, देऊ.')}</p>
+      <form className="modal-form" onSubmit={submit}>
+        {error && <div className="form-error" role="alert">{error}</div>}
+        {slots.slots?.asap && (
+          <div className="segmented" role="radiogroup" aria-label={t('When', 'कब', 'केव्हा')}>
+            <button type="button" role="radio" className={mode === 'now' ? 'active' : ''} onClick={() => setMode('now')} aria-checked={mode === 'now'}>{t('As soon as possible', 'जल्द से जल्द', 'लवकरात लवकर')}</button>
+            <button type="button" role="radio" className={mode === 'scheduled' ? 'active' : ''} onClick={() => setMode('scheduled')} aria-checked={mode === 'scheduled'}>{t('Schedule', 'समय चुनें', 'वेळ निवडा')}</button>
+          </div>
+        )}
+        {mode === 'scheduled' && <SlotPicker {...slots} value={slot} onChange={setSlot} />}
+        <button className="btn btn-primary btn-full" type="submit" disabled={busy || (mode === 'scheduled' && !slot)}>{busy ? t('Searching…', 'खोज रहे हैं…', 'शोधत आहे…') : t('Search again', 'फिर से खोजें', 'पुन्हा शोधा')}</button>
       </form>
     </Modal>
   );

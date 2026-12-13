@@ -51,6 +51,7 @@ const STATUS = new Map<string, [string, string, string]>(Object.entries({
   Requested: ['Requested', 'अनुरोध भेजा', 'विनंती पाठवली'],
   Accepted: ['Accepted', 'स्वीकार हुआ', 'स्वीकारले'],
   Declined: ['Declined', 'अस्वीकार', 'नाकारले'],
+  Unassigned: ['Nobody accepted yet', 'अभी किसी ने स्वीकार नहीं किया', 'अद्याप कोणी स्वीकारले नाही'],
   InProgress: ['In progress', 'काम जारी', 'काम सुरू'],
   Completed: ['Completed', 'काम पूरा', 'काम पूर्ण'],
   Closed: ['Closed', 'बंद', 'बंद'],

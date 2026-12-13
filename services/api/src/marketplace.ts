@@ -291,6 +291,7 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
         skills: b.skills,
         problem: b.problem,
         address: addressVisible ? b.address : null,
+        locality: b.locality,
         localityName: b.locality_name,
         mode: b.mode,
         slotStart: b.slot_start,

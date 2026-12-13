@@ -3,10 +3,10 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { EmptyState, ErrorState, Icon, Modal, Skeleton, StatusBadge, useConfirm, useToast } from '@skillsetu/ui/kit';
 import { errorText, rupees } from '@skillsetu/ui/api';
-import { statusText } from '@skillsetu/ui/format';
+import { statusText, when } from '@skillsetu/ui/format';
 import { useSession } from './session';
 import { BillTable, BookingMeta, Timeline, type BillItem, type Booking } from './booking-parts';
-import { ReportModal, RescheduleModal, TripCard } from './booking-care';
+import { ReportModal, RescheduleModal, RetryModal, TripCard } from './booking-care';
 
 const filters = ['All', 'Requested', 'Accepted', 'InProgress', 'Completed', 'Closed', 'Cancelled'];
 
@@ -22,6 +22,7 @@ export function CustomerBookings() {
   const [dispute, setDispute] = useState<Booking | null>(null);
   const [report, setReport] = useState<Booking | null>(null);
   const [reschedule, setReschedule] = useState<Booking | null>(null);
+  const [retry, setRetry] = useState<Booking | null>(null);
   const load = useCallback(async () => {
     try {
       const r = await api<{ bookings: Booking[] }>('/market/bookings');
@@ -59,7 +60,7 @@ export function CustomerBookings() {
         </EmptyState>
       </div>
     );
-  const visible = (bookings ?? []).filter((b) => filter === 'All' || b.status === filter || (filter === 'Closed' && b.status === 'Disputed'));
+  const visible = (bookings ?? []).filter((b) => filter === 'All' || b.status === filter || (filter === 'Closed' && b.status === 'Disputed') || (filter === 'Requested' && b.status === 'Unassigned'));
   return (
     <div className="dashboard-page">
       <div className="dashboard-heading">
@@ -93,6 +94,20 @@ export function CustomerBookings() {
                   <span className="code-box"><Icon name="KeyRound" size={16} /> {t('Start code — share only at your door', 'स्टार्ट कोड — केवल दरवाज़े पर बताएँ', 'स्टार्ट कोड — फक्त दारात सांगा')} <strong>{b.startCode}</strong></span>
                 </div>
               )}
+              {b.status === 'Unassigned' && (
+                <div className="notice-card warn u-mt-12 u-mb-0">
+                  <Icon name="AlertTriangle" size={20} />
+                  <div>
+                    <h3>{t('No professional accepted in time', 'समय पर किसी पेशेवर ने स्वीकार नहीं किया', 'वेळेत कोणत्याही व्यावसायिकाने स्वीकारले नाही')}</h3>
+                    <p>{t('Search again for another time, or cancel. Nothing is charged.', 'दूसरे समय के लिए फिर खोजें या रद्द करें। कोई शुल्क नहीं।', 'दुसऱ्या वेळेसाठी पुन्हा शोधा किंवा रद्द करा. कोणतेही शुल्क नाही.')}</p>
+                  </div>
+                </div>
+              )}
+              {b.status === 'Requested' && b.offer?.expiresAt && (
+                <p className="fine-print u-mt-8"><Icon name="Timer" size={12} /> {b.professional
+                  ? t(`Waiting for ${b.professional.name} to accept, until ${when(b.offer.expiresAt, locale)}.`, `${b.professional.name} के स्वीकार करने की प्रतीक्षा, ${when(b.offer.expiresAt, locale)} तक।`, `${b.professional.name} स्वीकारण्याची प्रतीक्षा, ${when(b.offer.expiresAt, locale)} पर्यंत.`)
+                  : t(`Offered to a verified professional until ${when(b.offer.expiresAt, locale)}. If they do not accept, the next best match is asked.`, `${when(b.offer.expiresAt, locale)} तक एक सत्यापित पेशेवर को दिया गया। स्वीकार न होने पर अगले से पूछा जाएगा।`, `${when(b.offer.expiresAt, locale)} पर्यंत एका सत्यापित व्यावसायिकाला दिले. स्वीकारले नाही तर पुढच्याला विचारले जाईल.`)}</p>
+              )}
               {b.pendingItems > 0 && (
                 <div className="notice-card warn u-mt-12 u-mb-0">
                   <Icon name="AlertTriangle" size={20} />
@@ -116,8 +131,9 @@ export function CustomerBookings() {
             </div>
             <div className="booking-actions">
               <strong>{rupees(b.totalPaise)}</strong>
-              {['Requested', 'Accepted'].includes(b.status) && <button className="btn btn-outline btn-small" onClick={() => setReschedule(b)}><Icon name="CalendarDays" size={14} /> {t('Reschedule', 'समय बदलें', 'वेळ बदला')}</button>}
-              {['Requested', 'Accepted'].includes(b.status) && <button className="btn btn-quiet btn-small" onClick={async () => {
+              {b.status === 'Unassigned' && <button className="btn btn-primary btn-small" onClick={() => setRetry(b)}><Icon name="Search" size={14} /> {t('Search again', 'फिर से खोजें', 'पुन्हा शोधा')}</button>}
+              {['Requested', 'Accepted'].includes(b.status) && b.professional && <button className="btn btn-outline btn-small" onClick={() => setReschedule(b)}><Icon name="CalendarDays" size={14} /> {t('Reschedule', 'समय बदलें', 'वेळ बदला')}</button>}
+              {['Requested', 'Accepted', 'Unassigned'].includes(b.status) && <button className="btn btn-quiet btn-small" onClick={async () => {
                 if (await confirm({
                   title: t('Cancel this booking?', 'यह बुकिंग रद्द करें?', 'ही बुकिंग रद्द करायची?'),
                   body: t(`${b.ref} will be cancelled and the professional told. This cannot be undone.`, `${b.ref} रद्द होगी और पेशेवर को बताया जाएगा। इसे वापस नहीं किया जा सकता।`, `${b.ref} रद्द होईल आणि व्यावसायिकाला कळवले जाईल. हे परत करता येणार नाही.`),
@@ -141,6 +157,7 @@ export function CustomerBookings() {
       {review && <ReviewModal booking={review} onClose={() => setReview(null)} onDone={(b) => { setBookings((l) => l?.map((x) => (x.id === b.id ? b : x)) ?? null); setReview(null); toast(t('Thanks! Your review has been saved.', 'धन्यवाद! आपकी समीक्षा सहेजी गई।', 'धन्यवाद! तुमचा अभिप्राय जतन झाला.')); }} />}
       {report && <ReportModal booking={report} who="customer" onClose={() => setReport(null)} />}
       {reschedule && <RescheduleModal booking={reschedule} onClose={() => setReschedule(null)} onDone={(b) => { setBookings((l) => l?.map((x) => (x.id === b.id ? b : x)) ?? null); setReschedule(null); toast(t(`Visit moved. ${b.ref} is now on the new time.`, `विज़िट का समय बदला। ${b.ref} नए समय पर है।`, `भेटीची वेळ बदलली. ${b.ref} नवीन वेळेवर आहे.`)); }} />}
+      {retry && <RetryModal booking={retry} onClose={() => setRetry(null)} onDone={(b) => { setBookings((l) => l?.map((x) => (x.id === b.id ? b : x)) ?? null); setRetry(null); toast(t(`Searching again for ${b.ref}.`, `${b.ref} के लिए फिर से खोज रहे हैं।`, `${b.ref} साठी पुन्हा शोधत आहोत.`)); }} />}
       {dispute && <DisputeModal booking={dispute} onClose={() => setDispute(null)} onDone={(b) => { setBookings((l) => l?.map((x) => (x.id === b.id ? b : x)) ?? null); setDispute(null); toast(t('Dispute sent to SkillSetu support.', 'विवाद सपोर्ट को भेजा गया।', 'तक्रार सपोर्टकडे पाठवली.')); }} />}
     </div>
   );
@@ -161,7 +178,7 @@ function ReviewModal({ booking, onClose, onDone }: { booking: Booking; onClose: 
   }
   return (
     <Modal title={t('How did it go?', 'काम कैसा रहा?', 'काम कसे झाले?')} kicker={t('SHARE YOUR EXPERIENCE', 'अपना अनुभव बताएँ', 'तुमचा अनुभव सांगा')} icon="Star" onClose={onClose}>
-      <p>{t('Your feedback helps customers choose and helps', 'आपकी राय दूसरों की मदद करती है और', 'तुमचा अभिप्राय इतरांना मदत करतो आणि')} {booking.professional.name} {t('build a fair reputation.', 'की प्रतिष्ठा बनाती है।', 'यांची प्रतिष्ठा घडवतो.')}</p>
+      <p>{t('Your feedback helps customers choose and helps', 'आपकी राय दूसरों की मदद करती है और', 'तुमचा अभिप्राय इतरांना मदत करतो आणि')} {booking.professional?.name ?? ''} {t('build a fair reputation.', 'की प्रतिष्ठा बनाती है।', 'यांची प्रतिष्ठा घडवतो.')}</p>
       <form className="modal-form" onSubmit={submit}>
         {error && <div className="form-error" role="alert">{error}</div>}
         <div className="rating-picker" role="radiogroup" aria-label={t('Rating', 'रेटिंग', 'रेटिंग')}>

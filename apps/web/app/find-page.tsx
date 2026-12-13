@@ -74,6 +74,7 @@ export function FindPage() {
   const [busy, setBusy] = useState<'interpret' | 'match' | null>(null);
   const [error, setError] = useState('');
   const [booking, setBooking] = useState<Result | null>(null);
+  const [bestMatch, setBestMatch] = useState(false);
   const started = useRef(false);
 
   const [catalogTry, setCatalogTry] = useState(0);
@@ -304,6 +305,17 @@ export function FindPage() {
                 {t('Try another locality, clear the location, or check back later. We never show unverified professionals.', 'दूसरा इलाका चुनें या बाद में देखें। हम असत्यापित पेशेवर कभी नहीं दिखाते।', 'दुसरा परिसर निवडा किंवा नंतर पहा. आम्ही असत्यापित व्यावसायिक कधीच दाखवत नाही.')}
               </EmptyState>
             )}
+            {!busy && match && match.results.length > 0 && (
+              <div className="best-match-bar">
+                <div>
+                  <strong>{t('Not sure whom to choose?', 'तय नहीं कर पा रहे किसे चुनें?', 'कोणाला निवडायचे ठरत नाही?')}</strong>
+                  <small>{t('Book best match: we offer the job to one verified professional at a time, best match first.', 'सबसे उपयुक्त बुक करें: हम काम एक-एक करके सत्यापित पेशेवर को देते हैं, सबसे उपयुक्त पहले।', 'सर्वोत्तम जुळणी बुक करा: आम्ही काम एकावेळी एका सत्यापित व्यावसायिकाला देतो, सर्वोत्तम आधी.')}</small>
+                </div>
+                <button className="btn btn-primary" type="button" onClick={() => setBestMatch(true)}>
+                  <Icon name="Sparkles" size={15} /> {t('Book best match', 'सबसे उपयुक्त बुक करें', 'सर्वोत्तम जुळणी बुक करा')}
+                </button>
+              </div>
+            )}
             {!busy && match && (
               <div className="match-list">
                 {match.results.map((r, i) => (
@@ -368,6 +380,18 @@ export function FindPage() {
           </section>
         </div>
       </div>
+      {bestMatch && (
+        <BookingModal
+          pro={null}
+          trade={trade}
+          tradeName={tradeName}
+          skills={skills}
+          problem={text}
+          localities={catalog?.localities}
+          requestId={interp?.requestId}
+          onClose={() => setBestMatch(false)}
+        />
+      )}
       {booking && (
         <BookingModal
           pro={booking}

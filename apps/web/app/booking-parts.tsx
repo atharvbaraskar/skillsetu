@@ -13,6 +13,7 @@ export interface Booking {
   skills: string[];
   problem: string;
   address: string | null;
+  locality: string | null;
   localityName: string | null;
   mode: string;
   slotStart: string;
@@ -24,7 +25,11 @@ export interface Booking {
   matchScore: number | null;
   note: string | null;
   createdAt: string;
-  professional: { id: string; name: string };
+  /** null while a best-match booking is still looking for a professional. */
+  professional: { id: string; name: string } | null;
+  dispatch: 'chosen' | 'best_match';
+  service: string | null;
+  offer: { expiresAt: string | null; made: number } | null;
   customer: { name: string };
   items: BillItem[];
   review: { rating: number; comment: string } | null;
@@ -52,7 +57,7 @@ export function Timeline({ status }: { status: string }) {
     Completed: t('Work done', 'काम पूरा', 'काम पूर्ण'),
     Closed: t('Paid & closed', 'भुगतान हुआ, बंद', 'पैसे दिले, बंद'),
   }));
-  if (['Declined', 'Cancelled', 'Disputed'].includes(status))
+  if (['Declined', 'Cancelled', 'Disputed', 'Unassigned'].includes(status))
     return <div className="timeline"><span className="now"><i />{status === 'Disputed' ? t('Under dispute review', 'विवाद की समीक्षा जारी', 'वादाची तपासणी सुरू') : <StatusBadge status={status} lang={locale} />}</span></div>;
   const at = stages.indexOf(status as (typeof stages)[number]);
   return (
@@ -121,9 +126,13 @@ export function BookingMeta({ booking, who }: { booking: Booking; who: 'customer
     <>
       <p>
         {tradeName(booking.trade)} <span>·</span>{' '}
-        {who === 'customer'
-          ? `${t('Professional', 'पेशेवर', 'व्यावसायिक')}: ${booking.professional.name}`
-          : `${t('Customer', 'ग्राहक', 'ग्राहक')}: ${booking.customer.name}`}
+        {who === 'professional'
+          ? `${t('Customer', 'ग्राहक', 'ग्राहक')}: ${booking.customer.name}`
+          : booking.professional
+            ? `${t('Professional', 'पेशेवर', 'व्यावसायिक')}: ${booking.professional.name}`
+            : booking.status === 'Requested'
+              ? t(`Finding a professional · asked ${booking.offer?.made ?? 1} so far`, `पेशेवर खोज रहे हैं · अब तक ${booking.offer?.made ?? 1} से पूछा`, `व्यावसायिक शोधत आहोत · आतापर्यंत ${booking.offer?.made ?? 1} जणांना विचारले`)
+              : t('No professional yet', 'अभी कोई पेशेवर नहीं', 'अद्याप व्यावसायिक नाही')}
       </p>
       <div className="booking-meta">
         <span><Icon name="CalendarDays" size={14} />{booking.mode === 'now' ? `${t('As soon as possible', 'जितनी जल्दी हो सके', 'शक्य तितक्या लवकर')} · ` : ''}{when(booking.slotStart, locale)}</span>

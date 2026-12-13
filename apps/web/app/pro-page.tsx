@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { EmptyState, ErrorState, Icon, Skeleton, StatCard, StatusBadge, useConfirm, useToast } from '@skillsetu/ui/kit';
 import { errorText, rupees } from '@skillsetu/ui/api';
-import { statusText } from '@skillsetu/ui/format';
+import { statusText, when } from '@skillsetu/ui/format';
 import { useSession } from './session';
 import { BillTable, BookingMeta, Timeline, type Booking } from './booking-parts';
 import { ReportModal, TripCard } from './booking-care';
@@ -44,8 +44,9 @@ export function ProDashboard({ tab }: { tab: Tab }) {
   }, [account, load]);
   async function act(b: Booking, action: string, body: unknown, message: string) {
     try {
-      const updated = await api<Booking>(`/market/pro/bookings/${b.id}/${action}`, { body });
-      setBookings((list) => list?.map((x) => (x.id === b.id ? updated : x)) ?? null);
+      const updated = await api<Booking | { id: string; status: 'Declined' }>(`/market/pro/bookings/${b.id}/${action}`, { body });
+      // A declined offer leaves this professional's list; anything else comes back as the full booking.
+      setBookings((list) => ('ref' in updated ? list?.map((x) => (x.id === b.id ? updated : x)) : list?.filter((x) => x.id !== b.id)) ?? null);
       toast(message);
       void load();
       return true;
@@ -166,6 +167,7 @@ function Jobs({ bookings, act }: { bookings: Booking[]; act: Act }) {
                 {b.note && <p className="fine-print">{t('Customer note', 'ग्राहक नोट', 'ग्राहक टीप')}: {b.note}</p>}
                 <Timeline status={b.status} />
                 {b.status === 'Requested' && <p className="fine-print">{t('The full address is shared after you accept.', 'स्वीकार करने के बाद पूरा पता दिखेगा।', 'स्वीकारल्यानंतर पूर्ण पत्ता दिसेल.')}</p>}
+                {b.status === 'Requested' && b.offer?.expiresAt && <p className="fine-print offer-deadline"><Icon name="Timer" size={12} /> {t(`Accept by ${when(b.offer.expiresAt, locale)}. After that the job is offered to someone else.`, `${when(b.offer.expiresAt, locale)} तक स्वीकार करें। उसके बाद काम किसी और को दिया जाएगा।`, `${when(b.offer.expiresAt, locale)} पर्यंत स्वीकारा. त्यानंतर काम दुसऱ्याला दिले जाईल.`)}</p>}
                 <TripCard booking={b} who="professional" />
                 {b.status === 'Accepted' && !b.trip?.stage && <div className="row-actions u-mt-12"><button className="btn btn-outline btn-small" type="button" onClick={() => act(b, 'on-the-way', {}, t('The customer can see that you are on the way.', 'ग्राहक देख सकते हैं कि आप रास्ते में हैं।', 'तुम्ही वाटेत आहात हे ग्राहकाला दिसते.'))}><Icon name="Navigation" size={14} /> {t('On my way', 'मैं रास्ते में हूँ', 'मी वाटेत आहे')}</button></div>}
                 {b.status === 'Accepted' && b.trip?.stage === 'OnTheWay' && <div className="row-actions u-mt-12"><button className="btn btn-outline btn-small" type="button" onClick={() => act(b, 'arrived', {}, t('The customer can see that you have arrived.', 'ग्राहक देख सकते हैं कि आप पहुँच गए हैं।', 'तुम्ही पोहोचलात हे ग्राहकाला दिसते.'))}><Icon name="MapPin" size={14} /> {t('Arrived', 'पहुँच गया', 'पोहोचलो')}</button></div>}
@@ -205,7 +207,7 @@ function Jobs({ bookings, act }: { bookings: Booking[]; act: Act }) {
                     <button className="btn btn-quiet btn-small" onClick={async () => {
                       if (await confirm({
                         title: t('Decline this request?', 'यह अनुरोध मना करें?', 'ही विनंती नाकारायची?'),
-                        body: t('The customer will be told and can book someone else.', 'ग्राहक को बताया जाएगा और वे किसी और को बुक कर सकते हैं।', 'ग्राहकाला कळवले जाईल आणि ते दुसऱ्याला बुक करू शकतात.'),
+                        body: t('The request goes to another professional, or the customer is told. Declining does not lower your trust score.', 'अनुरोध किसी दूसरे पेशेवर को जाएगा या ग्राहक को बताया जाएगा। मना करने से आपका भरोसा स्कोर नहीं घटता।', 'विनंती दुसऱ्या व्यावसायिकाकडे जाईल किंवा ग्राहकाला कळवले जाईल. नाकारल्याने तुमचा विश्वास गुण कमी होत नाही.'),
                         confirm: t('Yes, decline', 'हाँ, मना करें', 'होय, नाकारा'),
                         cancel: t('Go back', 'वापस जाएँ', 'मागे जा'),
                         danger: true,
