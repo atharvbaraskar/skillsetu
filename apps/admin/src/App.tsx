@@ -128,7 +128,7 @@ function Login({ api, onSignedIn }: { api: Api; onSignedIn: (s: Staff) => void }
           <label>Authenticator code<input className="otp-input" inputMode="numeric" pattern="\d{6}" maxLength={6} value={totp} onChange={(e) => setTotp(e.target.value.replace(/\D/g, ''))} required autoComplete="one-time-code" /></label>
           <button className="btn btn-primary btn-full" type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'} <Icon name="ArrowRight" size={16} /></button>
         </form>
-        <p className="fine-print" style={{ marginTop: 14 }}>Local demo: run <code>scripts/demo-staff-code.ps1</code> to print the current code for the demo administrator.</p>
+        <p className="fine-print u-mt-12">Local demo: run <code>scripts/demo-staff-code.ps1</code> to print the current code for the demo administrator.</p>
       </section>
     </div>
   );

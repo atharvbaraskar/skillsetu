@@ -132,12 +132,12 @@ function CaseDetail({ api, owner, onBack }: { api: Api; owner: string; onBack: (
           <div className="table-panel">
             <div className="panel-heading"><h2>Evidence and screening findings</h2><span className="muted">{d.evidence.length} files</span></div>
             {d.evidence.map((e) => (
-              <div className="evidence-row" key={e.id} style={{ alignItems: 'flex-start' }}>
+              <div className="evidence-row u-items-start" key={e.id}>
                 <div className="booking-icon small"><Icon name={e.kind === 'video' ? 'Video' : e.kind === 'photo' ? 'UserRound' : 'FileText'} size={18} /></div>
                 <div className="admin-row-main">
                   <strong>{e.kind === 'identity' ? `Identity (${e.id_type})` : e.kind === 'photo' ? 'Profile photo' : `${e.kind} · ${e.skill}`}</strong>
                   <small>{e.mime} · {(e.size / 1024).toFixed(0)} KB · screening {e.analysis_state ?? 'not queued'}</small>
-                  {e.duplicate_identity && <div className="finding" style={{ background: '#fae9e7', color: '#a35048' }}>Same identity file appears in another submitted case. Investigate before deciding.</div>}
+                  {e.duplicate_identity && <div className="finding finding-danger">Same identity file appears in another submitted case. Investigate before deciding.</div>}
                   {e.findings.map((f, i) => (
                     <div className="finding" key={i}>{f.flagged ? '⚠ ' : ''}{f.reason} · {f.model_version}{f.confidence !== null ? ` · heuristic ${f.confidence}` : ''}{f.abstained ? ' · abstained' : ''} · advisory</div>
                   ))}
@@ -155,7 +155,7 @@ function CaseDetail({ api, owner, onBack }: { api: Api; owner: string; onBack: (
                 <div>
                   <strong>{s.label}</strong> <StatusBadge status={s.outcome === 'Claimed' ? 'Submitted' : s.outcome} label={s.outcome} />
                   {status === 'UnderReview' && (
-                    <input style={{ width: '100%', marginTop: 8, border: '1px solid #dfe6de', borderRadius: 8, padding: 9, fontSize: 12 }} placeholder="Reason for this skill (optional, defaults to the main reason)" value={outcomes[s.skill]?.reason ?? ''} onChange={(e) => setOutcomes((o) => ({ ...o, [s.skill]: { ...o[s.skill]!, reason: e.target.value } }))} />
+                    <input className="field u-full u-mt-8" placeholder="Reason for this skill (optional, defaults to the main reason)" value={outcomes[s.skill]?.reason ?? ''} onChange={(e) => setOutcomes((o) => ({ ...o, [s.skill]: { ...o[s.skill]!, reason: e.target.value } }))} />
                   )}
                 </div>
                 {status === 'UnderReview' && (
@@ -168,8 +168,8 @@ function CaseDetail({ api, owner, onBack }: { api: Api; owner: string; onBack: (
             ))}
             {['Submitted', 'UnderReview'].includes(status) ? (
               <>
-                <label className="field" style={{ marginTop: 14 }}>Reason (required, shown to the professional)<textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={1000} placeholder={status === 'Submitted' ? 'Optional note for starting the review' : 'e.g. ID matches the profile; video shows safe switch fitting on a training board.'} /></label>
-                <div className="row-actions" style={{ flexWrap: 'wrap' }}>
+                <label className="field u-mt-12">Reason (required, shown to the professional)<textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={1000} placeholder={status === 'Submitted' ? 'Optional note for starting the review' : 'e.g. ID matches the profile; video shows safe switch fitting on a training board.'} /></label>
+                <div className="row-actions u-wrap">
                   {status === 'Submitted' && <button className="btn btn-primary" disabled={busy} onClick={() => decide('Start')}><Icon name="Eye" size={15} /> Start review</button>}
                   {status === 'UnderReview' && (
                     <>
@@ -181,7 +181,7 @@ function CaseDetail({ api, owner, onBack }: { api: Api; owner: string; onBack: (
                 </div>
               </>
             ) : (
-              <p className="muted" style={{ marginTop: 12 }}>This case is {status}. {d.application.reason}</p>
+              <p className="muted u-mt-12">This case is {status}. {d.application.reason}</p>
             )}
           </div>
         </div>

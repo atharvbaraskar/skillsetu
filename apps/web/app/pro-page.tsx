@@ -96,7 +96,7 @@ function VerificationNotice({ summary }: { summary: Summary }) {
   if (s === 'Submitted' || s === 'UnderReview') return <div className="notice-card"><Icon name="Clock3" size={22} /><div><h3>{t('Your application is with the reviewers', 'आपका आवेदन समीक्षा में है', 'तुमचा अर्ज तपासणीत आहे')}</h3><p>{t('You will start receiving matched jobs after a reviewer confirms at least one skill.', 'कम से कम एक कौशल पुष्ट होने के बाद आपको काम मिलने लगेंगे।', 'किमान एक कौशल्य पुष्टी झाल्यावर कामे मिळू लागतील.')}</p></div><StatusBadge status={s} /></div>;
   if (s === 'Rejected') return <div className="notice-card warn"><Icon name="XCircle" size={22} /><div><h3>{t('Application not approved', 'आवेदन स्वीकृत नहीं', 'अर्ज मंजूर नाही')}</h3><p>{summary.application.reason}</p></div></div>;
   if (!summary.profile) return <div className="notice-card warn"><Icon name="MapPin" size={22} /><div><h3>{t('Set your service area and visit fee', 'सेवा क्षेत्र और विज़िट शुल्क सेट करें', 'सेवा क्षेत्र आणि भेट शुल्क सेट करा')}</h3><p>{t('Customers can find you once your locality and fee are set.', 'इलाका और शुल्क सेट होने पर ग्राहक आपको ढूँढ सकेंगे।', 'परिसर व शुल्क सेट झाल्यावर ग्राहक तुम्हाला शोधू शकतील.')}</p></div><Link className="btn btn-primary btn-small" href={`/${locale}/pro/profile`}>{t('Set up', 'सेट करें', 'सेट करा')}</Link></div>;
-  return <div className="notice-card"><Icon name="BadgeCheck" size={22} style={{ color: 'var(--teal)' }} /><div><h3>{t('You are verified for', 'आप सत्यापित हैं', 'तुम्ही सत्यापित आहात')}: {summary.skills.filter((k) => k.outcome === 'Confirmed').map((k) => k.label).join(', ')}</h3><p>{summary.profile.available ? t(`Taking jobs around ${summary.profile.localityName} within ${summary.profile.radiusKm} km.`, `${summary.profile.localityName} के ${summary.profile.radiusKm} किमी में काम ले रहे हैं।`, `${summary.profile.localityName} परिसरात ${summary.profile.radiusKm} किमीमध्ये कामे घेत आहात.`) : t('You are marked unavailable, so you will not appear in search.', 'आप अनुपलब्ध हैं, खोज में नहीं दिखेंगे।', 'तुम्ही अनुपलब्ध आहात, शोधात दिसणार नाही.')}</p></div><StatusBadge status="Approved" label={summary.profile.available ? 'Online' : 'Offline'} /></div>;
+  return <div className="notice-card"><Icon className="u-teal" name="BadgeCheck" size={22} /><div><h3>{t('You are verified for', 'आप सत्यापित हैं', 'तुम्ही सत्यापित आहात')}: {summary.skills.filter((k) => k.outcome === 'Confirmed').map((k) => k.label).join(', ')}</h3><p>{summary.profile.available ? t(`Taking jobs around ${summary.profile.localityName} within ${summary.profile.radiusKm} km.`, `${summary.profile.localityName} के ${summary.profile.radiusKm} किमी में काम ले रहे हैं।`, `${summary.profile.localityName} परिसरात ${summary.profile.radiusKm} किमीमध्ये कामे घेत आहात.`) : t('You are marked unavailable, so you will not appear in search.', 'आप अनुपलब्ध हैं, खोज में नहीं दिखेंगे।', 'तुम्ही अनुपलब्ध आहात, शोधात दिसणार नाही.')}</p></div><StatusBadge status="Approved" label={summary.profile.available ? 'Online' : 'Offline'} /></div>;
 }
 
 type Act = (b: Booking, action: string, body: unknown, message: string) => Promise<boolean>;
@@ -157,7 +157,7 @@ function Jobs({ bookings, act }: { bookings: Booking[]; act: Act }) {
         {visible.map((b) => {
           const draft = item[b.id] ?? { kind: 'labour' as const, label: '', quantity: '1', rupees: '' };
           return (
-            <article className="booking-card" key={b.id} style={{ alignItems: 'flex-start' }}>
+            <article className="booking-card u-items-start" key={b.id}>
               <div className="booking-icon"><Icon name="Wrench" size={21} /></div>
               <div className="booking-main">
                 <div className="booking-title-row"><h3>{b.problem}</h3><StatusBadge status={b.status} lang={locale} /></div>
@@ -166,23 +166,23 @@ function Jobs({ bookings, act }: { bookings: Booking[]; act: Act }) {
                 <Timeline status={b.status} />
                 {b.status === 'Requested' && <p className="fine-print">{t('The full address is shared after you accept.', 'स्वीकार करने के बाद पूरा पता दिखेगा।', 'स्वीकारल्यानंतर पूर्ण पत्ता दिसेल.')}</p>}
                 <TripCard booking={b} who="professional" />
-                {b.status === 'Accepted' && !b.trip?.stage && <div className="row-actions" style={{ marginTop: 10 }}><button className="btn btn-outline btn-small" type="button" onClick={() => act(b, 'on-the-way', {}, t('The customer can see that you are on the way.', 'ग्राहक देख सकते हैं कि आप रास्ते में हैं।', 'तुम्ही वाटेत आहात हे ग्राहकाला दिसते.'))}><Icon name="Navigation" size={14} /> {t('On my way', 'मैं रास्ते में हूँ', 'मी वाटेत आहे')}</button></div>}
-                {b.status === 'Accepted' && b.trip?.stage === 'OnTheWay' && <div className="row-actions" style={{ marginTop: 10 }}><button className="btn btn-outline btn-small" type="button" onClick={() => act(b, 'arrived', {}, t('The customer can see that you have arrived.', 'ग्राहक देख सकते हैं कि आप पहुँच गए हैं।', 'तुम्ही पोहोचलात हे ग्राहकाला दिसते.'))}><Icon name="MapPin" size={14} /> {t('Arrived', 'पहुँच गया', 'पोहोचलो')}</button></div>}
+                {b.status === 'Accepted' && !b.trip?.stage && <div className="row-actions u-mt-12"><button className="btn btn-outline btn-small" type="button" onClick={() => act(b, 'on-the-way', {}, t('The customer can see that you are on the way.', 'ग्राहक देख सकते हैं कि आप रास्ते में हैं।', 'तुम्ही वाटेत आहात हे ग्राहकाला दिसते.'))}><Icon name="Navigation" size={14} /> {t('On my way', 'मैं रास्ते में हूँ', 'मी वाटेत आहे')}</button></div>}
+                {b.status === 'Accepted' && b.trip?.stage === 'OnTheWay' && <div className="row-actions u-mt-12"><button className="btn btn-outline btn-small" type="button" onClick={() => act(b, 'arrived', {}, t('The customer can see that you have arrived.', 'ग्राहक देख सकते हैं कि आप पहुँच गए हैं।', 'तुम्ही पोहोचलात हे ग्राहकाला दिसते.'))}><Icon name="MapPin" size={14} /> {t('Arrived', 'पहुँच गया', 'पोहोचलो')}</button></div>}
                 {b.status === 'Accepted' && (
-                  <form className="row-actions" style={{ marginTop: 12 }} onSubmit={(e) => { e.preventDefault(); void act(b, 'start', { code: codes[b.id] ?? '' }, t('Start code verified. Job in progress.', 'कोड सही है। काम शुरू।', 'कोड बरोबर. काम सुरू.')); }}>
-                    <input className="otp-input" style={{ width: 130, border: '1px solid #dfe6de', borderRadius: 9, padding: 8 }} inputMode="numeric" pattern="\d{4}" maxLength={4} required placeholder="0000" aria-label={t('Customer start code', 'ग्राहक का स्टार्ट कोड', 'ग्राहकाचा स्टार्ट कोड')} value={codes[b.id] ?? ''} onChange={(e) => setCodes((c) => ({ ...c, [b.id]: e.target.value.replace(/\D/g, '') }))} />
+                  <form className="row-actions u-mt-12" onSubmit={(e) => { e.preventDefault(); void act(b, 'start', { code: codes[b.id] ?? '' }, t('Start code verified. Job in progress.', 'कोड सही है। काम शुरू।', 'कोड बरोबर. काम सुरू.')); }}>
+                    <input className="otp-input field field-code" inputMode="numeric" pattern="\d{4}" maxLength={4} required placeholder="0000" aria-label={t('Customer start code', 'ग्राहक का स्टार्ट कोड', 'ग्राहकाचा स्टार्ट कोड')} value={codes[b.id] ?? ''} onChange={(e) => setCodes((c) => ({ ...c, [b.id]: e.target.value.replace(/\D/g, '') }))} />
                     <button className="btn btn-primary btn-small" type="submit"><Icon name="KeyRound" size={14} /> {t('Start job', 'काम शुरू करें', 'काम सुरू करा')}</button>
                   </form>
                 )}
                 {['InProgress', 'Completed', 'Closed', 'Disputed'].includes(b.status) && <div className="booking-detail"><BillTable booking={b} /></div>}
                 {b.status === 'InProgress' && (
                   <form onSubmit={(e) => addItem(e, b)}>
-                    <p className="fine-print" style={{ margin: '0 0 6px' }}>{t('Add extra labour or parts. The customer must approve each line before paying.', 'अतिरिक्त मज़दूरी या पुर्ज़े जोड़ें। ग्राहक हर पंक्ति मंज़ूर करेगा।', 'अतिरिक्त मजुरी किंवा सुटे भाग जोडा. ग्राहक प्रत्येक ओळ मंजूर करेल.')}</p>
+                    <p className="fine-print u-m-0 u-mb-8">{t('Add extra labour or parts. The customer must approve each line before paying.', 'अतिरिक्त मज़दूरी या पुर्ज़े जोड़ें। ग्राहक हर पंक्ति मंज़ूर करेगा।', 'अतिरिक्त मजुरी किंवा सुटे भाग जोडा. ग्राहक प्रत्येक ओळ मंजूर करेल.')}</p>
                     <div className="item-editor">
-                      <input placeholder={t('e.g. Replace capacitor', 'जैसे, कैपेसिटर बदलना', 'उदा. कॅपॅसिटर बदलणे')} value={draft.label} onChange={(e) => setItem((m) => ({ ...m, [b.id]: { ...draft, label: e.target.value } }))} minLength={2} maxLength={120} required aria-label="Item" />
-                      <input type="number" min={1} max={100} value={draft.quantity} onChange={(e) => setItem((m) => ({ ...m, [b.id]: { ...draft, quantity: e.target.value } }))} required aria-label="Quantity" />
-                      <input type="number" min={0} step="1" placeholder="₹" value={draft.rupees} onChange={(e) => setItem((m) => ({ ...m, [b.id]: { ...draft, rupees: e.target.value } }))} required aria-label="Unit price in rupees" />
-                      <select value={draft.kind} onChange={(e) => setItem((m) => ({ ...m, [b.id]: { ...draft, kind: e.target.value as 'labour' | 'material' } }))} aria-label="Kind" style={{ border: '1px solid #dfe6de', borderRadius: 8, fontSize: 12 }}>
+                      <input placeholder={t('e.g. Replace capacitor', 'जैसे, कैपेसिटर बदलना', 'उदा. कॅपॅसिटर बदलणे')} value={draft.label} onChange={(e) => setItem((m) => ({ ...m, [b.id]: { ...draft, label: e.target.value } }))} minLength={2} maxLength={120} required aria-label={t('Item', 'काम या पुर्ज़ा', 'काम किंवा सुटा भाग')} />
+                      <input type="number" min={1} max={100} value={draft.quantity} onChange={(e) => setItem((m) => ({ ...m, [b.id]: { ...draft, quantity: e.target.value } }))} required aria-label={t('Quantity', 'मात्रा', 'नग')} />
+                      <input type="number" min={0} step="1" placeholder="₹" value={draft.rupees} onChange={(e) => setItem((m) => ({ ...m, [b.id]: { ...draft, rupees: e.target.value } }))} required aria-label={t('Unit price in rupees', 'प्रति इकाई कीमत (₹)', 'प्रति नग किंमत (₹)')} />
+                      <select value={draft.kind} onChange={(e) => setItem((m) => ({ ...m, [b.id]: { ...draft, kind: e.target.value as 'labour' | 'material' } }))} aria-label={t('Kind', 'प्रकार', 'प्रकार')} className="field">
                         <option value="labour">{t('Labour', 'मज़दूरी', 'मजुरी')}</option>
                         <option value="material">{t('Parts', 'पुर्ज़े', 'सुटे भाग')}</option>
                       </select>
@@ -263,7 +263,7 @@ function Profile({ summary, onSaved }: { summary: Summary; onSaved: () => Promis
           <h3>{t('Verification status', 'सत्यापन स्थिति', 'पडताळणी स्थिती')}</h3>
           <StatusBadge status={summary.application.status} lang={locale} />
           {summary.skills.length > 0 ? (
-            <div style={{ marginTop: 14 }}>
+            <div> className="u-mt-12"
               {summary.skills.map((k) => (
                 <div className="admin-row" key={k.skill}>
                   <div className="admin-row-main"><strong>{k.label}</strong>{k.reason && <small>{k.reason}</small>}</div>

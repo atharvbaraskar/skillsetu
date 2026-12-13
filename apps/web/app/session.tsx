@@ -69,7 +69,7 @@ export function SessionProvider({ apiOrigin, locale, children }: { apiOrigin: st
             return null;
           }
           if (attempt >= 3) return null;
-          await new Promise((resolve) => setTimeout(resolve, 1500 * (attempt + 1)));
+          await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)));
         }
       }
     } finally {

@@ -95,7 +95,7 @@ export function BookingModal(props: {
         <strong>{rupees(props.pro.visitFeePaise)}</strong>
       </div>
       {signedIn !== 'customer' ? (
-        <div style={{ marginTop: 18 }}>
+        <div> className="u-mt-16"
           <p className="fine-print">
             {signedIn
               ? t('Sign in with a customer account to book. Professional accounts cannot book jobs.', 'बुक करने के लिए ग्राहक खाते से साइन इन करें।', 'बुक करण्यासाठी ग्राहक खात्याने साइन इन करा.')
@@ -130,7 +130,7 @@ export function BookingModal(props: {
           <button className="btn btn-primary btn-full" type="submit" disabled={busy}>{busy ? t('Sending…', 'भेज रहे हैं…', 'पाठवत आहे…') : t('Send booking request', 'बुकिंग अनुरोध भेजें', 'बुकिंग विनंती पाठवा')} <Icon name="ArrowRight" size={16} /></button>
         </form>
       )}
-      <p className="fine-print" style={{ marginTop: 10 }}><StatusBadge status="Requested" label={t('Next: waiting for acceptance', 'अगला: स्वीकृति की प्रतीक्षा', 'पुढे: स्वीकृतीची प्रतीक्षा')} /></p>
+      <p className="fine-print u-mt-12"><StatusBadge status="Requested" label={t('Next: waiting for acceptance', 'अगला: स्वीकृति की प्रतीक्षा', 'पुढे: स्वीकृतीची प्रतीक्षा')} /></p>
     </Modal>
   );
 }

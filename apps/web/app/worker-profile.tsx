@@ -77,7 +77,7 @@ export function WorkerProfile({ id, tradeNames }: { id: string; tradeNames: Reco
           )}
         </div>
         <div className="profile-hero-main">
-          <div className="worker-name-row" style={{ justifyContent: 'flex-start', flexWrap: 'wrap' }}>
+          <div className="worker-name-row u-justify-start u-wrap">
             <h1 id="pro-name">{profile.name}</h1>
             <span className="verified-label"><Icon name="BadgeCheck" size={15} /> {t('Skills verified', 'कौशल सत्यापित', 'कौशल्य सत्यापित')}</span>
           </div>

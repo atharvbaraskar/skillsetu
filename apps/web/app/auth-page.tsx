@@ -192,7 +192,7 @@ export function AuthPage() {
             )}
           </div>
         )}
-        <form onSubmit={submit} className="modal-form" style={{ marginTop: 6 }}>
+        <form onSubmit={submit} className="modal-form u-mt-8">
           {mode === 'register' && (
             <>
               <div className="segmented" role="radiogroup" aria-label={t('I want to use SkillSetu as', 'मैं स्किलसेतु का उपयोग करूँगा', 'मी स्किलसेतू वापरणार')}>
@@ -226,7 +226,7 @@ export function AuthPage() {
             <Icon name="ArrowRight" size={16} />
           </button>
         </form>
-        <p className="modal-switch" style={{ display: 'flex', justifyContent: 'center', gap: 14, flexWrap: 'wrap' }}>
+        <p className="modal-switch u-row-center">
           {(mode === 'verify' || (mode === 'reset' && resetSent)) && (
             <button className="link-button" disabled={wait > 0 || busy} aria-live="polite" onClick={() => run(async () => {
               await sendCode(mode === 'reset' ? 'reset' : channel);

@@ -81,7 +81,7 @@ export function CustomerBookings() {
       {!bookings && !error && <Skeleton lines={5} />}
       <div className="booking-list">
         {visible.map((b) => (
-          <article className="booking-card" key={b.id} style={{ alignItems: 'flex-start' }}>
+          <article className="booking-card u-items-start" key={b.id}>
             <div className="booking-icon"><Icon name="CalendarDays" size={22} /></div>
             <div className="booking-main">
               <div className="booking-title-row"><h3>{b.problem}</h3><StatusBadge status={b.status} lang={locale} /></div>
@@ -89,12 +89,12 @@ export function CustomerBookings() {
               <Timeline status={b.status} />
               <TripCard booking={b} who="customer" />
               {b.status === 'Accepted' && b.startCode && (
-                <div style={{ marginTop: 12 }}>
+                <div> className="u-mt-12"
                   <span className="code-box"><Icon name="KeyRound" size={16} /> {t('Start code — share only at your door', 'स्टार्ट कोड — केवल दरवाज़े पर बताएँ', 'स्टार्ट कोड — फक्त दारात सांगा')} <strong>{b.startCode}</strong></span>
                 </div>
               )}
               {b.pendingItems > 0 && (
-                <div className="notice-card warn" style={{ marginTop: 12, marginBottom: 0 }}>
+                <div className="notice-card warn u-mt-12 u-mb-0">
                   <Icon name="AlertTriangle" size={20} />
                   <div><h3>{t('Extra work needs your approval', 'अतिरिक्त काम के लिए आपकी मंज़ूरी चाहिए', 'अतिरिक्त कामासाठी तुमची मंजुरी हवी')}</h3><p>{t('Review the new lines in the bill below.', 'नीचे बिल की नई पंक्तियाँ देखें।', 'खालील बिलातील नवीन ओळी पहा.')}</p></div>
                 </div>
@@ -103,7 +103,7 @@ export function CustomerBookings() {
                 <div className="booking-detail">
                   <BillTable booking={b} onDecide={decide(b)} />
                   {b.status === 'Completed' && (
-                    <div className="row-actions" style={{ flexWrap: 'wrap' }}>
+                    <div className="row-actions u-wrap">
                       <button className="btn btn-primary btn-small" disabled={b.pendingItems > 0} onClick={() => act(b, '/pay', { method: 'upi-simulated' }, t('Payment recorded (simulated UPI, no money moved).', 'भुगतान दर्ज (सिम्युलेटेड UPI)।', 'पेमेंट नोंदवले (सिम्युलेटेड UPI).'))}><Icon name="Smartphone" size={14} /> {t('Pay with UPI (demo)', 'UPI से भुगतान (डेमो)', 'UPI ने पैसे द्या (डेमो)')}</button>
                       <button className="btn btn-outline btn-small" disabled={b.pendingItems > 0} onClick={() => act(b, '/pay', { method: 'cash' }, t('Cash payment recorded.', 'नकद भुगतान दर्ज।', 'रोख पेमेंट नोंदवले.'))}><Icon name="Wallet" size={14} /> {t('I paid cash', 'मैंने नकद दिया', 'मी रोख दिले')}</button>
                       <button className="btn btn-quiet btn-small" onClick={() => setDispute(b)}><Icon name="ShieldAlert" size={14} /> {t('Raise a dispute', 'विवाद दर्ज करें', 'तक्रार नोंदवा')}</button>
@@ -164,9 +164,9 @@ function ReviewModal({ booking, onClose, onDone }: { booking: Booking; onClose: 
       <p>{t('Your feedback helps customers choose and helps', 'आपकी राय दूसरों की मदद करती है और', 'तुमचा अभिप्राय इतरांना मदत करतो आणि')} {booking.professional.name} {t('build a fair reputation.', 'की प्रतिष्ठा बनाती है।', 'यांची प्रतिष्ठा घडवतो.')}</p>
       <form className="modal-form" onSubmit={submit}>
         {error && <div className="form-error" role="alert">{error}</div>}
-        <div className="rating-picker" role="radiogroup" aria-label="Rating">
+        <div className="rating-picker" role="radiogroup" aria-label={t('Rating', 'रेटिंग', 'रेटिंग')}>
           {[1, 2, 3, 4, 5].map((n) => (
-            <button type="button" key={n} className={n <= rating ? 'chosen' : ''} onClick={() => setRating(n)} aria-label={`${n} star${n > 1 ? 's' : ''}`} aria-pressed={n === rating}>
+            <button type="button" key={n} className={n <= rating ? 'chosen' : ''} onClick={() => setRating(n)} aria-label={t(`${n} star${n > 1 ? 's' : ''}`, `${n} स्टार`, `${n} स्टार`)} aria-pressed={n === rating}>
               <Icon name="Star" fill={n <= rating ? 'currentColor' : 'none'} size={29} />
             </button>
           ))}

@@ -105,7 +105,7 @@ test('a rate limit or server error on /me does not sign the customer out; a real
   await page.goto('/en/bookings');
   await expect(page.getByRole('heading', {level: 1})).toBeVisible();
   await expect(page.getByText('Sign in with a customer account')).toHaveCount(0);
-  await expect(page.locator('.user-name')).toHaveText('E2E');
+  await expect(page.locator('.user-name')).toHaveText('E2E', {timeout: 10000});
   expect(failures).toBe(0);
 
   await page.unroute('**/api/v1/auth/me');

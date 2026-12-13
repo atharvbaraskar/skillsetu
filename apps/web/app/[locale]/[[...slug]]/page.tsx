@@ -119,7 +119,7 @@ export default async function PublicPage(props:Params) {
   const trade=trades.find(p=>'services/'+p.slug===path);
   const isPolicy=['terms','privacy','refunds','cookies','community'].includes(path);
   const nav=(key:string)=> <Link key={key} className="chip" href={href(locale,key)}>{describe(locale,key).title}</Link>;
-  if (path==='services') return <>{ld}<div className="subpage"><div className="subpage-hero"><span className="section-kicker">{t('SERVICE DIRECTORY','सेवा निर्देशिका','सेवा निर्देशिका')}</span><h1>{title}</h1><p>{summary}</p></div><div style={{marginTop:28}}><TradeGrid locale={locale}/></div></div></>;
+  if (path==='services') return <>{ld}<div className="subpage"><div className="subpage-hero"><span className="section-kicker">{t('SERVICE DIRECTORY','सेवा निर्देशिका','सेवा निर्देशिका')}</span><h1>{title}</h1><p>{summary}</p></div><div> className="u-mt-24"<TradeGrid locale={locale}/></div></div></>;
   return <>{ld}<div className="article-page">
     <Link className="back-link" href={trade?href(locale,'services'):href(locale)}><Icon name="ArrowLeft" size={15}/> {trade?t('All services','सभी सेवाएँ','सर्व सेवा'):'SkillSetu'}</Link>
     <div className="dashboard-heading"><div><span className="section-kicker">{trade?t('SERVICE GUIDE','सेवा गाइड','सेवा मार्गदर्शक'):t('SKILLSETU','स्किलसेतु','स्किलसेतू')}</span><h1>{title}</h1><p className="lead">{summary}</p></div>{trade&&<span className="trade-icon trade-0" style={{width:58,height:58}}><Icon name={iconFor(trade.slug)} size={28}/></span>}</div>

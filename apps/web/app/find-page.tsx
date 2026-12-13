@@ -201,7 +201,7 @@ export function FindPage() {
         </div>
       </section>
 
-      <div className="dashboard-page" style={{ paddingTop: 36 }}>
+      <div className="dashboard-page u-pt-32">
         {error && <div className="form-error" role="alert">{error}{!catalog && <> <button className="link-button" onClick={() => { setError(''); setCatalogTry((n) => n + 1); }}>{t('Try again', 'फिर कोशिश करें', 'पुन्हा प्रयत्न करा')}</button></>}</div>}
         {interp?.safety?.length ? (
           <div className="safety-alert" role="alert">
@@ -209,7 +209,7 @@ export function FindPage() {
             <div>
               <strong>{t('Safety first', 'पहले सुरक्षा', 'आधी सुरक्षा')}</strong>
               {interp.safety.map((s) => (
-                <p key={s} style={{ margin: '4px 0 0' }}>{s}</p>
+                <p className="u-m-0 u-mt-4" key={s}>{s}</p>
               ))}
             </div>
           </div>
@@ -258,7 +258,7 @@ export function FindPage() {
                 {interp.skills?.map((s) => <span key={s.slug} className="skill-pill"><Icon name="BadgeCheck" size={11} /> {s.label}</span>)}
               </div>
             </div>
-            <small className="muted" style={{ maxWidth: 140 }}>{t('Advisory only. You can change the trade.', 'केवल सलाह। आप सेवा बदल सकते हैं।', 'फक्त सल्ला. तुम्ही सेवा बदलू शकता.')}<br />{interp.modelVersion}</small>
+            <small className="muted u-max-140">{t('Advisory only. You can change the trade.', 'केवल सलाह। आप सेवा बदल सकते हैं।', 'फक्त सल्ला. तुम्ही सेवा बदलू शकता.')}<br />{interp.modelVersion}</small>
           </div>
         )}
 
@@ -272,8 +272,8 @@ export function FindPage() {
                 </button>
               )) ?? <Skeleton />}
             </div>
-            <h3 style={{ marginTop: 18 }}>{t('Where?', 'कहाँ?', 'कुठे?')}</h3>
-            <p className="place-line" style={{ margin: '0 0 8px' }}>
+            <h3> className="u-mt-16"{t('Where?', 'कहाँ?', 'कुठे?')}</h3>
+            <p className="place-line u-m-0 u-mb-8">
               <Icon name="MapPin" size={15} />
               {place ? <strong>{place.name}, {t('Pune', 'पुणे', 'पुणे')}</strong> : t('No area chosen yet', 'अभी इलाका नहीं चुना', 'अद्याप परिसर निवडला नाही')}
             </p>
@@ -282,7 +282,7 @@ export function FindPage() {
             </button>
             <p>{t('Distance only counts inside each professional’s service area.', 'दूरी केवल पेशेवर के सेवा क्षेत्र के भीतर गिनी जाती है।', 'अंतर फक्त व्यावसायिकाच्या सेवा क्षेत्रातच मोजले जाते.')}</p>
             <details>
-              <summary className="muted" style={{ cursor: 'pointer', fontWeight: 700 }}>{t('How ranking works', 'रैंकिंग कैसे होती है', 'क्रमवारी कशी ठरते')}</summary>
+              <summary className="muted u-summary">{t('How ranking works', 'रैंकिंग कैसे होती है', 'क्रमवारी कशी ठरते')}</summary>
               <p>
                 {t(
                   'Only approved professionals with a reviewer-confirmed skill in this trade, who are available and cover your area, are shown. They are ordered by verified skill fit (40), trust from genuine reviews (30, new professionals start neutral), distance (20) and experience (10).',
@@ -294,7 +294,7 @@ export function FindPage() {
           </aside>
 
           <section aria-live="polite">
-            <div className="panel-heading" style={{ marginTop: 0 }}>
+            <div className="panel-heading u-mt-0">
               <h2>{trade ? `${tradeName} · ${t('verified professionals', 'सत्यापित पेशेवर', 'सत्यापित व्यावसायिक')}${place ? ' · ' + t('near', 'पास', 'जवळ') + ' ' + place.name : ''}` : t('Choose or describe a problem to see professionals', 'पेशेवर देखने के लिए समस्या बताएँ या सेवा चुनें', 'व्यावसायिक पाहण्यासाठी समस्या सांगा किंवा सेवा निवडा')}</h2>
               {match && <span className="muted">{match.results.length} {t('matched', 'मिले', 'जुळले')} · {match.version}</span>}
             </div>
@@ -314,12 +314,12 @@ export function FindPage() {
                     </div>
                     <div>
                       <div className="match-rank">#{i + 1} {i === 0 ? '· ' + t('BEST MATCH', 'सबसे उपयुक्त', 'सर्वोत्तम जुळणी') : ''}</div>
-                      <div className="worker-name-row" style={{ justifyContent: 'flex-start' }}>
+                      <div className="worker-name-row u-justify-start">
                         <h3><Link className="worker-link" href={`/${locale}/professionals/${r.id}`}>{r.name}</Link></h3>
                         <span className="verified-label"><Icon name="BadgeCheck" size={14} /> {t('Verified', 'सत्यापित', 'सत्यापित')}</span>
                         {r.trust.isNew ? <span className="new-badge">{t('New professional', 'नया पेशेवर', 'नवीन व्यावसायिक')}</span> : <span className="rating"><Icon name="Star" size={13} fill="currentColor" />{r.trust.label}</span>}
                       </div>
-                      <p className="worker-trade" style={{ marginBottom: 0 }}>
+                      <p className="worker-trade u-mb-0">
                         {tradeName} <span>·</span> {r.years} {t('yrs', 'वर्ष', 'वर्षे')} <span>·</span> {r.localityName ?? 'Pune'}
                         {r.distanceKm !== null && <> <span>·</span> {r.distanceKm} km</>}
                       </p>
@@ -348,9 +348,9 @@ export function FindPage() {
                         <strong>{r.score}</strong>
                         <small>{t('MATCH SCORE / 100', 'मिलान अंक / 100', 'जुळणी गुण / 100')}</small>
                       </div>
-                      <div style={{ textAlign: 'right' }}>
+                      <div> className="u-right"
                         <small className="muted">{t('Visit fee', 'विज़िट शुल्क', 'भेट शुल्क')}</small>
-                        <div style={{ fontFamily: 'Manrope,sans-serif', fontWeight: 800, fontSize: 18 }}>{rupees(r.visitFeePaise)}</div>
+                        <div> className="price-figure"{rupees(r.visitFeePaise)}</div>
                       </div>
                       <button className="btn btn-primary btn-small" onClick={() => setBooking(r)}>
                         {t('Book', 'बुक करें', 'बुक करा')} <Icon name="ArrowRight" size={14} />
