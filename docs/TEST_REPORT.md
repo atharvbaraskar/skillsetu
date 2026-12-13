@@ -127,3 +127,27 @@ After restarting Docker Desktop on 10 December 2026:
 | Contact page | Playwright check at 1366 and 390 px, en/hi/mr | "Support contact coming soon" box correct in all six cases |
 | Accessibility (axe WCAG 2.2 AA, 390 px) | axe on 12 public pages, including /en/contact, against `next start` on ports 3000 and 55176 | 0 violations; about 1 s per page |
 | Public Playwright suite | `npx playwright test -c playwright.public.config.ts` | **3/5 pass, 2 fail, environment failure.** The axe test timed out three times inside `page.evaluate`, and a screenshot failed with "Unable to capture screenshot". Only 1.1 GB of 7.9 GB RAM was free, partly because a database container from an unrelated project was running. The same pages scanned clean outside the runner (row above). CI is the authoritative run. |
+
+## Phase Q, steps Q1 and Q2 (in progress), 13 December 2026 (feat/phase-q-core-product)
+
+Windows host, Postgres and AI in Docker; API, web and admin on the host. All numbers below are from runs on this date.
+
+| Check | Command | Result |
+|---|---|---|
+| Lint | `npm run lint` | 0 warnings |
+| Typecheck | `npm run typecheck` | pass |
+| Unit (contracts, formats, markup guard) | `npm test` | 8/8, then API 7/7 |
+| Database integration (disposable PostGIS 16-3.5) | `node node_modules/tsx/dist/cli.mjs --test --test-concurrency=1 services/api/test/identity.integration.ts services/api/test/onboarding.integration.ts services/api/test/catalogue.integration.ts` | 3/3 (new: catalogue, settings, audit, band rule, replay keeps edits) |
+| Booking flow | `node tests/marketplace/flow.mjs` | 14/14 PASS |
+| Full-stack browser suite | `sh scripts/run-e2e-stack.sh` | 27/27 on build 506a8c5 (a11y 2, booking-care 2, customer-profile 4, find-ai 4, location 3, navigation 3, notifications 4, otp 2, profile 3) |
+| Price card and staff catalogue | `npx playwright test -c playwright.stack.config.ts tests/e2e/catalogue.spec.ts` | 2/2; axe clean in en/hi/mr at 1366 and 390 px and on the console page |
+
+Failures found and fixed during these runs:
+- First suite run, 23/24: `customer-profile` "rate limit or server error on /me" failed once, then passed on retry. The session waited 1.5 s then 3 s after a 429 and a 503, so the name appeared about 4.6 s later, against a 5 s check. Retries now wait 1 s then 2 s, and the check waits up to 10 s.
+- axe `label-content-name-mismatch` on the header profile link at 1366 px: the screen-reader name did not contain the visible first name. Fixed; the 390 px suite had not covered it.
+- Booking and job filter chips were English on hi/mr pages. Fixed.
+- The inline-style clean-up (65084b8) left seven tags written as `<div> className="…"`, which printed those words on five pages. Type check and lint cannot see this. Repaired in 0c1a970; `tests/markup.test.mjs` now fails on it (it reports 8 lines on the broken version).
+- A new `.field` input rule clashed with the existing `.field` label wrapper. Renamed to `.input-sm`.
+- Three demo professionals had visit charges above the first draft of the bands. The bands for plumbing (₹149–349), AC and masonry (₹199–499) were widened; 0 professionals are now outside a band.
+
+Not yet run for this step: the public Playwright suite (`playwright.public.config.ts`), which last failed for lack of memory.

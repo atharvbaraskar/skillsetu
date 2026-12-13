@@ -1,5 +1,23 @@
 # SkillSetu 2.0 project state
 
+## 13 December 2026: Phase Q in progress (feat/phase-q-core-product)
+
+**Q1 consistency pass: done.**
+- One date, time, price and status format in en/hi/mr (`packages/ui/src/format.ts`).
+- Confirm dialogs before cancel, decline, address removal, sign-out and closing a report. Try again on every load error.
+- Phone tab bar: Home, Bookings, Help, Account for customers; Today, Jobs, Help, Account for professionals (Earnings arrives in Phase E).
+- One word, "professional / पेशेवर / व्यावसायिक".
+- One button hierarchy (`btn-dark` retired). 38 of 41 inline styles moved to shared classes.
+
+**Q2 catalogue and price cards: done.**
+- Migrations 008 (`marketplace.settings` with audit) and 009 (visit bands, services with en/hi/mr names, minimum labour charge, catalogue audit). Down scripts keep every row.
+- `GET /market/catalogue` and `/market/settings` are public. Edits under `/market/staff/*` are super_admin only and need a reason.
+- A professional's visit charge must sit inside the band of each verified trade.
+- A price card on every service page. A staff Catalogue page edits bands, jobs and rule settings.
+- Prices are labelled "indicative, set by SkillSetu staff for the pilot, not market rates".
+
+**Next: Q3 to Q9.** Booking flow with Book best match, offers and timeouts; availability; policies; help centre and tickets; legal pages; SEO; tests. Results are in TEST_REPORT.
+
 ## 9 December 2026: Phase 0 stabilisation and Phase P blueprint (feat/phase-0-stabilise)
 
 Branched from `feat/ui-polish-and-otp` (PR #36: all 7 CI checks green on `4c5c1b4`, waiting for one teammate approval). Progress per task is in `docs/SESSION_LOG.md`.
