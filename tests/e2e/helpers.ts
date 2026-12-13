@@ -127,14 +127,16 @@ export async function demoLogin(page: Page, email: string, password: string) {
   await saveSession(page, 'demo-' + email);
 }
 
-/** Books a professional for a random future 15-minute slot, retrying if that slot is already taken. */
+/** Books a professional in one of their free one-hour windows, retrying if another test took it first. */
 export async function bookScheduled(page: Page, professional: string, trade: string, problem: string, locality = 'kothrud') {
   for (let attempt = 0; attempt < 6; attempt++) {
-    const slot = new Date(Date.now() + (2 + Math.floor(Math.random() * 26)) * 86400000);
-    slot.setUTCHours(3 + Math.floor(Math.random() * 10), [0, 15, 30, 45][Math.floor(Math.random() * 4)]!, 0, 0);
+    const slots = await apiCall(page, `/market/slots?trade=${trade}&locality=${locality}&professional=${professional}`);
+    const free = ((slots.json?.windows ?? []) as {start: string; free: number}[]).filter((w) => w.free > 0);
+    if (!free.length) throw new Error('No free window for this professional');
+    const slot = free[Math.floor(Math.random() * free.length)]!.start;
     const r = await apiCall(page, '/market/bookings', {
       professional, trade, problem, address: 'E2E test address, not a real home', locality, mode: 'scheduled',
-      slot: slot.toISOString(), idempotencyKey: crypto.randomUUID(),
+      slot, idempotencyKey: crypto.randomUUID(),
     });
     if (r.status === 201) return r.json as {id: string; ref: string};
     if (r.json?.error !== 'slot_taken') throw new Error('Booking failed: ' + JSON.stringify(r.json));

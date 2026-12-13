@@ -51,6 +51,14 @@ await step('Visitor cannot book without signing in', async () => {
   const r = await visitor('/market/bookings', { professional: match.body.results[0].id, trade: 'ac-technician', problem: 'AC not cooling', address: 'Flat 4, Kothrud', mode: 'now', idempotencyKey: randomUUID() });
   assert.equal(r.status, 401);
 });
+const proEmail = match.body.results[0].name.toLowerCase().replace(/[^a-z]+/g, '.') + '.demo@skillsetu.local';
+await step('"As soon as possible" needs the professional online', async () => {
+  assert.equal((await pro('/login', { email: proEmail, password: 'DemoWorker123!' })).status, 204);
+  assert.equal((await pro('/market/pro/online', { online: true })).status, 200);
+  const slots = await visitor('/market/slots?trade=ac-technician&locality=kothrud');
+  assert.equal(slots.body.asap, true);
+  assert(slots.body.windows.length > 0 && slots.body.windows.every((w) => new Date(w.start).getUTCMinutes() === 30), 'windows start on the IST hour');
+});
 await step('Customer signs in and books (idempotent)', async () => {
   assert.equal((await customer('/login', { email: 'customer.demo@skillsetu.local', password: 'DemoCustomer123!' })).status, 204);
   const top = match.body.results[0];
@@ -68,9 +76,7 @@ await step('Same slot cannot be double-booked', async () => {
   const r = await customer('/market/bookings', { professional: booking.professional.id, trade: 'ac-technician', problem: 'Second AC', address: 'Flat 9, Kothrud', mode: 'now', idempotencyKey: randomUUID() });
   assert.equal(r.status, 409);
 });
-const proEmail = booking.professional.name.toLowerCase().replace(/[^a-z]+/g, '.') + '.demo@skillsetu.local';
 await step('Professional sees request without full address, accepts', async () => {
-  assert.equal((await pro('/login', { email: proEmail, password: 'DemoWorker123!' })).status, 204);
   const list = await pro('/market/pro/bookings');
   const mine = list.body.bookings.find((b) => b.id === booking.id);
   assert.equal(mine.address, null);
@@ -113,5 +119,18 @@ await step('Professional summary shows earnings and trust', async () => {
   const s = await pro('/market/pro/summary');
   assert.equal(s.body.application.status, 'Approved');
   assert(s.body.stats.earned >= booking.estimatePaise);
+});
+await step('Book best match: offered to one professional, nobody named yet; cancel withdraws it', async () => {
+  const slots = await customer('/market/slots?trade=ac-technician&locality=kothrud');
+  const window = slots.body.windows.find((w) => w.free > 0);
+  assert(window, 'a free window');
+  const r = await customer('/market/bookings', { dispatch: 'best_match', trade: 'ac-technician', problem: 'AC service before summer', address: 'Flat 4, Shanti Apartments, Kothrud', locality: 'kothrud', mode: 'scheduled', slot: window.start, idempotencyKey: randomUUID() });
+  assert.equal(r.status, 201, JSON.stringify(r.body));
+  assert.equal(r.body.professional, null);
+  assert.equal(r.body.offer.made, 1);
+  assert.equal((await customer('/market/bookings/' + r.body.id + '/cancel', {})).body.status, 'Cancelled');
+});
+await step('Professional goes offline again', async () => {
+  assert.equal((await pro('/market/pro/online', { online: false })).body.online, false);
 });
 console.log(results.join('\n'));
