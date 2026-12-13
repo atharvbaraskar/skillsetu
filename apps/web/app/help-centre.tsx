@@ -57,7 +57,7 @@ export function HelpSearch({ locale }: { locale: Locale }) {
     <div className="help-search">
       <label className="field" htmlFor="help-q">
         {t('Search help', 'सहायता खोजें', 'मदत शोधा')}
-        <input id="help-q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} maxLength={80} placeholder={t('e.g. cancel, refund, start code', 'जैसे, रद्द, रिफ़ंड, स्टार्ट कोड', 'उदा. रद्द, परतावा, स्टार्ट कोड')} />
+        <input id="help-q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} maxLength={80} placeholder={t('e.g. cancel, payment, start code', 'जैसे, रद्द, भुगतान, स्टार्ट कोड', 'उदा. रद्द, पेमेंट, स्टार्ट कोड')} />
       </label>
       <div role="status" aria-live="polite">
         {q.length >= 2 && (matches.length ? (
