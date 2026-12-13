@@ -117,10 +117,13 @@ Run on the 8 GB Windows development laptop unless noted.
 | AI lint and audit | `ruff check app tests`, `ruff check --select S app`, `pip_audit -r requirements-dev-lock.txt` | clean; no known vulnerabilities |
 | AI-03 blind run (once) | `python -m app.compare data/problems_blind_v1.jsonl` | see AI_EVALUATION_REPORT; raw output in `docs/test-output/ai03-blind-v1.json` |
 
-**Not run yet (environment failure).** These all need Postgres:
-- identity integration test, including the new rate-limit case;
-- marketplace flow;
-- Playwright stack and public suites;
-- browser check of the Contact page.
+After restarting Docker Desktop on 10 December 2026:
 
-The database container stopped answering: the API reported `/api/v1/ready` 503 and `docker` commands hung. This is the same Docker/WSL freeze recorded earlier. The fix is to restart Docker Desktop.
+| Check | Command | Result |
+|---|---|---|
+| Identity and onboarding integration, including the new rate-limit case | `node node_modules/tsx/dist/cli.mjs --test --test-concurrency=1 services/api/test/identity.integration.ts services/api/test/onboarding.integration.ts` on a disposable PostGIS | 2/2 pass |
+| Marketplace flow | `node tests/marketplace/flow.mjs` | 14/14 PASS |
+| Full-stack browser suite | `sh scripts/run-e2e-stack.sh` | 24/24 pass, no retries |
+| Contact page | Playwright check at 1366 and 390 px, en/hi/mr | "Support contact coming soon" box correct in all six cases |
+| Accessibility (axe WCAG 2.2 AA, 390 px) | axe on 12 public pages, including /en/contact, against `next start` on ports 3000 and 55176 | 0 violations; about 1 s per page |
+| Public Playwright suite | `npx playwright test -c playwright.public.config.ts` | **3/5 pass, 2 fail, environment failure.** The axe test timed out three times inside `page.evaluate`, and a screenshot failed with "Unable to capture screenshot". Only 1.1 GB of 7.9 GB RAM was free, partly because a database container from an unrelated project was running. The same pages scanned clean outside the runner (row above). CI is the authoritative run. |
