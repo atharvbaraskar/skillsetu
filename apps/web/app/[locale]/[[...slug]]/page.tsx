@@ -3,7 +3,7 @@ import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import type {Metadata} from 'next';
 import {Icon, type IconName} from '@skillsetu/ui/kit';
-import {describe, href, isLocale, locales, localized, pages, paths, site, trades, translator, type Locale} from '../../../content/catalog';
+import {describe, href, isLocale, localities, locales, localized, pages, paths, site, trades, translator, type Locale} from '../../../content/catalog';
 import {HomeSearch, VerifiedPros} from '../../home-islands';
 import {iconFor} from '../../../content/trade-icons';
 import {PriceCard} from '../../price-card';
@@ -132,7 +132,9 @@ export default async function PublicPage(props:Params) {
       {legal ? legal.sections.map(s=><section key={s.h[0]}><h2>{localized(s.h,locale)}</h2>{s.p.map(words=><p key={words[0]}><RuleText text={localized(words,locale)}/></p>)}</section>)
         : page && <p>{localized(page.detail,locale)}</p>}
       {path==='contact' && <SupportContact locale={locale}/>}
+      {path==='coverage' && <><h2>{t('Areas we serve in Pune','पुणे में हमारे सेवा क्षेत्र','पुण्यातील आमचे सेवा क्षेत्र')}</h2><div className="related-links">{localities.map(l=><Link key={l.slug} className="chip" href={href(locale,'pune/'+l.slug)}>{localized(l.name,locale)}</Link>)}</div></>}
       {trade && <><h2>{t('What to note','क्या ध्यान दें','काय नोंदवावे')}</h2><p>{localized(trade.question,locale)}</p><PriceCard trade={trade.slug}/>
+        <h2>{t('By area','इलाके के अनुसार','परिसरानुसार')}</h2><div className="related-links">{localities.map(l=><Link key={l.slug} className="chip" href={href(locale,'pune/'+l.slug+'/'+trade.slug)}>{localized(l.name,locale)}</Link>)}</div>
         <p><Link className="btn btn-primary" href={href(locale,'find')+'?trade='+trade.slug}>{t('Find a verified professional','सत्यापित पेशेवर खोजें','सत्यापित व्यावसायिक शोधा')} <Icon name="ArrowRight" size={16}/></Link></p></>}
       <div className="related-links">{(legal?legalDocs.map(d=>d.slug).filter(s=>s!==path):path==='contact'?['help','guides']:['services','help']).map(nav)}</div>
     </div></div></>;

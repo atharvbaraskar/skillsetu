@@ -1,0 +1,262 @@
+[
+  {
+    "slug": "kothrud",
+    "name": [
+      "Kothrud",
+      "कोथरूड",
+      "कोथरूड"
+    ],
+    "lat": 18.5074,
+    "lng": 73.8077
+  },
+  {
+    "slug": "karve-nagar",
+    "name": [
+      "Karve Nagar",
+      "कर्वे नगर",
+      "कर्वे नगर"
+    ],
+    "lat": 18.4896,
+    "lng": 73.8202
+  },
+  {
+    "slug": "warje",
+    "name": [
+      "Warje",
+      "वारजे",
+      "वारजे"
+    ],
+    "lat": 18.482,
+    "lng": 73.8016
+  },
+  {
+    "slug": "bavdhan",
+    "name": [
+      "Bavdhan",
+      "बावधन",
+      "बावधन"
+    ],
+    "lat": 18.511,
+    "lng": 73.773
+  },
+  {
+    "slug": "baner",
+    "name": [
+      "Baner",
+      "बाणेर",
+      "बाणेर"
+    ],
+    "lat": 18.559,
+    "lng": 73.7868
+  },
+  {
+    "slug": "aundh",
+    "name": [
+      "Aundh",
+      "औंध",
+      "औंध"
+    ],
+    "lat": 18.558,
+    "lng": 73.8075
+  },
+  {
+    "slug": "pashan",
+    "name": [
+      "Pashan",
+      "पाषाण",
+      "पाषाण"
+    ],
+    "lat": 18.5385,
+    "lng": 73.7926
+  },
+  {
+    "slug": "shivajinagar",
+    "name": [
+      "Shivajinagar",
+      "शिवाजीनगर",
+      "शिवाजीनगर"
+    ],
+    "lat": 18.5308,
+    "lng": 73.8475
+  },
+  {
+    "slug": "deccan",
+    "name": [
+      "Deccan Gymkhana",
+      "डेक्कन जिमखाना",
+      "डेक्कन जिमखाना"
+    ],
+    "lat": 18.5167,
+    "lng": 73.8415
+  },
+  {
+    "slug": "erandwane",
+    "name": [
+      "Erandwane",
+      "एरंडवणे",
+      "एरंडवणे"
+    ],
+    "lat": 18.51,
+    "lng": 73.834
+  },
+  {
+    "slug": "sadashiv-peth",
+    "name": [
+      "Sadashiv Peth",
+      "सदाशिव पेठ",
+      "सदाशिव पेठ"
+    ],
+    "lat": 18.5113,
+    "lng": 73.8516
+  },
+  {
+    "slug": "camp",
+    "name": [
+      "Camp",
+      "कैंप",
+      "कॅम्प"
+    ],
+    "lat": 18.5146,
+    "lng": 73.8782
+  },
+  {
+    "slug": "koregaon-park",
+    "name": [
+      "Koregaon Park",
+      "कोरेगांव पार्क",
+      "कोरेगाव पार्क"
+    ],
+    "lat": 18.5362,
+    "lng": 73.894
+  },
+  {
+    "slug": "viman-nagar",
+    "name": [
+      "Viman Nagar",
+      "विमान नगर",
+      "विमाननगर"
+    ],
+    "lat": 18.5679,
+    "lng": 73.9143
+  },
+  {
+    "slug": "kharadi",
+    "name": [
+      "Kharadi",
+      "खराडी",
+      "खराडी"
+    ],
+    "lat": 18.5515,
+    "lng": 73.9348
+  },
+  {
+    "slug": "wagholi",
+    "name": [
+      "Wagholi",
+      "वाघोली",
+      "वाघोली"
+    ],
+    "lat": 18.5793,
+    "lng": 73.9787
+  },
+  {
+    "slug": "hadapsar",
+    "name": [
+      "Hadapsar",
+      "हडपसर",
+      "हडपसर"
+    ],
+    "lat": 18.5089,
+    "lng": 73.926
+  },
+  {
+    "slug": "kondhwa",
+    "name": [
+      "Kondhwa",
+      "कोंढवा",
+      "कोंढवा"
+    ],
+    "lat": 18.4672,
+    "lng": 73.8892
+  },
+  {
+    "slug": "katraj",
+    "name": [
+      "Katraj",
+      "कात्रज",
+      "कात्रज"
+    ],
+    "lat": 18.4575,
+    "lng": 73.8677
+  },
+  {
+    "slug": "sinhagad-road",
+    "name": [
+      "Sinhagad Road",
+      "सिंहगढ़ रोड",
+      "सिंहगड रोड"
+    ],
+    "lat": 18.4797,
+    "lng": 73.8197
+  },
+  {
+    "slug": "wakad",
+    "name": [
+      "Wakad",
+      "वाकड",
+      "वाकड"
+    ],
+    "lat": 18.5975,
+    "lng": 73.77
+  },
+  {
+    "slug": "hinjewadi",
+    "name": [
+      "Hinjewadi",
+      "हिंजेवाड़ी",
+      "हिंजवडी"
+    ],
+    "lat": 18.5913,
+    "lng": 73.7389
+  },
+  {
+    "slug": "pimple-saudagar",
+    "name": [
+      "Pimple Saudagar",
+      "पिंपले सौदागर",
+      "पिंपळे सौदागर"
+    ],
+    "lat": 18.598,
+    "lng": 73.8016
+  },
+  {
+    "slug": "pimpri",
+    "name": [
+      "Pimpri",
+      "पिंपरी",
+      "पिंपरी"
+    ],
+    "lat": 18.6298,
+    "lng": 73.7997
+  },
+  {
+    "slug": "chinchwad",
+    "name": [
+      "Chinchwad",
+      "चिंचवड",
+      "चिंचवड"
+    ],
+    "lat": 18.6446,
+    "lng": 73.793
+  },
+  {
+    "slug": "akurdi",
+    "name": [
+      "Akurdi",
+      "आकुर्डी",
+      "आकुर्डी"
+    ],
+    "lat": 18.648,
+    "lng": 73.766
+  }
+]

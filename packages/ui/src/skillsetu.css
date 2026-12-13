@@ -434,3 +434,15 @@ a.btn{text-decoration:none}
 .support-booking summary{font-weight:700;cursor:pointer;min-height:32px}
 .support-events{margin:6px 0 0;padding-left:18px;font-size:12px;line-height:1.7;color:#3f524c;max-height:200px;overflow:auto}
 .support-events time{color:var(--muted);margin-right:6px}
+/* Area pages (Q8) */
+.area-pros{background:#fff;border:1px solid #e6ebe4;border-radius:16px;padding:18px 20px;margin:0 0 22px}
+.article-body .area-pros{border-color:#edf0ea;background:#f8faf6}
+.area-count{display:flex;gap:8px;align-items:flex-start;font-weight:700;color:var(--ink);margin:0 0 12px}
+.area-count svg{color:var(--teal);flex-shrink:0}
+.area-pro-list{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.area-pro-list a{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:#fff;border:1px solid #e6ebe4;color:var(--ink);text-decoration:none;min-height:44px}
+.area-pro-list span:last-child{display:flex;flex-direction:column}
+.area-pro-list small{color:var(--muted);font-size:11px}
+.area-heading{font-family:Manrope,sans-serif;font-size:18px;margin:26px 0 12px}
+.area-icon{width:58px;height:58px}
+.related-links .chip{min-height:44px;display:inline-flex;align-items:center}
