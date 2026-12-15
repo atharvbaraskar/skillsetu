@@ -243,8 +243,9 @@ export async function detect(db: Db, now: Date, t: Thresholds): Promise<Hit[]> {
   }
   // 7. Impossible location jumps: consecutive accurate device points of one professional
   // (last 24 hours; older points are already deleted) that imply a speed above the threshold
-  // over at least the minimum distance. Evidence keeps counts, speeds and booking refs only,
-  // never coordinates, so the signal can outlive the points.
+  // over at least the minimum distance. Back-to-back jumps are one event, so a single GPS spike
+  // (out and straight back) counts once, as does a jump that then stays. Evidence keeps counts,
+  // speeds and booking refs only, never coordinates, so the signal can outlive the points.
   const jumps = await db.query(
     `WITH p AS (
        SELECT w.professional, w.booking, w.lat, w.lng, w.accuracy_m, w.recorded_at,
@@ -257,13 +258,17 @@ export async function detect(db: Db, now: Date, t: Thresholds): Promise<Hit[]> {
          2 * 6371000 * asin(sqrt(power(sin(radians(lat - plat) / 2), 2) + cos(radians(plat)) * cos(radians(lat)) * power(sin(radians(lng - plng) / 2), 2))) AS metres,
          greatest(extract(epoch FROM recorded_at - pat), 1) AS seconds
        FROM p WHERE plat IS NOT NULL),
-     j AS (
-       SELECT * FROM m WHERE metres >= $2::int AND metres / seconds * 3.6 >= $3::int
-         AND accuracy_m IS NOT NULL AND pacc IS NOT NULL AND accuracy_m <= $4::int AND pacc <= $4::int)
-     SELECT j.professional AS subject, count(*)::int AS n, round(max(j.metres / j.seconds * 3.6))::int AS max_kmh,
+     f AS (
+       SELECT *, (metres >= $2::int AND metres / seconds * 3.6 >= $3::int
+         AND accuracy_m IS NOT NULL AND pacc IS NOT NULL AND accuracy_m <= $4::int AND pacc <= $4::int) AS jump
+       FROM m),
+     e AS (
+       SELECT *, coalesce(lag(jump) OVER (PARTITION BY professional ORDER BY recorded_at), false) AS after_jump FROM f),
+     j AS (SELECT * FROM e WHERE jump)
+     SELECT j.professional AS subject, (count(*) FILTER (WHERE NOT j.after_jump))::int AS n, round(max(j.metres / j.seconds * 3.6))::int AS max_kmh,
        round(max(j.metres) / 100) / 10 AS max_km, array_agg(DISTINCT b.ref) AS refs, max(j.recorded_at) AS latest
      FROM j JOIN marketplace.bookings b ON b.id=j.booking
-     GROUP BY j.professional HAVING count(*) >= $5::int`,
+     GROUP BY j.professional HAVING count(*) FILTER (WHERE NOT j.after_jump) >= $5::int`,
     [now, t.fraud_jump_min_metres, t.fraud_jump_speed_kmh, t.fraud_jump_accuracy_metres, t.fraud_jump_count],
   );
   for (const r of jumps.rows)

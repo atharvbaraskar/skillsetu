@@ -178,24 +178,28 @@ test('live tracking, location purge, location-jump rule, earnings and job histor
     const { rows: kept } = await admin.query("SELECT recorded_at > now()-interval '24 hours' AS fresh FROM marketplace.worker_locations WHERE booking=$1", [old.id]);
     assert.deepEqual(kept.map((k) => k.fresh), [true]);
 
-    // 7. AI-04 location jumps: two accurate device jumps flag; inaccurate or simulated ones never do.
+    // 7. AI-04 location jumps: two separate accurate device jumps (each followed by staying put)
+    // flag; one GPS spike out and back counts once and does not; inaccurate or simulated never do.
     const jumper = await account('professional', 'Synthetic jumper');
+    const spike = await account('professional', 'Synthetic GPS spike');
     const shaky = await account('professional', 'Synthetic weak GPS');
     const demoPro = await account('professional', 'Synthetic demo');
-    const points = async (who: string, accuracy: number | null, source: string) => {
+    // Latitudes 30 s apart; 0.05° is about 5.5 km, roughly 660 km/h.
+    const points = async (who: string, lats: number[], accuracy: number | null, source: string) => {
       const j = await booking(customer.id, who, { status: 'Closed' });
-      // About 5.5 km apart, 30 s between points: roughly 660 km/h.
-      await admin.query(
-        `INSERT INTO marketplace.worker_locations(booking,professional,lat,lng,accuracy_m,source,recorded_at) VALUES
-         ($1,$2,18.50,73.80,$3,$4,now()-interval '90 seconds'),($1,$2,18.55,73.80,$3,$4,now()-interval '60 seconds'),($1,$2,18.50,73.80,$3,$4,now()-interval '30 seconds')`,
-        [j.id, who, accuracy, source],
-      );
+      for (const [k, lat] of lats.entries())
+        await admin.query(
+          `INSERT INTO marketplace.worker_locations(booking,professional,lat,lng,accuracy_m,source,recorded_at)
+           VALUES($1,$2,$3,73.80,$4,$5,now()-make_interval(secs => $6::int))`,
+          [j.id, who, lat, accuracy, source, (lats.length - k) * 30],
+        );
     };
-    await points(jumper.id, 15, 'device');
-    await points(shaky.id, 900, 'device');
-    await points(demoPro.id, null, 'simulated');
+    await points(jumper.id, [18.5, 18.55, 18.5501, 18.5, 18.5001], 15, 'device');
+    await points(spike.id, [18.5, 18.5001, 18.55, 18.5002, 18.5003], 15, 'device');
+    await points(shaky.id, [18.5, 18.55, 18.5501, 18.5, 18.5001], 900, 'device');
+    await points(demoPro.id, [18.5, 18.55, 18.5501, 18.5, 18.5001], null, 'simulated');
     await fraudTick(pool);
-    const { rows: signals } = await admin.query("SELECT subject,severity,evidence FROM marketplace.fraud_signals WHERE rule='location_jump' AND subject=ANY($1::uuid[])", [[jumper.id, shaky.id, demoPro.id]]);
+    const { rows: signals } = await admin.query("SELECT subject,severity,evidence FROM marketplace.fraud_signals WHERE rule='location_jump' AND subject=ANY($1::uuid[])", [[jumper.id, spike.id, shaky.id, demoPro.id]]);
     assert.deepEqual(signals.map((s) => s.subject), [jumper.id]);
     assert.equal(signals[0].evidence.count, 2);
     assert(signals[0].evidence.fastestKmh > 500);
