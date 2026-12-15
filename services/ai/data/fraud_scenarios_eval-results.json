@@ -1,0 +1,173 @@
+{
+  "set": "eval",
+  "synthetic": true,
+  "method": "fraud-rules-v1",
+  "thresholds": {
+    "fraud_urgent_burst_count": 4,
+    "fraud_urgent_burst_minutes": 60,
+    "fraud_cancel_count": 3,
+    "fraud_cancel_days": 30,
+    "fraud_bill_median_percent": 250,
+    "fraud_bill_min_samples": 5,
+    "fraud_bill_window_days": 90,
+    "fraud_review_pair_count": 3,
+    "fraud_review_pair_days": 30
+  },
+  "labelledSubjects": 136,
+  "perRule": [
+    {
+      "rule": "urgent_burst",
+      "positives": 10,
+      "flagged": 10,
+      "truePositives": 8,
+      "precision": 0.8,
+      "recall": 0.8,
+      "falsePositives": [
+        {
+          "kind": "legit-unusual",
+          "note": "real emergency (flooded flat): four urgent bookings across trades, all completed"
+        },
+        {
+          "kind": "legit-unusual",
+          "note": "real emergency (flooded flat): four urgent bookings across trades, all completed"
+        }
+      ],
+      "missed": [
+        {
+          "kind": "evasive",
+          "note": "five urgent bookings spread over three hours"
+        },
+        {
+          "kind": "evasive",
+          "note": "five urgent bookings spread over three hours"
+        }
+      ]
+    },
+    {
+      "rule": "repeat_cancellation",
+      "positives": 13,
+      "flagged": 12,
+      "truePositives": 11,
+      "precision": 0.917,
+      "recall": 0.846,
+      "falsePositives": [
+        {
+          "kind": "legit-unusual",
+          "note": "three no-shows in one week of illness, otherwise reliable"
+        }
+      ],
+      "missed": [
+        {
+          "kind": "evasive",
+          "note": "two cancellations and three late arrivals (late is not counted)"
+        },
+        {
+          "kind": "evasive",
+          "note": "four late cancellations spread over two months"
+        }
+      ]
+    },
+    {
+      "rule": "bill_outlier",
+      "positives": 7,
+      "flagged": 12,
+      "truePositives": 6,
+      "precision": 0.5,
+      "recall": 0.857,
+      "falsePositives": [
+        {
+          "kind": "near-threshold",
+          "note": "a regular customer reviewed twice this month"
+        },
+        {
+          "kind": "legit-unusual",
+          "note": "a large job (whole-flat rewiring or painting) approved by the customer"
+        },
+        {
+          "kind": "background",
+          "note": null
+        },
+        {
+          "kind": "legit-unusual",
+          "note": "a large job (whole-flat rewiring or painting) approved by the customer"
+        },
+        {
+          "kind": "background",
+          "note": null
+        },
+        {
+          "kind": "background",
+          "note": null
+        }
+      ],
+      "missed": [
+        {
+          "kind": "evasive",
+          "note": "a padded bill that stays under the threshold"
+        }
+      ]
+    },
+    {
+      "rule": "review_pair",
+      "positives": 6,
+      "flagged": 6,
+      "truePositives": 5,
+      "precision": 0.833,
+      "recall": 0.833,
+      "falsePositives": [
+        {
+          "kind": "legit-unusual",
+          "note": "a housing-society manager books the same electrician for three flats"
+        }
+      ],
+      "missed": [
+        {
+          "kind": "evasive",
+          "note": "two friends alternate, two reviews each"
+        }
+      ]
+    },
+    {
+      "rule": "duplicate_identity",
+      "positives": 5,
+      "flagged": 6,
+      "truePositives": 5,
+      "precision": 0.833,
+      "recall": 1,
+      "falsePositives": [
+        {
+          "kind": "legit-unusual",
+          "note": "the same person re-registered after losing access to the first account"
+        }
+      ],
+      "missed": []
+    }
+  ],
+  "overall": {
+    "precision": 0.761,
+    "recall": 0.854,
+    "truePositives": 35,
+    "flagged": 46,
+    "positives": 41
+  },
+  "ordinaryFalseAlarmRate": 0.049,
+  "ordinarySubjects": 81,
+  "detectLatencyMs": 32,
+  "jobRuns": {
+    "first": {
+      "found": 49,
+      "created": 49,
+      "updated": 0,
+      "unchanged": 0,
+      "skipped": 0
+    },
+    "second": {
+      "found": 49,
+      "created": 0,
+      "updated": 0,
+      "unchanged": 49,
+      "skipped": 0
+    }
+  },
+  "isolationForest": "not attempted: no real event data of useful size (see model card AI-04)"
+}
