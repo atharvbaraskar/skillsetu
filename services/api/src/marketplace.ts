@@ -14,6 +14,7 @@ import { availabilityOf, availableFor, createOffer, eligible, offerNext, rankedF
 import { canTakeNow, freeAt, isWindowStart, windowStarts } from './availability.ts';
 import { cancelTerms, isLate, within } from './policies.ts';
 import { openSystemTicket } from './tickets.ts';
+import { announce } from './tracking.ts';
 
 type Actor = { id: string; role: string; display_name: string };
 const fail = (status: number, reason: string): never => {
@@ -561,6 +562,7 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
         await db.query("INSERT INTO marketplace.booking_events(booking,actor,event,note) VALUES($1,NULL,'Visit charge applies',$2)", [id, String(terms.charge)]);
       }
     });
+    announce(id);
     res.json((await bookingsFor('b.id=$1', [id], 'customer'))[0]);
   });
   // No-show (§7.4): the professional has not arrived no_show_minutes after the window start.
@@ -579,6 +581,7 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
       await db.query("UPDATE marketplace.bookings SET status='Unassigned',start_code=NULL,trip_stage=NULL,trip_updated_at=NULL WHERE id=$1", [id]);
       await db.query("INSERT INTO marketplace.booking_events(booking,actor,event) VALUES($1,$2,'Professional did not arrive')", [id, a.id]);
     });
+    announce(id);
     res.json((await bookingsFor('b.id=$1', [id], 'customer'))[0]);
   });
   // Unassigned -> Requested: search again with best match, at the same or another time (§8.1).
@@ -1015,7 +1018,7 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
     } = await pool.query(
       `SELECT count(*) FILTER (WHERE status='Requested')::int AS requested, count(*) FILTER (WHERE status IN ('Accepted','InProgress'))::int AS active,
         count(*) FILTER (WHERE status IN ('Completed','Closed'))::int AS done,
-        coalesce(sum((SELECT sum(i.quantity*i.unit_paise) FROM marketplace.bill_items i WHERE i.booking=b.id AND i.approval IN ('Included','Approved'))) FILTER (WHERE payment_status='Paid'),0)::bigint AS earned
+        coalesce(sum((SELECT sum(i.quantity*i.unit_paise) FROM marketplace.bill_items i WHERE i.booking=b.id AND i.approval IN ('Included','Approved'))) FILTER (WHERE status='Closed'),0)::bigint AS earned
        FROM marketplace.bookings b WHERE professional=$1`,
       [a.id],
     );
@@ -1197,6 +1200,7 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
         await db.query("INSERT INTO marketplace.booking_events(booking,actor,event) VALUES($1,$2,'Professional cancelled')", [id, a.id]);
         await offerNext(db, id, now);
       });
+      announce(id);
       res.json({ id, status: 'Cancelled' });
       return;
     } else if (action === 'cash-received') {
@@ -1275,6 +1279,7 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
     } else {
       await move(id, owner, ['InProgress'], 'Completed', a.id, 'Work completed', null, { completed_at: new Date(clock()).toISOString() });
     }
+    announce(id); // open trip streams see the new stage at once
     res.json((await bookingsFor('b.id=$1', [id], 'professional'))[0]);
   });
 

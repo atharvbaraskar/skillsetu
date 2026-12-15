@@ -24,7 +24,7 @@ interface Detail {
 }
 
 const ruleIcon = new Map<string, IconName>([
-  ['urgent_burst', 'Siren'], ['repeat_cancellation', 'CalendarDays'], ['bill_outlier', 'Receipt'], ['review_pair', 'Star'], ['duplicate_identity', 'ShieldCheck'], ['duplicate_video', 'Video'],
+  ['urgent_burst', 'Siren'], ['repeat_cancellation', 'CalendarDays'], ['bill_outlier', 'Receipt'], ['review_pair', 'Star'], ['duplicate_identity', 'ShieldCheck'], ['duplicate_video', 'Video'], ['location_jump', 'MapPin'],
 ]);
 const severityText = new Map<Severity, string>([['high', 'High'], ['medium', 'Medium'], ['low', 'Low']]);
 const actionText = new Map<Action, string>([

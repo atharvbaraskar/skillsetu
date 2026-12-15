@@ -13,8 +13,10 @@ ALTER TABLE marketplace.bookings ADD COLUMN IF NOT EXISTS service text REFERENCE
 -- New status Unassigned. Declined stays valid so existing rows remain readable; new
 -- bookings never enter it (a decline is now an offer outcome).
 ALTER TABLE marketplace.bookings DROP CONSTRAINT IF EXISTS bookings_status_check;
+-- This file is replayed on every "up", after later migrations ran: the list must include every
+-- status added since (013: PaymentDue), or a database holding such bookings could not migrate.
 ALTER TABLE marketplace.bookings ADD CONSTRAINT bookings_status_check CHECK (status IN
-  ('Requested','Accepted','Declined','Unassigned','InProgress','Completed','Closed','Cancelled','Disputed'));
+  ('Requested','Accepted','Declined','Unassigned','InProgress','Completed','PaymentDue','Closed','Cancelled','Disputed'));
 
 CREATE OR REPLACE FUNCTION marketplace.booking_transition() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN

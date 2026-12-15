@@ -6,7 +6,10 @@
 -- Rule thresholds live in the existing settings table (super-admin edits them with a reason;
 -- settings_audit keeps every change). Percent is a new unit for the bill rule.
 ALTER TABLE marketplace.settings DROP CONSTRAINT IF EXISTS settings_unit_check;
-ALTER TABLE marketplace.settings ADD CONSTRAINT settings_unit_check CHECK (unit IN ('minutes','hours','days','count','paise','percent'));
+-- This file is replayed on every "up", after later migrations ran: the list must include every
+-- unit added since (019: km_per_hour, metres), or existing settings would fail the check.
+ALTER TABLE marketplace.settings ADD CONSTRAINT settings_unit_check
+  CHECK (unit IN ('minutes','hours','days','count','paise','percent','km_per_hour','metres'));
 
 INSERT INTO marketplace.settings (key, value, unit, min_value, max_value) VALUES
   ('fraud_urgent_burst_count', 4, 'count', 2, 50),

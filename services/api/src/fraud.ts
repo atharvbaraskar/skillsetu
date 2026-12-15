@@ -19,7 +19,7 @@ const fail = (status: number, reason: string): never => {
   throw new ApiError(status, reason);
 };
 
-export type Rule = 'urgent_burst' | 'repeat_cancellation' | 'bill_outlier' | 'review_pair' | 'duplicate_identity' | 'duplicate_video';
+export type Rule = 'urgent_burst' | 'repeat_cancellation' | 'bill_outlier' | 'review_pair' | 'duplicate_identity' | 'duplicate_video' | 'location_jump';
 export type Severity = 'low' | 'medium' | 'high';
 export interface Hit {
   rule: Rule;
@@ -42,6 +42,10 @@ export const FRAUD_DEFAULTS = {
   fraud_bill_window_days: 90,
   fraud_review_pair_count: 3,
   fraud_review_pair_days: 30,
+  fraud_jump_speed_kmh: 150,
+  fraud_jump_min_metres: 3000,
+  fraud_jump_accuracy_metres: 200,
+  fraud_jump_count: 2,
 };
 export type Thresholds = typeof FRAUD_DEFAULTS;
 
@@ -52,6 +56,7 @@ export const RULES: { rule: Rule; title: string; explains: string; settings: (ke
   { rule: 'review_pair', title: 'Many reviews between the same pair', explains: 'The same customer reviewed the same professional several times in a period (possible rating manipulation).', settings: ['fraud_review_pair_count', 'fraud_review_pair_days'] },
   { rule: 'duplicate_identity', title: 'Duplicate identity evidence (AI-01)', explains: 'Advisory AI-01 screening found the same identity card, or an identical file, submitted by another account.', settings: [] },
   { rule: 'duplicate_video', title: 'Same demonstration footage (AI-02)', explains: 'Advisory AI-02 review found the same footage or scene in skill videos submitted by other accounts.', settings: [] },
+  { rule: 'location_jump', title: 'Impossible location jumps', explains: 'Consecutive live-location points from a professional\'s phone imply travel faster than a vehicle can move in the city, several times in 24 hours (possible location spoofing, or an unreliable phone). Only accurate device points count; simulated demo points never do.', settings: ['fraud_jump_speed_kmh', 'fraud_jump_min_metres', 'fraud_jump_accuracy_metres', 'fraud_jump_count'] },
 ];
 
 export async function thresholds(db: Db): Promise<Thresholds> {
@@ -236,6 +241,42 @@ export async function detect(db: Db, now: Date, t: Thresholds): Promise<Hit[]> {
       evidence: { evidence: v.evidence, skill: v.skill, overlap: v.overlap, accounts: others, advisory: true },
     });
   }
+  // 7. Impossible location jumps: consecutive accurate device points of one professional
+  // (last 24 hours; older points are already deleted) that imply a speed above the threshold
+  // over at least the minimum distance. Back-to-back jumps are one event, so a single GPS spike
+  // (out and straight back) counts once, as does a jump that then stays. Evidence keeps counts,
+  // speeds and booking refs only, never coordinates, so the signal can outlive the points.
+  const jumps = await db.query(
+    `WITH p AS (
+       SELECT w.professional, w.booking, w.lat, w.lng, w.accuracy_m, w.recorded_at,
+         lag(w.lat) OVER s AS plat, lag(w.lng) OVER s AS plng, lag(w.accuracy_m) OVER s AS pacc, lag(w.recorded_at) OVER s AS pat
+       FROM marketplace.worker_locations w
+       WHERE w.source='device' AND w.recorded_at > $1::timestamptz - interval '24 hours' AND w.recorded_at <= $1::timestamptz
+       WINDOW s AS (PARTITION BY w.professional ORDER BY w.recorded_at)),
+     m AS (
+       SELECT professional, booking, recorded_at, accuracy_m, pacc,
+         2 * 6371000 * asin(sqrt(power(sin(radians(lat - plat) / 2), 2) + cos(radians(plat)) * cos(radians(lat)) * power(sin(radians(lng - plng) / 2), 2))) AS metres,
+         greatest(extract(epoch FROM recorded_at - pat), 1) AS seconds
+       FROM p WHERE plat IS NOT NULL),
+     f AS (
+       SELECT *, (metres >= $2::int AND metres / seconds * 3.6 >= $3::int
+         AND accuracy_m IS NOT NULL AND pacc IS NOT NULL AND accuracy_m <= $4::int AND pacc <= $4::int) AS jump
+       FROM m),
+     e AS (
+       SELECT *, coalesce(lag(jump) OVER (PARTITION BY professional ORDER BY recorded_at), false) AS after_jump FROM f),
+     j AS (SELECT * FROM e WHERE jump)
+     SELECT j.professional AS subject, (count(*) FILTER (WHERE NOT j.after_jump))::int AS n, round(max(j.metres / j.seconds * 3.6))::int AS max_kmh,
+       round(max(j.metres) / 100) / 10 AS max_km, array_agg(DISTINCT b.ref) AS refs, max(j.recorded_at) AS latest
+     FROM j JOIN marketplace.bookings b ON b.id=j.booking
+     GROUP BY j.professional HAVING count(*) FILTER (WHERE NOT j.after_jump) >= $5::int`,
+    [now, t.fraud_jump_min_metres, t.fraud_jump_speed_kmh, t.fraud_jump_accuracy_metres, t.fraud_jump_count],
+  );
+  for (const r of jumps.rows)
+    hits.push({
+      rule: 'location_jump', subject: r.subject, subjectRole: 'professional', scope: '', severity: twice(r.n, t.fraud_jump_count), latest: r.latest,
+      summary: `${r.n} location jump${r.n === 1 ? '' : 's'} in 24 hours faster than ${t.fraud_jump_speed_kmh} km/h (fastest ${r.max_kmh} km/h over ${r.max_km} km; threshold ${t.fraud_jump_count}).`,
+      evidence: { count: r.n, fastestKmh: r.max_kmh, longestKm: Number(r.max_km), speedKmh: t.fraud_jump_speed_kmh, minMetres: t.fraud_jump_min_metres, accuracyMetres: t.fraud_jump_accuracy_metres, threshold: t.fraud_jump_count, bookings: r.refs },
+    });
   return hits;
 }
 

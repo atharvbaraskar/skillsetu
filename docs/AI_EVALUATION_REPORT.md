@@ -239,3 +239,16 @@ Blind v2 details:
 - No reviewer agreement or review time. The agreement endpoint exists, but no real reviews do.
 - No object or activity detector, because no available pretrained classes cover the trades' tools.
 - Synthetic results are not real-world accuracy.
+
+## AI-04 location_jump, 16 December 2026 (constructed cases only)
+
+Phase E adds the `location_jump` rule to fraud-rules-v1 (thresholds and limits in [model-cards/AI-04.md](model-cards/AI-04.md)). It was checked on four constructed cases in `services/api/test/tracking.integration.ts`; these are tests, not an evaluation:
+
+| Case | Expected | Result |
+|---|---|---|
+| Two separate jumps, each followed by staying put | flagged, count 2 | flagged, count 2 |
+| One accurate spike out and back | not flagged | not flagged |
+| The same jumps with 900 m accuracy | not flagged | not flagged |
+| Simulated points | not flagged | not flagged |
+
+No precision or recall is claimed: there is no labelled location data, real or synthetic. The Phase C fraud evaluation set has no location points, so its per-rule figures are unchanged.

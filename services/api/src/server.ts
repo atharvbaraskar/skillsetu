@@ -10,6 +10,7 @@ import { brainClient, documentClient, videoClient } from './brain.ts';
 import { analysisTick } from './analysis.ts';
 import { refreshDueTrust } from './trust.ts';
 import { fraudTick } from './fraud.ts';
+import { purgeLocations } from './tracking.ts';
 
 const env = z
   .object({
@@ -31,6 +32,8 @@ const env = z
     PGPASSWORD: z.string().min(32),
     AI_ORIGIN: z.url().default('http://127.0.0.1:8100'),
     DEV_MAILBOX: z.enum(['on', 'off']).default('off'),
+    // "Simulate travel (demo)" on the professional's job card. Local demos only.
+    DEMO_TOOLS: z.enum(['on', 'off']).default('off'),
     RATE_LIMIT_ANON_PER_MINUTE: z.coerce.number().int().min(10).max(100000).default(defaultLimits.anonymousPerMinute),
     RATE_LIMIT_ACCOUNT_PER_MINUTE: z.coerce.number().int().min(10).max(100000).default(defaultLimits.accountPerMinute),
     RATE_LIMIT_IP_CEILING_PER_MINUTE: z.coerce.number().int().min(10).max(1000000).default(defaultLimits.ipCeilingPerMinute),
@@ -72,6 +75,7 @@ const auth = await identity({
   webOrigin: c.WEB_ORIGIN,
   staffOrigin: c.STAFF_ORIGIN,
   secure: false,
+  demoTools: c.DEMO_TOOLS === 'on' && process.env.NODE_ENV !== 'production',
   limits: {
     anonymousPerMinute: c.RATE_LIMIT_ANON_PER_MINUTE,
     accountPerMinute: c.RATE_LIMIT_ACCOUNT_PER_MINUTE,
@@ -145,6 +149,19 @@ const screen = async () => {
     screening = false;
   }
 };
+// Live-location points are deleted 24 hours after they were recorded (every 10 minutes).
+const purge = async () => {
+  try {
+    const deleted = await purgeLocations(pool);
+    if (deleted) console.info(JSON.stringify({ event: 'location_purge', deleted }));
+  } catch {
+    console.error(JSON.stringify({ event: 'location_purge_failed' }));
+  }
+};
+const purgeFirst = setTimeout(purge, 30000);
+purgeFirst.unref();
+const purgeTimer = setInterval(purge, 600000);
+purgeTimer.unref();
 const fraudFirst = setTimeout(screen, 60000);
 fraudFirst.unref();
 const fraudTimer = setInterval(screen, 600000);
@@ -156,6 +173,8 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const)
     clearInterval(analyser);
     clearTimeout(fraudFirst);
     clearInterval(fraudTimer);
+    clearTimeout(purgeFirst);
+    clearInterval(purgeTimer);
     server.close(() => {
       void pool.end();
     });
