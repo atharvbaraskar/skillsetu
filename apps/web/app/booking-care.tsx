@@ -11,8 +11,9 @@ import { time, type Lang } from '@skillsetu/ui/format';
 const clock = (iso: string, locale: Lang) => time(iso, locale);
 
 /**
- * Simulated trip progress after acceptance: Accepted → On the way → Arrived → Work started.
- * The professional taps the stages; the arrival time is estimated from area distance. No GPS.
+ * Trip progress after acceptance: Accepted → On the way → Arrived → Work started.
+ * The professional taps the stages; the arrival time is estimated from area distance. This card
+ * works without GPS; live location (when shared) is shown by LiveMap.
  */
 export function TripCard({ booking, who }: { booking: Booking; who: 'customer' | 'professional' }) {
   const { t, locale } = useSession();
@@ -42,7 +43,7 @@ export function TripCard({ booking, who }: { booking: Booking; who: 'customer' |
     <section className="trip-card" aria-label={t('Visit progress', 'विज़िट की प्रगति', 'भेटीची प्रगती')}>
       <div className="trip-head">
         <strong><Icon name="Route" size={16} /> {line}</strong>
-        <span className="trip-tag">{t('Estimated without GPS', 'GPS के बिना अनुमान', 'GPS शिवाय अंदाज')}</span>
+        <span className="trip-tag">{t('Estimated', 'अनुमानित', 'अंदाजे')}</span>
       </div>
       <ol className="trip-steps">
         {steps.map((label, i) => (
@@ -53,7 +54,7 @@ export function TripCard({ booking, who }: { booking: Booking; who: 'customer' |
         ))}
       </ol>
       <p className="fine-print">
-        {t('The professional taps each stage. Times are estimated from the distance between areas; no live location is collected.', 'पेशेवर हर चरण खुद दबाते हैं। समय इलाकों की दूरी से अनुमानित है; लाइव लोकेशन नहीं ली जाती।', 'व्यावसायिक प्रत्येक टप्पा स्वतः दाबतात. वेळ परिसरांमधील अंतरावरून अंदाजित आहे; थेट स्थान घेतले जात नाही.')}
+        {t('The professional taps each stage. Times are estimated from the distance between areas. If the professional chooses to share their location, a live map appears while they are on the way.', 'पेशेवर हर चरण खुद दबाते हैं। समय इलाकों की दूरी से अनुमानित है। अगर पेशेवर लोकेशन साझा करना चुनें, तो रास्ते में रहने तक लाइव नक्शा दिखता है।', 'व्यावसायिक प्रत्येक टप्पा स्वतः दाबतात. वेळ परिसरांमधील अंतरावरून अंदाजे आहे. व्यावसायिकाने लोकेशन शेअर करणे निवडल्यास, ते वाटेत असेपर्यंत लाइव्ह नकाशा दिसतो.')}
       </p>
     </section>
   );

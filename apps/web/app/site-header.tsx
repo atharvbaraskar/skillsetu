@@ -122,7 +122,7 @@ function TabBar() {
       ? [
           ['pro', t('Today', 'आज', 'आज'), 'LayoutDashboard', []],
           ['pro/jobs', t('Jobs', 'काम', 'कामे'), 'ClipboardList', []],
-          help,
+          ['pro/earnings', t('Earnings', 'कमाई', 'कमाई'), 'Wallet', ['pro/history']],
           ['pro/profile', t('Account', 'खाता', 'खाते'), 'UserRound', []],
         ]
       : [
