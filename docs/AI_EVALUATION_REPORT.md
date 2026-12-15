@@ -127,3 +127,7 @@ python -m unittest discover -s tests -v
 ## AI-05 request matching, 9 December 2026
 
 `services/api/src/matching.ts` (`match-v1`) filters first (approved, reviewer-confirmed skill in the trade, available, inside the professional's radius) and then scores skill fit 40, trust 30 (Bayesian prior of 3.5 stars weighted as three reviews, so new professionals start neutral), distance 20 and experience 10. Each result returns its factor contributions and plain-language reasons. Unit tests cover eligibility exclusions, a better-skilled worker outranking a nearer one, cold-start neutrality and score bounds. The distance-only versus skill-and-trust comparison on labelled suitability judgements has not been run yet.
+
+## Phase Q (15 December 2026): no model changes
+
+Phase Q built the core product (booking, availability, policies, help, legal and area pages). No AI model, threshold or dataset changed, so no new evaluation was run. Book best match orders offers with the existing match ranking (match-v1); its ranking evaluation is planned for Phase C (AI-05). No frozen test set was opened.

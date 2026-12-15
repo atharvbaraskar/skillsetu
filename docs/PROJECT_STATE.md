@@ -1,6 +1,26 @@
 # SkillSetu 2.0 project state
 
-## 13 December 2026: Phase Q in progress (feat/phase-q-core-product)
+## 15 December 2026: Phase Q core product complete (feat/phase-q-core-product)
+
+All nine Q steps are built, tested and pushed. Decisions are in the PRODUCT_BLUEPRINT decision log; test results are in TEST_REPORT.
+
+| Step | What exists now | Main files |
+|---|---|---|
+| Q1 consistency | One format for dates, prices and statuses; confirm dialogs; Try again everywhere; phone tab bar | packages/ui/src/format.ts, kit.tsx |
+| Q2 catalogue | Settings with audit (008), visit bands and price cards (009), staff Catalogue editor | services/api/src/catalogue.ts, apps/admin/src/Catalogue.tsx |
+| Q3 booking flow | Three-step booking (details, time, review) with a 10-minute slot hold; Book best match offers one verified professional at a time (up to 3 a round), with timeouts and reassignment; Search again | migrations 010–012, dispatch.ts, booking-modal.tsx, slot-picker.tsx |
+| Q4 availability | Online/offline, weekly hours, daily cap and time off; only free one-hour windows are offered | pro-availability.tsx, availability.ts |
+| Q5 policies | Cancellation terms and visit charge after "On my way", lateness and no-show, professional cancel with re-offer, auto-confirm and Payment due, cash recorded, rework once, two-way ratings with publish rule and edit window | migration 013, policies.ts, booking-policy.tsx |
+| Q6 help | Help centre with 12 articles in en/hi/mr and live rule numbers; help requests (014) with private messages, due times and closing with a reason; system requests for Payment due, declined rework and Customer not available; staff Support queue | tickets.ts, help-centre.tsx, apps/admin/src/Support.tsx |
+| Q7 legal | Terms, Privacy, Cancellation and refunds, Partner terms, Community, Cookies in en/hi/mr, marked "Draft for an academic project; not legal advice" | content/legal.ts |
+| Q8 SEO | 26 Pune locality hubs and 208 locality × trade pages per language with live verified-professional counts, canonical, hreflang, JSON-LD and sitemap; unknown areas return 404 | app/[locale]/pune, proxy.ts, content/localities.json |
+| Q9 consistency | API error messages in en/hi/mr following the page language; stale "not open yet" texts replaced; content test keeps localities in step with the database seed | packages/ui/src/api.ts, tests/content.test.mjs |
+
+**Known limits:** payments are simulated (Phase G); before/after photos and chat wait for Phase F; reply and resolution due times count wall-clock hours; the legal pages have had no legal review.
+
+**Next:** Phase B (AI-01 document authenticity check).
+
+### Q1 and Q2 detail (13 December 2026)
 
 **Q1 consistency pass: done.**
 - One date, time, price and status format in en/hi/mr (`packages/ui/src/format.ts`).
@@ -16,7 +36,6 @@
 - A price card on every service page. A staff Catalogue page edits bands, jobs and rule settings.
 - Prices are labelled "indicative, set by SkillSetu staff for the pilot, not market rates".
 
-**Next: Q3 to Q9.** Booking flow with Book best match, offers and timeouts; availability; policies; help centre and tickets; legal pages; SEO; tests. Results are in TEST_REPORT.
 
 ## 9 December 2026: Phase 0 stabilisation and Phase P blueprint (feat/phase-0-stabilise)
 

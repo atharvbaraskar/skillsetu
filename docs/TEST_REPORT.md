@@ -151,3 +151,21 @@ Failures found and fixed during these runs:
 - Three demo professionals had visit charges above the first draft of the bands. The bands for plumbing (₹149–349), AC and masonry (₹199–499) were widened; 0 professionals are now outside a band.
 
 Not yet run for this step: the public Playwright suite (`playwright.public.config.ts`), which last failed for lack of memory.
+
+## Phase Q core product, 15 December 2026 (feat/phase-q-core-product)
+
+All commands from the repo root in Git Bash on the 8 GB development laptop, with the database and AI in Docker and the API, web and admin on the host.
+
+| Check | Command | Result |
+|---|---|---|
+| Types | `NODE_OPTIONS=--max-old-space-size=1536 npm run typecheck` | pass, all workspaces |
+| Lint | `npm run lint` | pass, 0 warnings |
+| Unit | `npm test` | 9/9 root (contracts, format, markup, content) + 10/10 API |
+| Integration (disposable PostGIS) | `node node_modules/tsx/dist/cli.mjs --test --test-concurrency=1 services/api/test/{identity,onboarding,catalogue,dispatch,policies,tickets}.integration.ts` | 6/6 files pass (fake clock for offers, timeouts, lateness, no-show, auto-confirm, help-request due times, customer not available) |
+| Marketplace flow | `node tests/marketplace/flow.mjs` | 18/18 steps pass |
+| Browser, full stack | `sh scripts/run-e2e-stack.sh` | 37/37 pass in 13 files: a11y 2, booking-care 2, booking-flow 4, catalogue 2, customer-profile 4, find-ai 4, help 2, location 3, navigation 3, notifications 4, otp 2, policies 2, profile 3. axe (WCAG 2.2 AA tags) clean on every page the specs open; 390 px and 1366 px in en/hi/mr where the specs cover them |
+| Area pages | `curl` on `/mr/pune/kothrud/plumber`, `/en/pune/nowhere`, `/en/pune/kothrud/nothing` | 200, 404, 404; sitemap lists 810 URLs |
+
+**Failures found and fixed during the phase:** "Search again" did not exclude a professional who failed to arrive (caught by the policies integration test); the bell badge read "9+" while its name said 21 (axe label-content mismatch); notifications e2e booked outside the professional's radius; area pages returned 404 under the locale layout's `dynamicParams=false`, then soft 404s for unknown areas (fixed with `proxy.ts`).
+
+**Environment incidents (not code):** on 13 December Docker's engine restarted under memory pressure during an e2e run (database exited 255; data intact: 113 bookings, 66 accounts) and a web build failed on the Windows commit limit; both runs were repeated after restarting.

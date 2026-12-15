@@ -81,3 +81,15 @@ npx playwright test -c playwright.public.config.ts
 sh scripts/run-e2e-stack.sh                # full-stack browser specs, one file at a time (stack on 127.0.0.1)
 Set-Location services/ai; py -3.13 -m unittest discover -s tests; py -3.13 -m app.evaluate data/problems_heldout.jsonl; py -3.13 -m app.evaluate data/problems_round2.jsonl
 ```
+
+## Phase Q walkthrough (about 8 minutes)
+
+Accounts: customer `customer.demo@skillsetu.local` / `DemoCustomer123!`, painter `meena.shinde.demo@skillsetu.local` / `DemoWorker123!`, staff `admin.demo@skillsetu.local` / `DemoAdminPass2026!` with the code from `scripts/demo-staff-code.ps1`. All data is synthetic.
+
+1. **Book best match.** As the customer, open Find, describe "bedroom wall paint is peeling", choose Hadapsar, tap **Book best match**. Walk the three steps: details, a free one-hour window, review (visit charge "waived when the work is done", the hold countdown). Confirm.
+2. **Offer and accept.** In a second browser sign in as Meena. The offer shows "Accept by …". Accept; the customer now sees the start code.
+3. **Policies.** As Meena tap **On my way**. As the customer tap Cancel: the dialog names the visit charge before anything happens. Keep the booking.
+4. **Help request.** On the booking tap **Get help**, pick "Payment or bill", send. Show "Support will reply by …".
+5. **Support queue.** In the staff console open **Support**: urgent first, due times, the booking timeline. Reply with "Wait for the requester", then show **New reply** and "Waiting for your reply" on the customer side in Marathi (`/mr/help/requests`). Close with a reason.
+6. **Help centre and legal.** Open `/hi/help`, search "स्टार्ट कोड". Open Cancellation and refunds: the minutes come from the live settings. Show the "Draft for an academic project; not legal advice" line.
+7. **Area pages.** Open `/en/pune/hadapsar/painter`: the live count of verified painters who serve Hadapsar, the price card and nearby areas. `/en/pune/nowhere` returns 404.
