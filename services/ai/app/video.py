@@ -75,8 +75,9 @@ THRESHOLDS: dict[str, float] = {
     'activity_share': 0.15,
     'still_share': 0.8,
     'repeat_share': 0.1,
-    'duplicate_inliers': 12,
-    'duplicate_share': 0.5,
+    'duplicate_inliers': 18,
+    'duplicate_spread': 0.25,
+    'duplicate_share': 0.375,
 }
 T = THRESHOLDS
 
@@ -86,7 +87,7 @@ class VideoError(ValueError):
 
 
 def _clock(seconds: float) -> str:
-    s = int(round(seconds))
+    s = round(seconds)
     return f'{s // 60}:{s % 60:02d}'
 
 
@@ -179,7 +180,7 @@ def _decode(path: str) -> dict[str, Any]:
                 continue
             height, width = frame.shape[:2]
             scale = WORK_WIDTH / width
-            gray = cv2.cvtColor(cv2.resize(frame, (WORK_WIDTH, max(8, int(round(height * scale)))), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
+            gray = cv2.cvtColor(cv2.resize(frame, (WORK_WIDTH, max(8, round(height * scale))), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
             if t + 1e-6 >= next_track:
                 track.append(_dhash(gray))
                 track_t.append(t)
@@ -386,8 +387,30 @@ def _assess(media: dict[str, Any], started: float) -> dict[str, Any]:
 Keyframe = tuple[float, np.ndarray, np.ndarray]  # time (s), keypoints (n, 2) at WORK_WIDTH, ORB descriptors (n, 32)
 
 
+def _static_mask(samples: list[dict[str, Any]], i: int) -> np.ndarray:
+    """255 where the picture stays still around sample i (after removing camera movement), so
+    keypoints describe the place and setup, not the moving hands and tools every video shares."""
+    cur = cv2.GaussianBlur(samples[i]['gray'], (5, 5), 0)
+    h, w = cur.shape
+    moving = np.zeros((h, w), np.uint8)
+    window = cv2.createHanningWindow((w, h), cv2.CV_32F)
+    for j in (i - 1, i + 1):
+        if 0 <= j < len(samples) and samples[j]['gray'].shape == (h, w):
+            other = cv2.GaussianBlur(samples[j]['gray'], (5, 5), 0)
+            (dx, dy), _ = cv2.phaseCorrelate(other.astype(np.float32), cur.astype(np.float32), window)
+            best = None
+            for sx, sy in ((dx, dy), (-dx, -dy)):
+                moved = cv2.warpAffine(other, np.float32([[1, 0, sx], [0, 1, sy]]), (w, h), borderMode=cv2.BORDER_REPLICATE)
+                diff = cv2.absdiff(moved, cur)
+                if best is None or diff.mean() < best.mean():
+                    best = diff
+            moving |= (best > T['activity_level']).astype(np.uint8)
+    moving = cv2.dilate(moving, np.ones((15, 15), np.uint8))
+    return np.where(moving > 0, 0, 255).astype(np.uint8)
+
+
 def _keyframes(samples: list[dict[str, Any]], eligible: list[bool]) -> list[Keyframe]:
-    """ORB keypoints of up to KEYFRAMES usable samples spread over the video."""
+    """ORB keypoints of the static scene in up to KEYFRAMES usable samples spread over the video."""
     idx = [i for i, ok in enumerate(eligible) if ok]
     if not idx:
         return []
@@ -395,7 +418,7 @@ def _keyframes(samples: list[dict[str, Any]], eligible: list[bool]) -> list[Keyf
     orb = cv2.ORB_create(nfeatures=ORB_FEATURES)
     out: list[Keyframe] = []
     for i in pick:
-        points, descriptors = orb.detectAndCompute(samples[i]['gray'], None)
+        points, descriptors = orb.detectAndCompute(samples[i]['gray'], _static_mask(samples, i))
         if descriptors is None or len(points) < 8:
             continue
         out.append((float(samples[i]['t']), np.array([p.pt for p in points], np.float32), descriptors[:ORB_FEATURES]))
@@ -430,19 +453,30 @@ def decode_signature(data: str) -> list[Keyframe]:
     return frames
 
 
-def _frame_match(a: Keyframe, b: Keyframe, matcher: cv2.BFMatcher) -> int:
-    """Keypoints of frame a that agree with frame b on one similarity transform (RANSAC inliers)."""
+def _frame_match(a: Keyframe, b: Keyframe, matcher: cv2.BFMatcher) -> tuple[int, float]:
+    """Keypoints of frame a that agree with frame b on one similarity transform (RANSAC inliers),
+    and how much of frame a's keypoint area those inliers cover (0..1). A shared object or a
+    repeating texture gives clustered inliers; the same footage gives inliers across the scene."""
     pairs = matcher.knnMatch(a[2], b[2], k=2)
     good = [p[0] for p in pairs if len(p) == 2 and p[0].distance < 0.8 * p[1].distance]
     if len(good) < 6:
-        return 0
+        return 0, 0.0
     src = np.float32([a[1][m.queryIdx] for m in good])
     dst = np.float32([b[1][m.trainIdx] for m in good])
     transform, inliers = cv2.estimateAffinePartial2D(src, dst, method=cv2.RANSAC, ransacReprojThreshold=3.0)
     if transform is None or inliers is None:
-        return 0
+        return 0, 0.0
     scale = math.hypot(transform[0, 0], transform[0, 1])
-    return int(inliers.sum()) if 0.5 <= scale <= 2.0 else 0
+    agreeing = src[inliers.ravel() == 1]
+    if not 0.5 <= scale <= 2.0 or len(agreeing) < 3:
+        return 0, 0.0
+    spread = cv2.contourArea(cv2.convexHull(agreeing)) / max(1.0, cv2.contourArea(cv2.convexHull(a[1])))
+    return len(agreeing), float(spread)
+
+
+def _same_scene(a: Keyframe, b: Keyframe, matcher: cv2.BFMatcher) -> bool:
+    inliers, spread = _frame_match(a, b, matcher)
+    return inliers >= T['duplicate_inliers'] and spread >= T['duplicate_spread']
 
 
 def signature_overlap(mine: list[Keyframe], other: list[Keyframe]) -> float:
@@ -450,5 +484,5 @@ def signature_overlap(mine: list[Keyframe], other: list[Keyframe]) -> float:
     if not mine or not other:
         return 0.0
     matcher = cv2.BFMatcher(cv2.NORM_HAMMING)
-    hits = sum(1 for a in mine if any(_frame_match(a, b, matcher) >= T['duplicate_inliers'] for b in other))
+    hits = sum(1 for a in mine if any(_same_scene(a, b, matcher) for b in other))
     return hits / len(mine)

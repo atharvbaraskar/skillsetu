@@ -8,6 +8,8 @@ skilled, and they cannot evaluate trade-tool recognition.
 
     python scripts/make_synthetic_videos.py --set tune    # seed 301: tuning only
     python scripts/make_synthetic_videos.py --set blind   # seed 302: frozen test set, run once
+    python scripts/make_synthetic_videos.py --set demo    # seed 909: 3 VP9 clips a browser can play,
+                                                          # for scripts/seed-demo-video.ts (never evaluated)
 
 Clips go to services/ai/data/synthetic_videos/<set>/ (not committed; rebuild them with this
 script). The manifest services/ai/data/synthetic_videos_<set>.jsonl is committed before any
@@ -52,7 +54,8 @@ BLIND = {
     'good': 6, 'short': 2, 'tiny': 1, 'dark': 2, 'partdark': 3, 'blurry': 2, 'partblur': 1, 'shaky': 2, 'idle': 3,
     'still': 1, 'slideshow': 1, 'loop': 2, 'covered': 1, 'overexposed': 1, 'lowres': 1, 'blankwall': 1, 'pan': 1, 'dim': 1, 'slow': 1,
 }
-SETS = {'tune': (301, TUNE, 2), 'blind': (302, BLIND, 3)}  # seed, archetypes, copies of good clips
+DEMO = {'good': 1, 'partdark': 1}
+SETS = {'tune': (301, TUNE, 2), 'blind': (302, BLIND, 3), 'demo': (909, DEMO, 1)}  # seed, archetypes, copies of good clips
 
 
 def scene(rng: random.Random, blank: bool) -> np.ndarray:
@@ -95,7 +98,7 @@ class Clip:
         self.rng = rng
         self.archetype = archetype
         self.seconds = seconds
-        self.n = int(round(seconds * FPS))
+        self.n = round(seconds * FPS)
         self.base = scene(rng, blank)
         self.noise = np.random.default_rng(rng.randrange(1 << 30))
         # Per-frame truth flags.
@@ -148,7 +151,7 @@ class Clip:
         else:
             cv2.ellipse(img, (int(w * 0.8), int(h * 0.82)), (34, 22), 10, 0, 360, (120, 160, 205), -1)  # resting hand
         dx, dy = self.camera(i)
-        x0, y0 = int(round(M + dx)), int(round(M + dy))
+        x0, y0 = round(M + dx), round(M + dy)
         out = img[y0:y0 + H, x0:x0 + W].astype(np.float32)
         out *= self.light
         if self.dark[i]:
@@ -200,8 +203,8 @@ def ranges(flags: np.ndarray) -> list[list[float]]:
     return out
 
 
-def write(path: Path, frames, size: tuple[int, int]) -> None:
-    writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*'mp4v'), FPS, size)
+def write(path: Path, frames, size: tuple[int, int], codec: str = 'mp4v') -> None:
+    writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*codec), FPS, size)
     if not writer.isOpened():
         raise SystemExit('OpenCV cannot write mp4v video here')
     for f in frames:
@@ -288,7 +291,8 @@ def main() -> None:
     parser.add_argument('--set', choices=sorted(SETS), required=True)
     args = parser.parse_args()
     seed, plan, copies = SETS[args.set]
-    rng = random.Random(seed)
+    codec = 'vp09' if args.set == 'demo' else 'mp4v'  # VP9 in MP4 plays in Chrome; OpenCV here cannot write H.264
+    rng = random.Random(seed)  # noqa: S311 (seeded test data, not security)
     folder = ROOT / 'synthetic_videos' / args.set
     folder.mkdir(parents=True, exist_ok=True)
     rows: list[dict] = []
@@ -300,7 +304,7 @@ def main() -> None:
         c, frames, t = build(rng, archetype)
         h, w = frames[0].shape[:2]
         path = folder / f'{clip_id}.mp4'
-        write(path, frames, (w, h))
+        write(path, frames, (w, h), codec)
         rows.append({'id': clip_id, 'archetype': archetype, 'seconds': round(c.seconds, 2), 'width': w, 'height': h, 'fps': FPS,
                      'expected_label': t.pop('label'), 'checks': t.pop('checks'), **t, 'duplicate_of': None,
                      'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'synthetic': True})
@@ -312,7 +316,7 @@ def main() -> None:
         copy = copy_of(rng, frames)
         h, w = copy[0].shape[:2]
         path = folder / f'{clip_id}.mp4'
-        write(path, copy, (w, h))
+        write(path, copy, (w, h), codec)
         rows.append({**row, 'id': clip_id, 'archetype': 'copy', 'width': w, 'height': h, 'duplicate_of': source,
                      'sha256': hashlib.sha256(path.read_bytes()).hexdigest()})
         print(clip_id, 'copy of', source)

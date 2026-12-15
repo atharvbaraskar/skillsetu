@@ -4,7 +4,8 @@
 #   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-api-host.ps1            # API on :4100
 #   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-api-host.ps1 -Migrate   # apply migrations
 #   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-api-host.ps1 -Seed      # load demo data (idempotent)
-param([switch]$Migrate, [switch]$Seed, [int]$DbPort = 5433, [int]$ApiPort = 4100)
+#   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-api-host.ps1 -SeedVideo # 3 synthetic video applications (needs storage)
+param([switch]$Migrate, [switch]$Seed, [switch]$SeedVideo, [int]$DbPort = 5433, [int]$ApiPort = 4100)
 Set-Location (Split-Path $PSScriptRoot -Parent)
 $vars = @{}
 foreach ($line in Get-Content .env) {
@@ -25,6 +26,13 @@ if ($Seed) {
   & node node_modules/tsx/dist/cli.mjs services/api/src/seed.ts
   exit $LASTEXITCODE
 }
+if ($SeedVideo) {
+  $env:PGUSER = 'skillsetu_v2'; $env:PGPASSWORD = $vars['POSTGRES_PASSWORD']
+  $env:EVIDENCE_KEY = $vars['EVIDENCE_KEY']; $env:EVIDENCE_STORE_PASSWORD = $vars['EVIDENCE_STORE_PASSWORD']
+  $env:EVIDENCE_ENDPOINT = 'http://127.0.0.1:9100'
+  & node node_modules/tsx/dist/cli.mjs scripts/seed-demo-video.ts
+  exit $LASTEXITCODE
+}
 $env:PGUSER = 'skillsetu_v2_app'; $env:PGPASSWORD = $vars['RUNTIME_DB_PASSWORD']
 foreach ($k in 'EVIDENCE_KEY','EVIDENCE_STORE_PASSWORD','AUTH_KEY','OTP_PROVIDER','SMTP_HOST','SMTP_PORT','SMTP_USER','SMTP_PASS','MAIL_FROM','RATE_LIMIT_ANON_PER_MINUTE','RATE_LIMIT_ACCOUNT_PER_MINUTE','RATE_LIMIT_IP_CEILING_PER_MINUTE') {
   if ($vars[$k]) { Set-Item "env:$k" $vars[$k] }
@@ -32,6 +40,8 @@ foreach ($k in 'EVIDENCE_KEY','EVIDENCE_STORE_PASSWORD','AUTH_KEY','OTP_PROVIDER
 if (-not $env:OTP_PROVIDER) { $env:OTP_PROVIDER = 'local-mailbox' }
 $env:WEB_ORIGIN = 'http://127.0.0.1:3000'; $env:STAFF_ORIGIN = 'http://127.0.0.1:5174'
 $env:NODE_ENV = 'development'; $env:AI_ORIGIN = 'http://127.0.0.1:8100'; $env:DEV_MAILBOX = 'on'
+# Private storage published by Compose on 127.0.0.1:9100 (start it with: docker start skillsetu_v2-storage-1).
+$env:EVIDENCE_ENDPOINT = 'http://127.0.0.1:9100'
 $env:HOST = '127.0.0.1'; $env:PORT = "$ApiPort"
 $env:NODE_OPTIONS = '--max-old-space-size=400'
 & node node_modules/tsx/dist/cli.mjs services/api/src/server.ts

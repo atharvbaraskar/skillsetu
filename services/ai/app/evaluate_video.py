@@ -16,12 +16,21 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import statistics
 from itertools import combinations
 from pathlib import Path
 
 from app import video
-from app.video import CHECKS, LABELS, METHOD_VERSION, THRESHOLDS, analyze, decode_signature, signature_overlap
+from app.video import (
+    CHECKS,
+    LABELS,
+    METHOD_VERSION,
+    THRESHOLDS,
+    analyze,
+    decode_signature,
+    signature_overlap,
+)
 
 DATA = Path(__file__).resolve().parent.parent / 'data'
 
@@ -79,7 +88,7 @@ def run(name: str, thresholds: dict | None = None) -> dict:
     dup_pos = sum(1 for p in pairs if p['same'])
 
     def mean(values: list[float]) -> float | None:
-        values = [v for v in values if v == v]
+        values = [v for v in values if not math.isnan(v)]
         return round(statistics.mean(values), 3) if values else None
 
     correct = sum(1 for x in results if x['expected'] == x['label'])

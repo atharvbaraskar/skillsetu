@@ -17,6 +17,8 @@ const env = z
     HOST: z.enum(['127.0.0.1', '0.0.0.0']).default('127.0.0.1'),
     EVIDENCE_KEY: z.string().regex(/^[0-9a-f]{64}$/),
     EVIDENCE_STORE_PASSWORD: z.string().min(32),
+    // Private object storage. Compose reaches it as storage:9000; an API run on the host uses the published 127.0.0.1 port.
+    EVIDENCE_ENDPOINT: z.url().default('http://storage:9000'),
     AUTH_KEY: z.string().regex(/^[0-9a-f]{64}$/),
     WEB_ORIGIN: z.url(),
     STAFF_ORIGIN: z.url(),
@@ -58,7 +60,7 @@ pool.on('error', () =>
   console.error(JSON.stringify({ event: 'database_connection_error' })),
 );
 const evidenceKey = Buffer.from(c.EVIDENCE_KEY, 'hex');
-const evidence = evidenceStore(evidenceKey, c.EVIDENCE_STORE_PASSWORD);
+const evidence = evidenceStore(evidenceKey, c.EVIDENCE_STORE_PASSWORD, c.EVIDENCE_ENDPOINT);
 const auth = await identity({
   pool,
   key: Buffer.from(c.AUTH_KEY, 'hex'),

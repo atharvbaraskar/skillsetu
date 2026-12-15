@@ -19,8 +19,13 @@ def board(seed: int) -> np.ndarray:
     noise = cv2.GaussianBlur(rng.normal(128, 50, (320, 448)).astype(np.float32), (0, 0), 1.5)
     img = np.clip(noise, 0, 255).astype(np.uint8)
     img = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
-    for k in range(6):
-        cv2.rectangle(img, (30 + 60 * k, 40 + 20 * k), (70 + 60 * k, 90 + 20 * k), (40 * k, 200 - 30 * k, 90), -1)
+    for _ in range(40):  # parts, screws and marks on the board
+        x, y = int(rng.integers(0, 420)), int(rng.integers(0, 300))
+        colour = tuple(int(c) for c in rng.integers(0, 255, 3))
+        if rng.random() < 0.5:
+            cv2.rectangle(img, (x, y), (x + int(rng.integers(8, 40)), y + int(rng.integers(8, 30))), colour, -1)
+        else:
+            cv2.circle(img, (x, y), int(rng.integers(3, 12)), colour, -1)
     return img
 
 
