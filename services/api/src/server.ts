@@ -8,6 +8,7 @@ import { defaultLimits, identity } from './identity.ts';
 import { localDelivery, peekLocalMailbox, routedDelivery, smtpDelivery } from './provider.ts';
 import { brainClient, documentClient } from './brain.ts';
 import { analysisTick } from './analysis.ts';
+import { refreshDueTrust } from './trust.ts';
 
 const env = z
   .object({
@@ -98,6 +99,9 @@ const dispatcher = setInterval(async () => {
     if (moved) console.info(JSON.stringify({ event: 'dispatch_tick', moved }));
     const settled = await settle(pool, Date.now(), transaction);
     if (settled) console.info(JSON.stringify({ event: 'auto_confirm_tick', settled }));
+    // trust-v1 snapshots for professionals whose recorded work changed (closed jobs, published reviews, ...).
+    const retrusted = await refreshDueTrust(pool);
+    if (retrusted) console.info(JSON.stringify({ event: 'trust_tick', retrusted }));
   } catch {
     console.error(JSON.stringify({ event: 'dispatch_failed' }));
   } finally {

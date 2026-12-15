@@ -7,6 +7,7 @@ import { transaction } from './database.ts';
 import { OnboardingError as ApiError } from './onboarding.ts';
 import type { Brain } from './brain.ts';
 import { MATCH_VERSION, WEIGHTS, distanceKm, rank, trustOf, type Candidate } from './matching.ts';
+import { TRUST_VERSION, refreshTrust, trustScores, trustView, type TrustView } from './trust.ts';
 import { tag } from './security.ts';
 import { visitFeeAllowed } from './catalogue.ts';
 import { availabilityOf, availableFor, createOffer, eligible, offerNext, rankedFor, setting } from './dispatch.ts';
@@ -142,7 +143,9 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
       'SELECT * FROM marketplace.professional_directory WHERE skills && $1::text[]',
       [inTrade.map((s) => s.slug)],
     );
+    const scores = await trustScores(pool, rows.map((r) => r.owner));
     const candidates: Candidate[] = rows.map((r) => ({
+      trustScore: scores.get(r.owner)?.score,
       owner: r.owner,
       name: r.display_name,
       skills: r.skills ?? [],
@@ -193,6 +196,7 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
        ORDER BY d.jobs_done DESC, d.display_name LIMIT 200`,
       [filter],
     );
+    const scores = await trustScores(pool, rows.map((r) => r.owner));
     const listed = rows.map((r) => {
       const km = place && r.lat !== null && r.lng !== null ? distanceKm(place.lat, place.lng, r.lat, r.lng) : null;
       return { r, km, covers: km !== null && km <= (r.radius_km ?? 8) };
@@ -212,7 +216,7 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
         available: r.available ?? true,
         visitFeePaise: r.visit_fee_paise ?? 29900,
         jobsDone: r.jobs_done,
-        trust: trustOf(r.review_count, r.rating_sum),
+        trust: { ...trustOf(r.review_count, r.rating_sum), score: scores.get(r.owner)?.score ?? null },
         distanceKm: km === null ? null : Math.round(km * 10) / 10,
         coversArea: place ? covers : null,
       })),
@@ -252,8 +256,37 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
       visitFeePaise: r.visit_fee_paise ?? 29900,
       available: r.available ?? true,
       jobsDone: r.jobs_done,
-      trust: trustOf(r.review_count, r.rating_sum),
+      trust: { ...trustOf(r.review_count, r.rating_sum), score: (await trustView(pool, r.owner, 1)).score },
       reviews: reviews.rows.map((v) => ({ rating: v.rating, comment: v.comment, trade: v.trade, at: v.created_at })),
+    });
+  });
+
+  // Public trust page: only facts SkillSetu verified and already shows publicly (identity
+  // checked by a reviewer, confirmed skills, closed jobs, published ratings). Counts of
+  // cancellations, no-shows and dispute decisions stay private; their points are shown.
+  router.get('/professionals/:id/trust', async (req, res) => {
+    const id = uuid.parse(req.params.id);
+    const { rows: [listed] } = await pool.query('SELECT owner,display_name FROM marketplace.professional_directory WHERE owner=$1', [id]);
+    if (!listed) fail(404, 'not_found');
+    const v = await trustView(pool, id, 1);
+    res.set('Cache-Control', 'public, max-age=300');
+    res.json({
+      id,
+      name: listed.display_name,
+      initials: initials(listed.display_name),
+      version: v.version,
+      score: v.score,
+      isNew: v.isNew,
+      computedAt: v.computedAt,
+      factors: v.factors.map((f) => ({ key: f.key, points: f.points, max: f.max })),
+      facts: {
+        identityChecked: v.facts.identityChecked,
+        confirmedSkills: v.facts.confirmedSkills,
+        jobsDone: v.facts.closed,
+        reviewCount: v.facts.reviewCount,
+        averageRating: v.facts.reviewCount ? Math.round((v.facts.ratingSum / v.facts.reviewCount) * 10) / 10 : null,
+        commentsRead: v.facts.sentiments.length,
+      },
     });
   });
 
@@ -636,6 +669,8 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
       return d;
     },
   };
+  const retrust = (professional: string) =>
+    refreshTrust(pool, professional).catch(() => console.error(JSON.stringify({ event: 'trust_refresh_failed' })));
   router.post('/bookings/:id/review/edit', async (req, res) => {
     const a = await as(req, ['customer']);
     const d = reviewBody.parse(req.body);
@@ -648,6 +683,8 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
     );
     if (!r.rowCount) fail(409, 'review_locked');
     await pool.query("INSERT INTO marketplace.booking_events(booking,actor,event) VALUES($1,$2,'Review edited')", [id, a.id]);
+    const { rows: [edited] } = await pool.query('SELECT professional FROM marketplace.reviews WHERE booking=$1', [id]);
+    if (edited) await retrust(edited.professional);
     res.json((await bookingsFor('b.id=$1', [id], 'customer'))[0]);
   });
   // Rework or warranty claim (§7.6): once per booking, within rework_claim_days of Closed.
@@ -674,11 +711,12 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
     const r = await pool.query(
       `INSERT INTO marketplace.reviews(booking,customer,professional,rating,comment,tags)
        SELECT b.id,b.customer,b.professional,$3,$4,$5 FROM marketplace.bookings b WHERE b.id=$1 AND b.customer=$2 AND b.status='Closed'
-       ON CONFLICT (booking) DO NOTHING RETURNING booking`,
+       ON CONFLICT (booking) DO NOTHING RETURNING booking,professional`,
       [id, a.id, d.rating, d.comment, d.tags],
     );
     if (!r.rowCount) fail(409, 'review_not_allowed');
     await pool.query("INSERT INTO marketplace.booking_events(booking,actor,event) VALUES($1,$2,'Reviewed')", [id, a.id]);
+    await retrust(r.rows[0].professional); // counts once the review is published (§7.7)
     res.json((await bookingsFor('b.id=$1', [id], 'customer'))[0]);
   });
 
@@ -930,6 +968,37 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
   });
 
   // ---------- professional ----------
+  // The professional's own trust breakdown, what changed last time and the history.
+  router.get('/pro/trust', async (req, res) => {
+    const a = await as(req, ['professional']);
+    const { rows: [listed] } = await pool.query('SELECT 1 FROM marketplace.professional_directory WHERE owner=$1', [a.id]);
+    if (!listed) {
+      res.json({ version: TRUST_VERSION, listed: false });
+      return;
+    }
+    const v: TrustView = await trustView(pool, a.id, 60);
+    const before = new Map((v.previous?.factors ?? []).map((f) => [f.key, f.points]));
+    res.json({
+      listed: true,
+      version: v.version,
+      score: v.score,
+      isNew: v.isNew,
+      computedAt: v.computedAt,
+      cause: v.cause,
+      factors: v.factors,
+      facts: { ...v.facts, sentiments: undefined, commentsRead: v.facts.sentiments.length },
+      change: v.previous
+        ? {
+            from: v.previous.score,
+            at: v.previous.at,
+            factors: v.factors
+              .map((f) => ({ key: f.key, delta: Math.round((f.points - (before.get(f.key) ?? 0)) * 10) / 10 }))
+              .filter((f) => f.delta !== 0),
+          }
+        : null,
+      history: v.history,
+    });
+  });
   router.get('/pro/summary', async (req, res) => {
     const a = await as(req, ['professional']);
     const {
@@ -1185,6 +1254,7 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
         [id, a.id, d.rating, d.note],
       );
       if (!r.rowCount) fail(409, 'review_not_allowed');
+      await retrust(a.id); // rating the customer publishes the customer's review of this job (§7.7)
     } else if (action === 'rework') {
       const d = z.strictObject({ decision: z.enum(['Accepted', 'Declined']), response: z.string().trim().min(3).max(500) }).parse(req.body);
       const r = await pool.query(
@@ -1270,9 +1340,15 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
   });
   router.post('/staff/bookings/:id/resolve', async (req, res) => {
     const a = await as(req, ['super_admin', 'support']);
-    const { reason } = z.strictObject({ reason: z.string().trim().min(5).max(500) }).parse(req.body);
+    // outcome: whose side the decision took. Only 'customer' (upheld against the professional) lowers trust.
+    const { reason, outcome } = z
+      .strictObject({ reason: z.string().trim().min(5).max(500), outcome: z.enum(['customer', 'professional', 'shared']).optional() })
+      .parse(req.body);
     const id = uuid.parse(req.params.id);
     await move(id, null, ['Disputed'], 'Closed', a.id, 'Dispute resolved by staff', reason, { closed_at: new Date(clock()).toISOString() });
+    if (outcome) await pool.query('INSERT INTO marketplace.dispute_outcomes(booking,outcome,decided_by) VALUES($1,$2,$3) ON CONFLICT (booking) DO NOTHING', [id, outcome, a.id]);
+    const { rows: [resolved] } = await pool.query('SELECT professional FROM marketplace.bookings WHERE id=$1', [id]);
+    if (resolved) await retrust(resolved.professional);
     res.json((await bookingsFor('b.id=$1', [id], 'staff'))[0]);
   });
 

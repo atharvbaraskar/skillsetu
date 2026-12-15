@@ -2,6 +2,7 @@
 // Every function takes the clock (`now`, epoch ms) so tests can run with a fake one.
 import type pg from 'pg';
 import { rank, type Candidate, type Ranked } from './matching.ts';
+import { trustScores } from './trust.ts';
 import { canTakeNow, freeAt, ist, WINDOW_MIN, type ProAvailability } from './availability.ts';
 
 type Db = pg.Pool | pg.PoolClient;
@@ -16,10 +17,12 @@ export async function setting(db: Db, key: string, fallback: number) {
 
 const years = (profile: { years?: unknown } | null) => (typeof profile?.years === 'number' ? profile.years : 0);
 
-/** Verified professionals in the trade, ranked by match-v1 (skill, trust, distance, experience). */
+/** Verified professionals in the trade, ranked by match-v2 (skill, trust-v1, distance, experience). */
 export async function rankedFor(db: Db, q: { trade: string; skills: string[]; tradeSkills: string[]; lat: number | null; lng: number | null }) {
   const { rows } = await db.query('SELECT * FROM marketplace.professional_directory WHERE skills && $1::text[]', [q.tradeSkills]);
+  const scores = await trustScores(db, rows.map((r) => r.owner));
   const candidates: Candidate[] = rows.map((r) => ({
+    trustScore: scores.get(r.owner)?.score,
     owner: r.owner, name: r.display_name, skills: r.skills ?? [], years: years(r.profile), lat: r.lat, lng: r.lng,
     radiusKm: r.radius_km ?? r.profile?.radiusKm ?? 8, available: r.available ?? true, reviewCount: r.review_count,
     ratingSum: r.rating_sum, jobsDone: r.jobs_done, visitFeePaise: r.visit_fee_paise ?? 29900, localityName: r.locality_name ?? r.profile?.area ?? null,
