@@ -8,6 +8,7 @@ import { useSession } from './session';
 import { GetHelpButton } from './help-centre';
 import { BillTable, BookingMeta, Timeline, type BillItem, type Booking } from './booking-parts';
 import { ReportModal, RescheduleModal, RetryModal, TripCard } from './booking-care';
+import { LiveMap } from './live-tracking';
 import { PolicyNotices, ReviewModal, ReworkModal } from './booking-policy';
 
 const filters = ['All', 'Requested', 'Accepted', 'InProgress', 'Completed', 'Closed', 'Cancelled'];
@@ -95,6 +96,7 @@ export function CustomerBookings() {
               <BookingMeta booking={b} who="customer" />
               <Timeline status={b.status} />
               <TripCard booking={b} who="customer" />
+              {b.status === 'Accepted' && b.trip?.stage === 'OnTheWay' && <LiveMap booking={b} />}
               {b.status === 'Accepted' && b.startCode && (
                 <div className="u-mt-12">
                   <span className="code-box"><Icon name="KeyRound" size={16} /> {t('Start code — share only at your door', 'स्टार्ट कोड — केवल दरवाज़े पर बताएँ', 'स्टार्ट कोड — फक्त दारात सांगा')} <strong>{b.startCode}</strong></span>

@@ -130,3 +130,15 @@ Run the AI service on the host as in Phase B. Start only storage: `docker start 
 7. **Evaluation.** Show docs/model-cards/AI-02.md: blind v1, then v2 on a fresh blind set; the weakest copy exactly at the threshold; synthetic only, no consented clips yet.
 
 Stop storage afterwards to free memory: `docker stop skillsetu_v2-storage-1`.
+
+## Phase E walkthrough: live tracking and earnings (about 6 minutes)
+
+API (`scripts/run-api-host.ps1`, which turns on `DEMO_TOOLS`), web and AI running as in section 1b; no storage needed. Use two browser windows: the customer, and a demo professional such as prakash.gaikwad.demo@skillsetu.local (mechanic, Katraj).
+
+1. **Book and accept.** As the customer, book the professional for a time in Katraj. As the professional, accept it under **Jobs**.
+2. **Consent.** Tap **On my way**. The dialog says who sees the location, until when, and that points are deleted after 24 hours. Choose **Share location** and allow it in the browser. The card says "Sharing your live location… Keep this page open while you travel."
+3. **Customer map.** In the customer's **My bookings**, the card shows the live map: OpenStreetMap with attribution, the customer's area as a circle (never the exact address), the marker, "About x km away in a straight line. Estimated arrival around…", and "Live from the professional's phone".
+4. **Simulate travel (demo).** On a laptop without real travel, tap **Stop sharing**, then **Simulate travel (demo)**. The customer's map updates by itself (Server-Sent Events) and is labelled "Simulated travel (demo), not real GPS".
+5. **Arrival ends it.** Tap **Arrived**: the map disappears, the stages show "arrived", and the server refuses further points. Point out that a professional can also choose **Go without sharing**; the stages and the estimate still work.
+6. **Earnings.** As the professional, open **Earnings**: earned this week, all time, waiting for the customer, and commission ₹0 ("none in the pilot"). Switch to **By month**, use **Show as table** and **Export CSV**. Open **Job history** for the reviews received.
+7. **Fraud rule.** In the staff console, open **Fraud signals** → rules: "Impossible location jumps" with its thresholds. Simulated points never count, and the evidence keeps no coordinates (model card AI-04).

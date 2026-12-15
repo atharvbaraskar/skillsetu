@@ -11,6 +11,8 @@ import { BillTable, BookingMeta, Timeline, type Booking } from './booking-parts'
 import { ReportModal, TripCard } from './booking-care';
 import { AvailabilityEditor, OnlineCard } from './pro-availability';
 import { ProCancelModal, RateCustomerModal, ReworkAnswerModal } from './booking-policy';
+import { ShareLocation, rememberSharing } from './live-tracking';
+import { EarningsView, JobHistory } from './pro-earnings';
 
 interface Summary {
   account: { name: string };
@@ -22,7 +24,7 @@ interface Summary {
   trust: { value: number; label: string; isNew: boolean };
   localities: { slug: string; name: string }[];
 }
-type Tab = 'overview' | 'jobs' | 'profile';
+type Tab = 'overview' | 'jobs' | 'earnings' | 'history' | 'profile';
 
 export function ProDashboard({ tab }: { tab: Tab }) {
   const { api, account, ready, locale, t } = useSession();
@@ -73,10 +75,14 @@ export function ProDashboard({ tab }: { tab: Tab }) {
       <div className="dashboard-heading">
         <div>
           <span className="section-kicker">{t('YOUR WORKSPACE', 'आपका कार्यक्षेत्र', 'तुमचे कार्यक्षेत्र')}</span>
-          <h1>{tab === 'jobs' ? t('My jobs', 'मेरे काम', 'माझी कामे') : tab === 'profile' ? t('Your skills, your reputation.', 'आपका हुनर, आपकी प्रतिष्ठा।', 'तुमचे कौशल्य, तुमची प्रतिष्ठा.') : `${t('Good to see you', 'आपका स्वागत है', 'स्वागत आहे')}, ${name.split(' ')[0]}.`}</h1>
-          <p>{tab === 'jobs' ? t('Accept requests, start with the customer’s code, add extra work for approval and complete the job.', 'अनुरोध स्वीकारें, ग्राहक के कोड से शुरू करें और काम पूरा करें।', 'विनंत्या स्वीकारा, ग्राहकाच्या कोडने सुरू करा आणि काम पूर्ण करा.') : tab === 'profile' ? t('Keep your service area and fee current so the right customers find you.', 'सेवा क्षेत्र और शुल्क अपडेट रखें।', 'सेवा क्षेत्र आणि शुल्क अद्ययावत ठेवा.') : t('Here’s what’s happening with your service requests today.', 'आज आपके सेवा अनुरोधों की स्थिति।', 'आज तुमच्या सेवा विनंत्यांची स्थिती.')}</p>
+          <h1>{tab === 'jobs' ? t('My jobs', 'मेरे काम', 'माझी कामे') : tab === 'earnings' ? t('Earnings', 'कमाई', 'कमाई') : tab === 'history' ? t('Job history', 'काम का इतिहास', 'कामांचा इतिहास') : tab === 'profile' ? t('Your skills, your reputation.', 'आपका हुनर, आपकी प्रतिष्ठा।', 'तुमचे कौशल्य, तुमची प्रतिष्ठा.') : `${t('Good to see you', 'आपका स्वागत है', 'स्वागत आहे')}, ${name.split(' ')[0]}.`}</h1>
+          <p>{tab === 'earnings' ? t('What you earned from closed jobs, by week or month.', 'बंद कामों से आपकी कमाई, सप्ताह या महीने के अनुसार।', 'बंद कामांतून तुमची कमाई, आठवडा किंवा महिन्यानुसार.') : tab === 'history' ? t('Your finished jobs and the reviews customers left.', 'आपके पूरे काम और ग्राहकों की समीक्षाएँ।', 'तुमची पूर्ण कामे आणि ग्राहकांचे अभिप्राय.') : tab === 'jobs' ? t('Accept requests, start with the customer’s code, add extra work for approval and complete the job.', 'अनुरोध स्वीकारें, ग्राहक के कोड से शुरू करें और काम पूरा करें।', 'विनंत्या स्वीकारा, ग्राहकाच्या कोडने सुरू करा आणि काम पूर्ण करा.') : tab === 'profile' ? t('Keep your service area and fee current so the right customers find you.', 'सेवा क्षेत्र और शुल्क अपडेट रखें।', 'सेवा क्षेत्र आणि शुल्क अद्ययावत ठेवा.') : t('Here’s what’s happening with your service requests today.', 'आज आपके सेवा अनुरोधों की स्थिति।', 'आज तुमच्या सेवा विनंत्यांची स्थिती.')}</p>
         </div>
-        {tab !== 'profile' ? (
+        {tab === 'earnings' ? (
+          <Link className="btn btn-outline" href={`/${locale}/pro/history`}><Icon name="History" size={16} /> {t('Job history', 'काम का इतिहास', 'कामांचा इतिहास')}</Link>
+        ) : tab === 'history' ? (
+          <Link className="btn btn-outline" href={`/${locale}/pro/earnings`}><Icon name="Wallet" size={16} /> {t('Earnings', 'कमाई', 'कमाई')}</Link>
+        ) : tab !== 'profile' ? (
           <Link className="btn btn-outline" href={`/${locale}/pro/profile`}><Icon name="UserRound" size={16} /> {t('Edit profile', 'प्रोफ़ाइल बदलें', 'प्रोफाइल संपादित करा')}</Link>
         ) : (
           <Link className="btn btn-outline" href={`/${locale}/professional/application`}><Icon name="ShieldCheck" size={16} /> {t('Skill application', 'कौशल आवेदन', 'कौशल्य अर्ज')}</Link>
@@ -88,6 +94,8 @@ export function ProDashboard({ tab }: { tab: Tab }) {
       {!summary && !error && <Skeleton lines={5} />}
       {summary && tab === 'overview' && <Overview summary={summary} bookings={bookings ?? []} act={act} />}
       {summary && tab === 'jobs' && <Jobs bookings={bookings ?? []} act={act} refresh={load} />}
+      {summary && tab === 'earnings' && <EarningsView />}
+      {summary && tab === 'history' && <JobHistory />}
       {summary && tab === 'profile' && <><Profile summary={summary} onSaved={load} /><AvailabilityEditor /></>}
     </div>
   );
@@ -179,7 +187,18 @@ function Jobs({ bookings, act, refresh }: { bookings: Booking[]; act: Act; refre
                 {b.status === 'Requested' && <p className="fine-print">{t('The full address is shared after you accept.', 'स्वीकार करने के बाद पूरा पता दिखेगा।', 'स्वीकारल्यानंतर पूर्ण पत्ता दिसेल.')}</p>}
                 {b.status === 'Requested' && b.offer?.expiresAt && <p className="fine-print offer-deadline"><Icon name="Timer" size={12} /> {t(`Accept by ${when(b.offer.expiresAt, locale)}. After that the job is offered to someone else.`, `${when(b.offer.expiresAt, locale)} तक स्वीकार करें। उसके बाद काम किसी और को दिया जाएगा।`, `${when(b.offer.expiresAt, locale)} पर्यंत स्वीकारा. त्यानंतर काम दुसऱ्याला दिले जाईल.`)}</p>}
                 <TripCard booking={b} who="professional" />
-                {b.status === 'Accepted' && !b.trip?.stage && <div className="row-actions u-mt-12"><button className="btn btn-outline btn-small" type="button" onClick={() => act(b, 'on-the-way', {}, t('The customer can see that you are on the way.', 'ग्राहक देख सकते हैं कि आप रास्ते में हैं।', 'तुम्ही वाटेत आहात हे ग्राहकाला दिसते.'))}><Icon name="Navigation" size={14} /> {t('On my way', 'मैं रास्ते में हूँ', 'मी वाटेत आहे')}</button></div>}
+                {b.status === 'Accepted' && !b.trip?.stage && <div className="row-actions u-mt-12"><button className="btn btn-outline btn-small" type="button" onClick={async () => {
+                  // Location consent, per booking (FR tracking): sharing is optional; the stages work without it.
+                  const share = await confirm({
+                    title: t('Share your live location with this customer?', 'इस ग्राहक के साथ अपनी लाइव लोकेशन साझा करें?', 'या ग्राहकाशी तुमचे लाइव्ह लोकेशन शेअर करायचे?'),
+                    body: t('Only this customer sees it, only until you tap Arrived. Your phone will ask for permission. Points are deleted after 24 hours. You can stop at any time, and you can go without sharing.', 'केवल यह ग्राहक देखेंगे, केवल “पहुँच गए” दबाने तक। फ़ोन अनुमति माँगेगा। लोकेशन 24 घंटे बाद मिटा दी जाती है। आप कभी भी रोक सकते हैं, या बिना साझा किए जा सकते हैं।', 'फक्त हा ग्राहक पाहतो, फक्त “पोहोचलो” दाबेपर्यंत. फोन परवानगी विचारेल. लोकेशन 24 तासांनी हटवले जाते. तुम्ही कधीही थांबवू शकता, किंवा शेअर न करता जाऊ शकता.'),
+                    confirm: t('Share location', 'लोकेशन साझा करें', 'लोकेशन शेअर करा'),
+                    cancel: t('Go without sharing', 'बिना साझा किए जाएँ', 'शेअर न करता जा'),
+                  });
+                  rememberSharing(b.id, share);
+                  await act(b, 'on-the-way', {}, t('The customer can see that you are on the way.', 'ग्राहक देख सकते हैं कि आप रास्ते में हैं।', 'तुम्ही वाटेत आहात हे ग्राहकाला दिसते.'));
+                }}><Icon name="Navigation" size={14} /> {t('On my way', 'मैं रास्ते में हूँ', 'मी वाटेत आहे')}</button></div>}
+                {b.status === 'Accepted' && b.trip?.stage === 'OnTheWay' && <ShareLocation booking={b} />}
                 {b.status === 'Accepted' && b.trip?.stage === 'OnTheWay' && <div className="row-actions u-mt-12"><button className="btn btn-outline btn-small" type="button" onClick={() => act(b, 'arrived', {}, t('The customer can see that you have arrived.', 'ग्राहक देख सकते हैं कि आप पहुँच गए हैं।', 'तुम्ही पोहोचलात हे ग्राहकाला दिसते.'))}><Icon name="MapPin" size={14} /> {t('Arrived', 'पहुँच गया', 'पोहोचलो')}</button></div>}
                 {b.status === 'Accepted' && (
                   <form className="row-actions u-mt-12" onSubmit={(e) => { e.preventDefault(); void act(b, 'start', { code: codes[b.id] ?? '' }, t('Start code verified. Job in progress.', 'कोड सही है। काम शुरू।', 'कोड बरोबर. काम सुरू.')); }}>

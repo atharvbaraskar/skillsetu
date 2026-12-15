@@ -256,3 +256,26 @@ Commands run from the repository root in Git Bash on the 8 GB laptop. AI command
 - reviewer agreement or review time (no real reviews);
 - the full stack browser suite (only the specs above);
 - the AI Docker image (built in CI).
+
+## Phase E: earnings, job history and live tracking, 16 December 2026 (feat/phase-e-earnings-tracking)
+
+Commands run from the repository root in Git Bash on the 8 GB laptop.
+
+| Check | Command | Result |
+|---|---|---|
+| Types | `NODE_OPTIONS=--max-old-space-size=1536 npm run typecheck` | pass |
+| Lint | `npm run lint` | pass, 0 warnings |
+| Unit (JS) | `npm test` | 9/9 root + 16/16 API |
+| Integration (disposable PostGIS 16, all eleven in one database) | `node node_modules/tsx/dist/cli.mjs --test --test-concurrency=1 services/api/test/*.integration.ts` | 11/11. **tracking**: no point before "On my way"; invalid latitude 400; one point per 4 s (429); another professional and a customer cannot post; only the booking's customer and professional can read the track or stream (other customer, other professional and support get 404); first point on the timeline; simulated travel refused without DEMO_TOOLS; the stream sends simulated points as they arrive and ends at "Arrived"; the simulation stops at arrival; no point accepted or shown after the job starts (a late stream sends `track` then `end`); 24-hour purge keeps a 23-hour point; location jumps (two separate jumps flag with count 2; one accurate spike, 900 m accuracy and simulated points do not; no coordinates in the evidence; account still enabled); earnings by week and month from Closed only (approved and included items only), waiting and disputed separate, commission 0, bad period 400, customer 403; history with the 48-hour review publish rule and the average; rollback deletes the points and keeps the bookings, and re-applying works |
+| Browser (stack) | `npx playwright test -c playwright.stack.config.ts tests/e2e/<spec>` | tracking 1/1: consent dialog; device location from the browser; customer live map with the straight-line estimate, the "Live from the professional's phone" label and OpenStreetMap attribution (tiles stubbed); axe clean at 390 px, no horizontal scroll; "Simulate travel (demo)" reaches the open map labelled simulated; Arrived removes the map and refuses points; Earnings (table view 12 rows, By month), axe clean at 390 and 1366 px; Hindi job history; header fits 1024 px. booking-care 2/2 (consent dialog, then going without sharing); navigation 3/3 |
+| Builds | `npm run build --workspace @skillsetu/api`, web `next build` | pass |
+| Dev database | `scripts/run-api-host.ps1 -Migrate` | 019 applied; 291 bookings and 120 accounts kept |
+
+**Failures found and fixed:**
+- Re-applying the migrations failed after the rollback test. 011 and 017 re-created a status check and a unit check with older lists on every `up`. This bug predates Phase E: any database with a PaymentDue booking could not migrate. Both lists now match the newest.
+- The live map stayed on "Loading". Leaflet attaches layers only to a map with a view, and the redraw read the bounds of an unattached circle. The view is now set at creation, and the bounds are computed from the radius.
+- booking-care then timed out. Every booking card opened its own stream, including cancelled ones; the per-account stream cap (4) answered 429 and the rate limit then blocked `/me`. Streams now open only for a booking that is On the way.
+- A single accurate GPS spike would have counted as two jumps and flagged an honest professional. Back-to-back jumps are now one event.
+- Lint: an object-injection warning (`.at()`) and an unknown rule in a directive.
+
+**Not run in this phase:** the full stack browser suite (only the specs above); real phone GPS on the road; a labelled evaluation of the location-jump rule; the fraud evaluation set (it has no location points, so its figures cannot change).

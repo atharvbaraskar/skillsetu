@@ -22,6 +22,7 @@ export function SiteHeader() {
       ? [
           ['pro', t('Overview', 'अवलोकन', 'आढावा'), 'LayoutDashboard'],
           ['pro/jobs', t('My jobs', 'मेरे काम', 'माझी कामे'), 'ClipboardList'],
+          ['pro/earnings', t('Earnings', 'कमाई', 'कमाई'), 'Wallet'],
           ['pro/profile', t('My profile', 'मेरी प्रोफ़ाइल', 'माझे प्रोफाइल'), 'UserRound'],
         ]
       : [
@@ -29,7 +30,7 @@ export function SiteHeader() {
           ['bookings', t('My bookings', 'मेरी बुकिंग', 'माझी बुकिंग'), 'CalendarDays'],
           ['services', t('Services', 'सेवाएँ', 'सेवा'), 'Wrench'],
         ];
-  const active = (path: string) => rest === path || (path === 'pro' && rest === 'pro');
+  const active = (path: string) => rest === path || (path === 'pro/earnings' && rest === 'pro/history');
   async function signOut() {
     const sure = await confirm({
       title: t('Sign out?', 'साइन आउट करें?', 'साइन आउट करायचे?'),
@@ -122,7 +123,7 @@ function TabBar() {
       ? [
           ['pro', t('Today', 'आज', 'आज'), 'LayoutDashboard', []],
           ['pro/jobs', t('Jobs', 'काम', 'कामे'), 'ClipboardList', []],
-          help,
+          ['pro/earnings', t('Earnings', 'कमाई', 'कमाई'), 'Wallet', ['pro/history']],
           ['pro/profile', t('Account', 'खाता', 'खाते'), 'UserRound', []],
         ]
       : [

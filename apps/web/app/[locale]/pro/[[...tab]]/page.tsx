@@ -2,8 +2,8 @@ import {notFound} from 'next/navigation';
 import {ProDashboard} from '../../../pro-page';
 export const metadata={title:'Professional workspace | SkillSetu',robots:{index:false,follow:false}};
 export const dynamicParams=false;
-const tabs=['overview','jobs','profile'] as const;
-export function generateStaticParams(){return [{tab:[]},{tab:['jobs']},{tab:['profile']}];}
+const tabs=['overview','jobs','earnings','history','profile'] as const;
+export function generateStaticParams(){return [{tab:[]},{tab:['jobs']},{tab:['earnings']},{tab:['history']},{tab:['profile']}];}
 export default async function Page({params}:{params:Promise<{tab?:string[]}>}){
   const {tab}=await params;
   const current=(tab?.[0] ?? 'overview') as typeof tabs[number];
