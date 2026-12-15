@@ -3,6 +3,9 @@
     python -m app.evaluate_video --set tune
     python -m app.evaluate_video --set blind      # run once, after tuning is finished
     python -m app.evaluate_video --set tune --thresholds '{"shake_px": 7}'
+    python -m app.evaluate_video --set consented  # real clips: data/synthetic_videos_consented.jsonl
+                                                  # (same fields; "ranges" optional) and the files in
+                                                  # data/synthetic_videos/consented/ (git-ignored)
 
 Measures label agreement with the generation ground truth, agreement on each machine-checkable
 rubric item, abstention ("Insufficient quality"), temporal overlap of the reported problem and
@@ -58,13 +61,14 @@ def run(name: str, thresholds: dict | None = None) -> dict:
         seg = out['segments']
         unusable = [[s['start'], s['end']] for s in seg if s['kind'] in ('dark', 'bright', 'blur', 'no_detail')]
         activity = [[s['start'], s['end']] for s in seg if s['kind'] == 'activity']
+        truth_ranges = r.get('ranges') or {}
         results.append({
             'id': r['id'], 'archetype': r['archetype'], 'expected': r['expected_label'], 'label': out['label'],
             'checks': {c['id']: c['status'] == 'met' for c in out['checks']}, 'truth': r['checks'],
             'quality': out['quality'], 'reasons': [x['code'] for x in out['reasons']], 'latencyMs': out['latencyMs'],
-            'seconds': r['seconds'], 'duplicate_of': r['duplicate_of'],
-            'unusable': overlap(unusable, r['ranges']['unusable'], r['seconds']) if r['ranges']['unusable'] else None,
-            'activity': overlap(activity, r['ranges']['activity'], r['seconds']) if r['ranges']['activity'] else None,
+            'seconds': r['seconds'], 'duplicate_of': r.get('duplicate_of'),
+            'unusable': overlap(unusable, truth_ranges['unusable'], r['seconds']) if truth_ranges.get('unusable') else None,
+            'activity': overlap(activity, truth_ranges['activity'], r['seconds']) if truth_ranges.get('activity') else None,
             'signature': decode_signature(out['signature']['data']),
         })
     labels = {x: {y: 0 for y in LABELS} for x in LABELS}
@@ -96,7 +100,7 @@ def run(name: str, thresholds: dict | None = None) -> dict:
     clean_expected = [x for x in results if x['expected'] == 'No obvious anomaly']
     latencies = sorted(x['latencyMs'] for x in results)
     summary = {
-        'set': name, 'method': METHOD_VERSION, 'clips': len(results), 'synthetic': True,
+        'set': name, 'method': METHOD_VERSION, 'clips': len(results), 'synthetic': all(r.get('synthetic', False) for r in rows),
         'labelAccuracy': round(correct / len(results), 3),
         'labelConfusion': labels,
         'problemClipsFlagged': f'{sum(1 for x in flagged_expected if x["label"] != "No obvious anomaly")}/{len(flagged_expected)}',
@@ -123,12 +127,14 @@ def run(name: str, thresholds: dict | None = None) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument('--set', choices=('tune', 'blind', 'tune2', 'blind2'), required=True)
+    parser.add_argument('--set', required=True, help='tune, tune2, blind, blind2, consented or another manifest name')
     parser.add_argument('--thresholds', default=None)
     parser.add_argument('--verbose', action='store_true')
     args = parser.parse_args()
+    if not args.set.replace('_', '').isalnum() or not (DATA / f'synthetic_videos_{args.set}.jsonl').exists():
+        raise SystemExit(f'No manifest data/synthetic_videos_{args.set}.jsonl')
     summary = run(args.set, json.loads(args.thresholds) if args.thresholds else None)
-    if args.set in ('blind', 'blind2') and not args.thresholds:
+    if (args.set.startswith('blind') or args.set == 'consented') and not args.thresholds:
         (DATA / f'synthetic_videos_{args.set}-results.json').write_text(json.dumps(summary, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(summary if args.verbose else {k: v for k, v in summary.items() if k != 'thresholds'}, indent=2))
 
