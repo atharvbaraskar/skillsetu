@@ -219,3 +219,40 @@ Commands run from the repository root in Git Bash on the 8 GB laptop.
 - ESLint object-injection warnings in fraud.ts were replaced with Map and entries code.
 
 **Not run in this phase:** the full stack browser suite (only the specs above); real-world validation of either AI-04 or AI-05.
+
+## Phase D: AI-02 skill-video review assistant, 16 December 2026 (feat/phase-d-video)
+
+Commands run from the repository root in Git Bash on the 8 GB laptop. AI commands run from `services/ai` with its venv.
+
+| Check | Command | Result |
+|---|---|---|
+| AI lint and security lint | `python -m ruff check app tests` and `python -m ruff check --select S app ../../scripts` | pass (after fixes below) |
+| AI unit | `python -m unittest discover -s tests` | 53/53 (adds 12 video tests on generated textured clips: clear demo is "No obvious anomaly", skill never judged, dark is insufficient, short and idle need inspection, still picture flagged, non-video refused, cropped copy matches while another bench does not, bad signature refused, endpoint 413/422 paths, `/v1/models` lists AI-02) |
+| AI-02 evaluation | `python -m app.evaluate_video --set tune`, `--set tune2`, `--set blind` (once, video-v1), `--set blind2` (once, video-v2) | tune 29/29, tune2 27/27, blind v1 34/36 with copies 1/3, **blind v2 37/37 with copies 4/4 and 0/662 false pairs**. Median 662 ms per clip on blind v2. See model-cards/AI-02.md |
+| Types | `NODE_OPTIONS=--max-old-space-size=1536 npm run typecheck` | pass |
+| Lint | `npm run lint` | pass, 0 warnings |
+| Unit (JS) | `npm test` | 9/9 root + 16/16 API |
+| Integration (disposable PostGIS 16, all ten in one database) | `node node_modules/tsx/dist/cli.mjs --test --test-concurrency=1 services/api/test/*.integration.ts` | 10/10. **video**: queued video analysed with a fake AI; finding advisory with method version; signature sealed (not plaintext); a second account's copy is flagged "Suspicious anomaly" and raises one `duplicate_video` signal; the same owner's re-upload is not compared; an unreadable video is an abstention; applicant, other professional and finance 403, unknown evidence 404; rubric validation (missing, extra, invalid marks, short note, wrong finding: 400); a saved review keeps every earlier review; agreement counts; case status unchanged; preserving rollback of 018 |
+| Browser (stack, seeded V0001–V0003) | `npx playwright test -c playwright.stack.config.ts tests/e2e/video-review.spec.ts` | 1/1: V0003 is "Suspicious: check first"; finding reads "advisory, does not judge skill"; duplicate section and "Trade compatibility: not assessed" shown; the video loads; clicking a moment seeks to it; rubric needs every item; review saved with toast; axe clean at 1366 and 390 px; no horizontal scroll at 390 px |
+| Regression | `npx playwright test -c playwright.stack.config.ts tests/e2e/fraud.spec.ts` | 1/1 |
+| Builds | `npm run build --workspace @skillsetu/admin`, `--workspace @skillsetu/api`, web `next build` | pass; tips found in the built web bundle in en/hi/mr |
+| Dev database | `scripts/run-api-host.ps1 -Migrate -SeedVideo` | 018 applied, existing data kept. Worker results: V0001 No obvious anomaly, V0002 Needs manual inspection (work area clear 65 %), V0003 Suspicious anomaly (duplicate of V0001, 38 % of keyframes) with an open `duplicate_video` signal. Two older 1,330-byte fixture "videos" were recorded as Insufficient quality |
+
+**Failures found and fixed:**
+- The first duplicate signature (frame difference hashes) missed cropped copies and matched look-alike benches. It was replaced by still-scene ORB keyframes.
+- ORB then matched the drawn hand shared by every clip, so moving parts are masked.
+- Camera shake was over-counted on featureless frames.
+- An idle clip was flagged as a loop on blind v1. The fix was made on tune2 only, and a fresh blind v2 was run (protocol in BLIND_SET.md).
+- The generator ran out of memory three times: good-clip frames now spill to memory-mapped files, and the tuning set was regenerated and confirmed byte-identical.
+- NumPy booleans were not JSON-serialisable.
+- The host-run API could not reach `storage:9000`, so every evidence job failed: added `EVIDENCE_ENDPOINT`.
+- axe flagged small timeline buttons: the timeline is now a labelled picture, and the moments list is the control.
+- The review modal was too narrow: added an extra-wide size.
+- Evidence rows overflowed at 390 px. This bug predates the phase (shared CSS); they now wrap.
+- ruff RUF046, PLR0124, I001 and S311. The S311 failure in `make_synthetic_ids.py` predates this phase; the seeded RNG is marked deliberate.
+
+**Not run in this phase:**
+- consented real clips (none exist);
+- reviewer agreement or review time (no real reviews);
+- the full stack browser suite (only the specs above);
+- the AI Docker image (built in CI).

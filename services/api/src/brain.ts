@@ -103,3 +103,57 @@ export function documentClient(origin: string, timeoutMs = 30000): DocumentAnaly
 }
 // The AI service refused the file itself (not an image it can read): retrying will not help.
 export class DocumentRejected extends Error {}
+
+// AI-02 skill-video review. Advisory only: says whether the recording is usable evidence and
+// where to look; it never judges skill. The reviewer marks the rubric and the case is decided by a person.
+const clock = z.number().nonnegative().max(100000);
+const videoResult = z.object({
+  label: documentLabel,
+  reasons: z.array(z.object({ code: z.string().regex(/^[a-z_]{2,40}$/), text: z.string().max(300), level: z.enum(['strong', 'moderate', 'info']) })).max(20),
+  quality: z.object({ score: z.number().int().min(0).max(100), usableShare: z.number(), steadyShare: z.number(), activityShare: z.number(), stillShare: z.number(), repeatShare: z.number() }),
+  media: z.object({ durationS: clock, analysedS: clock, width: z.number().int().nonnegative(), height: z.number().int().nonnegative(), fps: z.number().nonnegative(), samples: z.number().int().nonnegative() }),
+  segments: z.array(z.object({ start: clock, end: clock, kind: z.enum(['dark', 'bright', 'blur', 'no_detail', 'still', 'camera_moving', 'activity', 'no_activity']) })).max(120),
+  moments: z.array(z.object({ start: clock, end: clock, kind: z.enum(['check', 'warning', 'activity', 'result']), text: z.string().max(200) })).max(8),
+  checks: z.array(z.object({ id: z.enum(['duration', 'visible', 'steady', 'continuous', 'activity']), status: z.enum(['met', 'not_met']), evidence: z.string().max(120) })).length(5),
+  trade: z.object({ assessed: z.literal(false), reason: z.string().max(300) }),
+  signature: z.object({ version: z.string().regex(/^[a-z0-9-]{1,20}$/), frames: z.number().int().min(0).max(8), data: z.string().max(24000) }),
+  methodVersion: z.string().max(40),
+  advisory: z.literal(true),
+  latencyMs: z.number().nonnegative(),
+});
+export type VideoResult = z.infer<typeof videoResult>;
+const videoCompareResult = z.object({
+  matches: z.array(z.object({ id: z.string().max(64), overlap: z.number().min(0).max(1) })).max(200),
+  limit: z.number(),
+  advisory: z.literal(true),
+});
+export interface VideoAnalyzer {
+  analyze(bytes: Buffer): Promise<VideoResult>;
+  compare(signature: string, candidates: { id: string; data: string }[]): Promise<{ matches: { id: string; overlap: number }[]; limit: number }>;
+}
+// Throws on failure so the job is retried; never falls back to a made-up result.
+export function videoClient(origin: string, timeoutMs = 120000): VideoAnalyzer {
+  return {
+    async analyze(bytes) {
+      const response = await fetch(origin + '/v1/videos/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/octet-stream' },
+        body: new Uint8Array(bytes),
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (response.status === 422 || response.status === 413) throw new DocumentRejected('ai_' + response.status);
+      if (!response.ok) throw Error('ai_status_' + response.status);
+      return videoResult.parse(await response.json());
+    },
+    async compare(signature, candidates) {
+      const response = await fetch(origin + '/v1/videos/compare', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ version: 'vid-sig-1', data: signature, candidates }),
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (!response.ok) throw Error('ai_status_' + response.status);
+      return videoCompareResult.parse(await response.json());
+    },
+  };
+}

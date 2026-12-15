@@ -66,9 +66,9 @@ export function scan(bytes: Buffer): Promise<'clean' | 'infected'> {
     });
   });
 }
-export function evidenceStore(key: Buffer, password: string): EvidenceStore {
+export function evidenceStore(key: Buffer, password: string, endpoint = 'http://storage:9000'): EvidenceStore {
   const s3 = new S3Client({
-    endpoint: 'http://storage:9000',
+    endpoint,
     region: 'us-east-1',
     forcePathStyle: true,
     credentials: {

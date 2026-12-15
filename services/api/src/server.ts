@@ -6,7 +6,7 @@ import { tick } from './dispatch.ts';
 import { settle } from './policies.ts';
 import { defaultLimits, identity } from './identity.ts';
 import { localDelivery, peekLocalMailbox, routedDelivery, smtpDelivery } from './provider.ts';
-import { brainClient, documentClient } from './brain.ts';
+import { brainClient, documentClient, videoClient } from './brain.ts';
 import { analysisTick } from './analysis.ts';
 import { refreshDueTrust } from './trust.ts';
 import { fraudTick } from './fraud.ts';
@@ -17,6 +17,8 @@ const env = z
     HOST: z.enum(['127.0.0.1', '0.0.0.0']).default('127.0.0.1'),
     EVIDENCE_KEY: z.string().regex(/^[0-9a-f]{64}$/),
     EVIDENCE_STORE_PASSWORD: z.string().min(32),
+    // Private object storage. Compose reaches it as storage:9000; an API run on the host uses the published 127.0.0.1 port.
+    EVIDENCE_ENDPOINT: z.url().default('http://storage:9000'),
     AUTH_KEY: z.string().regex(/^[0-9a-f]{64}$/),
     WEB_ORIGIN: z.url(),
     STAFF_ORIGIN: z.url(),
@@ -58,7 +60,7 @@ pool.on('error', () =>
   console.error(JSON.stringify({ event: 'database_connection_error' })),
 );
 const evidenceKey = Buffer.from(c.EVIDENCE_KEY, 'hex');
-const evidence = evidenceStore(evidenceKey, c.EVIDENCE_STORE_PASSWORD);
+const evidence = evidenceStore(evidenceKey, c.EVIDENCE_STORE_PASSWORD, c.EVIDENCE_ENDPOINT);
 const auth = await identity({
   pool,
   key: Buffer.from(c.AUTH_KEY, 'hex'),
@@ -110,14 +112,16 @@ const dispatcher = setInterval(async () => {
   }
 }, 30000);
 dispatcher.unref();
-// AI-01 document screening (advisory): retries with back-off, 30 s timeout per call.
+// AI-01 document screening and AI-02 video review (advisory): retries with back-off,
+// 30 s timeout per document call and 120 s per video call.
 const documents = documentClient(c.AI_ORIGIN);
+const videos = videoClient(c.AI_ORIGIN);
 let analysing = false;
 const analyser = setInterval(async () => {
   if (analysing) return;
   analysing = true;
   try {
-    const counts = await analysisTick(pool, evidence, documents, evidenceKey);
+    const counts = await analysisTick(pool, evidence, documents, evidenceKey, 5, videos);
     if (counts.completed || counts.retry || counts.failed) console.info(JSON.stringify({ event: 'document_analysis_tick', ...counts }));
   } catch {
     console.error(JSON.stringify({ event: 'document_analysis_failed' }));
