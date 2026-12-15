@@ -5,6 +5,7 @@ import { EmptyState, ErrorState, Icon, Skeleton, StatCard, StatusBadge, useConfi
 import { errorText, rupees } from '@skillsetu/ui/api';
 import { statusText, when } from '@skillsetu/ui/format';
 import { useSession } from './session';
+import { TrustPanel } from './trust-view';
 import { GetHelpButton } from './help-centre';
 import { BillTable, BookingMeta, Timeline, type Booking } from './booking-parts';
 import { ReportModal, TripCard } from './booking-care';
@@ -116,8 +117,9 @@ function Overview({ summary, bookings, act }: { summary: Summary; bookings: Book
         <StatCard icon="ClipboardList" label={t('New requests', 'नए अनुरोध', 'नवीन विनंत्या')} value={summary.stats.requested} note={t('Waiting for your response', 'आपके जवाब की प्रतीक्षा', 'तुमच्या उत्तराची प्रतीक्षा')} />
         <StatCard icon="Clock3" label={t('Active jobs', 'चालू काम', 'चालू कामे')} value={summary.stats.active} note={t('Accepted or in progress', 'स्वीकृत या जारी', 'स्वीकारलेली किंवा सुरू')} />
         <StatCard icon="Wallet" label={t('Earned', 'कमाई', 'कमाई')} value={rupees(summary.stats.earned)} note={t(`${summary.stats.done} jobs completed`, `${summary.stats.done} काम पूरे`, `${summary.stats.done} कामे पूर्ण`)} />
-        <StatCard icon="Star" label={t('Trust rating', 'भरोसा रेटिंग', 'विश्वास रेटिंग')} value={summary.trust.isNew ? t('New', 'नया', 'नवीन') : summary.trust.value.toFixed(1)} note={summary.trust.isNew ? t('Starts neutral until real reviews arrive', 'असली समीक्षाओं तक तटस्थ', 'खरे अभिप्राय येईपर्यंत तटस्थ') : summary.trust.label} />
+        <StatCard icon="Star" label={t('Customer rating', 'ग्राहक रेटिंग', 'ग्राहक रेटिंग')} value={summary.trust.isNew ? t('New', 'नया', 'नवीन') : summary.trust.value.toFixed(1)} note={summary.trust.isNew ? t('Starts neutral until real reviews arrive', 'असली समीक्षाओं तक तटस्थ', 'खरे अभिप्राय येईपर्यंत तटस्थ') : summary.trust.label} />
       </div>
+      <TrustPanel />
       <div className="panel-heading"><h2>{t('Recent job requests', 'हाल के अनुरोध', 'अलीकडील विनंत्या')}</h2><Link className="text-button" href={`/${locale}/pro/jobs`}>{t('View all', 'सभी देखें', 'सर्व पहा')} <Icon name="ArrowRight" size={15} /></Link></div>
       <div className="booking-list compact">
         {bookings.slice(0, 4).map((b) => (
@@ -325,7 +327,7 @@ function Profile({ summary, onSaved }: { summary: Summary; onSaved: () => Promis
         </div>
         <div className="verification-panel soft">
           <Icon name="Star" size={25} />
-          <h3>{t('Your trust score', 'आपका भरोसा अंक', 'तुमचे विश्वास गुण')}</h3>
+          <h3>{t('Your customer rating', 'आपकी ग्राहक रेटिंग', 'तुमचे ग्राहक रेटिंग')}</h3>
           <strong className="trust-score">{summary.trust.value.toFixed(1)} <small>/ 5.0</small></strong>
           <p>{summary.trust.isNew ? t('You start at a neutral 3.5 until genuine customer reviews arrive, so being new never counts against you.', 'असली समीक्षाओं तक आप तटस्थ 3.5 से शुरू करते हैं।', 'खरे अभिप्राय येईपर्यंत तुम्ही तटस्थ 3.5 पासून सुरू करता.') : t(`Based on ${summary.trust.label}, blended with a neutral starting point.`, `${summary.trust.label} पर आधारित।`, `${summary.trust.label} वर आधारित.`)}</p>
         </div>

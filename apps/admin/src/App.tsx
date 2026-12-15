@@ -200,14 +200,16 @@ function Bookings({ api, role }: { api: Api; role: string }) {
   }, [load]);
   const [resolving, setResolving] = useState<StaffBooking | null>(null);
   const [reason, setReason] = useState('');
+  const [outcome, setOutcome] = useState<'' | 'customer' | 'professional' | 'shared'>('');
   async function resolve(e: FormEvent) {
     e.preventDefault();
     if (!resolving) return;
     try {
-      await api(`/market/staff/bookings/${resolving.id}/resolve`, { body: { reason } });
+      await api(`/market/staff/bookings/${resolving.id}/resolve`, { body: outcome ? { reason, outcome } : { reason } });
       toast('Dispute resolved and recorded.');
       setResolving(null);
       setReason('');
+      setOutcome('');
       void load();
     } catch (err) {
       toast(errorText(err));
@@ -240,6 +242,15 @@ function Bookings({ api, role }: { api: Api; role: string }) {
         <Modal title="Resolve dispute" kicker={resolving.ref} icon="Scale" onClose={() => setResolving(null)}>
           <p>Customer’s complaint: “{resolving.events.at(-1)?.note ?? 'not recorded'}”. Record the outcome; it is kept in the booking history.</p>
           <form className="modal-form" onSubmit={resolve}>
+            <label>Decision
+              <select value={outcome} onChange={(e) => setOutcome(e.target.value as typeof outcome)} required>
+                <option value="" disabled>Choose whose side the decision takes</option>
+                <option value="customer">Customer’s complaint upheld</option>
+                <option value="professional">Professional’s work stands</option>
+                <option value="shared">Shared or no fault</option>
+              </select>
+            </label>
+            <p className="fine-print">Only “Customer’s complaint upheld” lowers the professional’s trust score (the dispute part of trust-v1). Nothing is suspended automatically.</p>
             <label>Resolution<textarea rows={4} value={reason} onChange={(e) => setReason(e.target.value)} minLength={5} maxLength={500} required /></label>
             <button className="btn btn-primary btn-full" type="submit">Record resolution</button>
           </form>

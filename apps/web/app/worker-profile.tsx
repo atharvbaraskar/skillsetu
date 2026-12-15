@@ -20,7 +20,7 @@ interface Profile {
   visitFeePaise: number;
   available: boolean;
   jobsDone: number;
-  trust: { value: number; label: string; isNew: boolean };
+  trust: { value: number; label: string; isNew: boolean; score: number | null };
   reviews: { rating: number; comment: string; trade: string; at: string }[];
 }
 
@@ -88,6 +88,11 @@ export function WorkerProfile({ id, tradeNames }: { id: string; tradeNames: Reco
             <span>{profile.trust.isNew ? <span className="new-badge">{t('New professional', 'नया पेशेवर', 'नवीन व्यावसायिक')}</span> : <><Stars value={profile.trust.value} /> {profile.trust.label}</>}</span>
             <span><Icon name="MapPin" size={14} /> {profile.localityName ?? 'Pune'} · {t(`serves within ${profile.radiusKm} km`, `${profile.radiusKm} किमी तक सेवा`, `${profile.radiusKm} किमीपर्यंत सेवा`)}</span>
             <span><Icon name="BriefcaseBusiness" size={14} /> {profile.jobsDone} {t('jobs done', 'काम पूरे', 'कामे पूर्ण')}</span>
+            {profile.trust.score !== null && (
+              <Link className="trust-chip" href={`/${locale}/professionals/${profile.id}/trust`}>
+                <Icon name="ShieldCheck" size={14} /> {t(`Trust score ${Math.round(profile.trust.score)}/100`, `भरोसा अंक ${Math.round(profile.trust.score)}/100`, `विश्वास गुण ${Math.round(profile.trust.score)}/100`)}
+              </Link>
+            )}
             <span className={`availability ${profile.available ? 'online' : 'offline'}`}><i />{profile.available ? t('Taking jobs', 'काम ले रहे हैं', 'कामे घेत आहेत') : t('Not taking jobs now', 'अभी काम नहीं ले रहे', 'सध्या कामे घेत नाहीत')}</span>
           </div>
         </div>

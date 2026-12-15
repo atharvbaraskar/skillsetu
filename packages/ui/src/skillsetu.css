@@ -456,3 +456,12 @@ a.btn{text-decoration:none}
 .area-heading{font-family:Manrope,sans-serif;font-size:18px;margin:26px 0 12px}
 .area-icon{width:58px;height:58px}
 .related-links .chip{min-height:44px;display:inline-flex;align-items:center}
+/* trust-v1 (AI-05) */
+.trust-hero{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:18px 0}.trust-hero h1{font-family:Manrope,sans-serif;font-size:clamp(26px,4vw,36px);letter-spacing:-1px;margin:8px 0 6px}.trust-hero.compact{margin:6px 0 14px}.trust-hero p{margin:4px 0 10px}
+.trust-ring{position:relative;width:96px;height:96px;flex-shrink:0;display:grid;place-items:center}.trust-ring svg{position:absolute;inset:0}.trust-ring strong{font-family:Manrope,sans-serif;font-size:28px;color:var(--ink)}
+.trust-ring-track{fill:none;stroke:#e4ece4;stroke-width:8}.trust-ring-value{fill:none;stroke:var(--teal);stroke-width:8;stroke-linecap:round}
+.trust-factors{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:12px}.trust-factor-head{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#3f544d}.trust-factor-head strong{font-family:Manrope,sans-serif;white-space:nowrap}.trust-factor-head small{color:#647069;font-weight:500}
+.trust-bar{height:8px;border-radius:6px;background:#e9efe7;margin-top:6px;overflow:hidden}.trust-bar span{display:block;height:100%;background:var(--teal);border-radius:6px}
+.trust-history{margin:6px 0 10px}.trust-history svg{width:100%;max-width:420px;height:auto;display:block}.trust-history-line{fill:none;stroke:var(--teal);stroke-width:2}.trust-history-dot{fill:#fff;stroke:var(--teal);stroke-width:2}
+.trust-changes{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.trust-changes li{font-size:11px;border-radius:20px;padding:5px 9px;background:#f0f2ed}.trust-changes li.up{background:#e4f2e9;color:#24714e}.trust-changes li.down{background:#fae9e7;color:#96443d}
+.trust-chip{display:inline-flex;align-items:center;gap:5px;color:var(--teal-dark);font-weight:700;min-height:44px}.trust-facts dd{margin-bottom:8px}.trust-panel{margin-bottom:24px}.trust-panel h3{font-family:Manrope,sans-serif;font-size:14px;margin:16px 0 6px}
