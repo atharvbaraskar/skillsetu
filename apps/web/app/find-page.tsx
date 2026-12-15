@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { EmptyState, Icon, Skeleton } from '@skillsetu/ui/kit';
 import { errorText, rupees } from '@skillsetu/ui/api';
 import { useSession } from './session';
+import { MicButton } from './voice-input';
 import { BookingModal } from './booking-modal';
 import { iconFor } from '../content/trade-icons';
 import { trades as tradeContent, localized } from '../content/catalog';
@@ -178,7 +179,7 @@ export function FindPage() {
               'काय बिघडले ते स्वतःच्या शब्दांत लिहा. स्किलसेतू सेवा सुचवते आणि परीक्षकाने खात्री केलेल्या व्यावसायिकांची क्रमवारी लावते.',
             )}
           </p>
-          <form className="find-form" onSubmit={submit}>
+          <form className="find-form has-mic" onSubmit={submit}>
             <textarea
               value={text}
               onChange={(e) => setText(e.target.value)}
@@ -188,6 +189,7 @@ export function FindPage() {
               aria-label={t('Describe your problem', 'अपनी समस्या लिखें', 'तुमची समस्या लिहा')}
               placeholder={t('e.g. My split AC is running but not cooling', 'जैसे, एसी ठंडा नहीं कर रहा', 'उदा. एसी थंड हवा देत नाही')}
             />
+            <MicButton value={text} onChange={setText} maxLength={600} />
             <button className="btn btn-primary" type="submit" disabled={busy !== null}>
               {busy === 'interpret' ? t('Understanding…', 'समझ रहे हैं…', 'समजून घेत आहे…') : t('Find help', 'मदद खोजें', 'मदत शोधा')} <Icon name="Sparkles" size={16} />
             </button>

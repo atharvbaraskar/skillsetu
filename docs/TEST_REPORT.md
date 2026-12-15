@@ -279,3 +279,32 @@ Commands run from the repository root in Git Bash on the 8 GB laptop.
 - Lint: an object-injection warning (`.at()`) and an unknown rule in a directive.
 
 **Not run in this phase:** the full stack browser suite (only the specs above); real phone GPS on the road; a labelled evaluation of the location-jump rule; the fraud evaluation set (it has no location points, so its figures cannot change).
+
+## Phase F: voice input, booking chat and help assistant, 16 December 2026 (feat/phase-f-voice-chat)
+
+Commands run from the repository root in Git Bash on the 8 GB laptop.
+
+| Check | Command | Result |
+|---|---|---|
+| Types | `NODE_OPTIONS=--max-old-space-size=1536 npm run typecheck` | pass |
+| Lint | `npm run lint` | pass, 0 warnings |
+| Unit (JS) | `npm test` | 9/9 root + 19/19 API (new `chat-help.test.ts`: 10 masked and 5 kept contact cases; 22 help questions route to the intended topic, refusal or safety answer; rewording accepted or rejected on 8 cases) |
+| Unit (AI) | `cd services/ai && .venv/Scripts/python.exe -m unittest discover -s tests` | 58/58 (new `test_help.py`: endpoint off without a model, input validation, a faithful rewording kept, changed numbers, short, long and empty replies rejected, unreachable model) |
+| AI lint | `ruff check app tests`, `ruff check --select S app ../../scripts`, `compileall -q app` | pass |
+| Integration (disposable PostGIS 16, all twelve in one database) | `node node_modules/tsx/dist/cli.mjs --test --test-concurrency=1 services/api/test/*.integration.ts` | 12/12. **chat**: a Requested booking has no chat (`chat_closed`); outsiders 404 and staff 403 on the party routes; blank and over-1,000-character messages 400; phone, e-mail and UPI ID masked in the stored row (checked directly in the database); unread count, then read; `after` returns only newer messages; partner shown by first name to the professional; rate limit at a lowered setting (429); support refused before a dispute (`chat_private`), allowed during it, verifier 403; two reads, two log rows, one timeline event; both sides can write during a dispute; Closed is read-only; a reassigned job hides the earlier conversation from both the old and the new professional; **help assistant** signed out in three languages, live setting number filled, medical and legal refusals, gas leak gets safety, nonsense gets the fallback; rewording used only when faithful and never asked for safety or refusals; rollback keeps every message and access row, and re-applying works |
+| Browser (stack) | `npx playwright test -c playwright.stack.config.ts tests/e2e/chat-help.spec.ts` | 2/2. No Messages button before acceptance; customer's phone number shown as "[phone hidden]" with the toast; axe clean at 390 px, no horizontal scroll; the professional sees "Messages, 1 unread", replies with Enter, and the customer's open chat shows the reply by polling; Hindi labels and axe clean; after start, completion and a dispute, staff confirm, read all three messages, the customer's history shows "Support read the chat for the dispute", and the synthetic dispute is resolved. Microphone with a stubbed recogniser on the Marathi Find page fills the box and uses `mr-IN`; a browser without the API shows the polite note; help assistant chips, a medical refusal, a UPI answer, axe clean at 390 px, and a Hindi gas question gets "पहले सुरक्षा" and 112 |
+| Regression (stack) | same, with `find-ai`, `help`, `booking-flow`, `navigation`, `booking-care`, `tracking` | 6/6, 7/7 and 3/3 |
+| Builds | `npm run build --workspace @skillsetu/api`, web `next build`, admin `vite build` | pass |
+| Dev database | `scripts/run-api-host.ps1 -Migrate` | 020 applied; 291 bookings and 120 accounts kept |
+
+**Failures found and fixed:**
+- The UPI pattern missed an ID followed by a full stop ("asha@okaxis.").
+- Lint flagged the e-mail and phone patterns (nested repetition) and three object lookups. The patterns were rewritten without nesting (an e-mail's trailing full stop is put back); the lookups now use `.at()` and a Map.
+- The integration test first moved a booking straight to Disputed, which the transition trigger rightly refused.
+- axe flagged `listitem`: a list given `role="log"` loses its list semantics. The chat and assistant logs are now `div` containers.
+
+**Not run in this phase:**
+- real speech recognition on a phone (the test machine has no microphone; the recogniser is stubbed);
+- rewording with a real Ollama model (not installed);
+- the full stack browser suite (only the specs above);
+- the AI Docker image (built in CI).

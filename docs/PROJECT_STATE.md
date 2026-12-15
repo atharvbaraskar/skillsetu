@@ -1,5 +1,19 @@
 # SkillSetu 2.0 project state
 
+## 16 December 2026: Phase F, voice input, booking chat and help assistant (feat/phase-f-voice-chat)
+
+| Area | State |
+|---|---|
+| Voice input (AI-03 pathway) | A 44 px microphone on the Find problem box, the booking "Describe the problem" box and the help assistant. It uses the browser's own Web Speech API in the page language (`en-IN`, `hi-IN`, `mr-IN`) and types what it hears into the box, which the person can edit before sending. SkillSetu never receives or uploads audio. The note says so, and also that the browser's own speech service does the conversion. Browsers without the API (for example Firefox) get a polite note when the microphone is tapped and typing works as before; blocked permission, no speech and an unsupported language each have their own message. No recognition accuracy is claimed: the recogniser is the browser's, not ours. |
+| Booking chat | Migration 020: `booking_messages`, `chat_reads`, `chat_access_log` and the setting `chat_messages_per_minute` (10). The chat opens at acceptance; text only, at most 1,000 characters. Sending is allowed while Accepted, In progress, Completed, Payment due or Disputed; after that it is read-only. Phone numbers (10 or more digits, Latin or Devanagari, with spaces, dashes, dots or brackets), e-mail addresses and UPI IDs are replaced by "[phone hidden]" and similar **before storage**, so the original is never kept. Each person is limited to 10 messages a minute. Only the booking's customer and its current professional can read it; if the job passes to another professional, that professional starts a fresh conversation and the earlier one loses access. Professionals see only the customer's first name. The web app checks every 10 s while the chat is open and shows unread badges on booking and job cards. |
+| Staff access | Support and super admin can read a chat only while the booking is **Disputed** (otherwise 403 `chat_private`). The console asks for confirmation, logs every read in `chat_access_log`, and the first read by each person adds "Support read the chat for the dispute" to the booking history both sides see. |
+| Translation | Not offered: the chat shows "Translation coming soon". No free, offline model covering en ↔ hi and en ↔ mr fits this machine (Argos has no Marathi; IndicTrans2 needs 1–2 GB more than the 1.7 GB free; Ollama is not installed and its Marathi quality is unmeasured). Nothing is sent to an external service. See docs/TRANSLATION_FEASIBILITY.md. |
+| Help assistant | On the Help centre: a rule-based FAQ (`help-faq-v1`) in en/hi/mr with 10 topics (booking, start code, payment, cancelling, disputes, verification, safety and SOS, messages, working with SkillSetu, talking to a person) and topic chips. Each answer links to the right page, and live setting numbers are filled in. Medical and legal questions get a fixed refusal (112/108 for injuries; a qualified lawyer for legal questions). Danger words (gas, fire, shock, sparking) always get the safety answer first. Works signed out; questions are not stored. Optional `HELP_REPHRASE=on` lets the local Ollama model reword a FAQ answer. The API keeps a rewording only if it keeps exactly the same numbers, adds no links, stays within 0.5–1.6× the length, stays in the page's script and adds no medical or legal words; it is labelled "Reworded by a local AI model". Safety, refusal and fallback answers are never reworded. Off by default and untested against a real model (Ollama not installed). |
+| Dev database | Migration 020 applied (291 bookings and 120 accounts kept). |
+| Open | Contact masking is best effort: numbers written in words ("nine eight seven…") or split by letters are not caught. A long run of digits separated by spaces (for example a date followed by a time) can be over-masked. The chat polls; Phase E's in-process event hub could push messages later. Translation waits for a machine with more memory (a Phase J decision). Booking history event names are shown in English on every page language; this predates Phase F and is listed for Phase I. Before/after photos were not part of the Phase F work order and remain open. |
+
+Next phase: G (Razorpay test mode, PDF receipts and payouts). It needs Razorpay **test** keys in `.env`.
+
 ## 16 December 2026: Phase E, earnings, job history and live tracking (feat/phase-e-earnings-tracking)
 
 | Area | State |
@@ -13,7 +27,7 @@
 | Dev database | Migration 019 applied (291 bookings and 120 accounts kept). The location points from test runs are purged within 24 hours. |
 | Open | Sharing works only while the professional's page is open (a web app has no background location; a native app or PWA background sync is future work). Events are in-process, so more than one API process needs LISTEN/NOTIFY. OpenStreetMap's public tiles suit a demo, not production traffic (their usage policy): a pilot needs a tile provider or self-hosted tiles. When Phase I adds a CSP, it must allow `tile.openstreetmap.org` images. Payouts and receipts are Phase G. |
 
-Next phase: F (voice, chat, translation and help chatbot).
+Phase F followed (voice, chat, translation decision and help assistant).
 
 ## 16 December 2026: Phase D, AI-02 skill-video review assistant (feat/phase-d-video)
 
