@@ -153,3 +153,28 @@ Method `doc-v1`; full description, thresholds, rejected approaches and limits ar
 **Tuning set (same command with `--set tune`):** precision 0.944, recall 0.850, F1 0.895, clean FPR 0.025, accuracy 0.94. Duplicate recall fell from 1.0 (tuning) to 0.767 (blind): the near-duplicate threshold sits close to where different cards start (closest different card 0.164 on the blind set), so the tuning margin was optimistic. This is reported, not fixed. Tuning against it would need a new blind set.
 
 **Not measured:** real documents, human review time and agreement with verifiers. No reviewer has used the panel yet.
+
+## AI-05 trust-v1 and match-v2 ranking evaluation, 15 December 2026 (synthetic, developer rubric labels)
+
+Full method, factors and limits: [model-cards/AI-05.md](model-cards/AI-05.md).
+
+- **Data.** `services/ai/data/ranking_eval_v1.jsonl` comes from `node scripts/make_ranking_eval.mjs` (seed 505). It holds 64 synthetic requests and 455 synthetic candidates.
+- **Labels.** Suitability labels 0–3 follow `rubric-v1`; the counts are 91/95/194/75. The labels were committed in afa168c, before any ranker ran.
+- **Who labelled.** The developer wrote the labels from a rubric. They are not independent human judges, and the rubric shares facts with trust-v1.
+- **Command.** `node node_modules/tsx/dist/cli.mjs scripts/evaluate_ranking.ts`, which runs the production `rank()` and `computeTrust()`. The output is in `services/ai/data/ranking_eval_v1-results.json`.
+
+| Ranker | Top-1 suitable | Precision@3 | NDCG@3 | Newcomer in top 3 |
+|---|---|---|---|---|
+| distance-only | 0.750 | 0.734 | 0.710 | 0.766 |
+| skill-only | 0.750 | 0.802 | 0.733 | 0.609 |
+| match-v1 | 0.828 | 0.766 | 0.779 | 0.531 |
+| match-v2 | 0.906 | 0.797 | 0.787 | 0.641 |
+
+**NDCG@3 difference, paired bootstrap with a 95 % interval:**
+- match-v2 against distance-only: +0.076 (0.031 to 0.120).
+- match-v2 against skill-only: +0.054 (0.006 to 0.115).
+- match-v2 against match-v1: +0.007 (−0.016 to 0.032). This difference is **not significant**.
+
+**Weight sensitivity.** Moving any single weight by ±10 points changed NDCG@3 by at most 0.03 and kept top-1 suitability between 0.844 and 0.906. Lowering the experience weight scored better, because the rubric ignores experience. **The weights were not changed**, since doing so would mean tuning on the evaluation set.
+
+**Not measured:** real customer outcomes, and labels from independent people.

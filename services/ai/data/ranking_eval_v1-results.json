@@ -1,0 +1,366 @@
+{
+  "dataset": "services/ai/data/ranking_eval_v1.jsonl",
+  "synthetic": true,
+  "labels": "rubric-v1, written by the developer before any ranker was run (not independent human judges)",
+  "requests": 64,
+  "candidates": 455,
+  "eligiblePerRequest": {
+    "min": 3,
+    "mean": 5.688,
+    "max": 8
+  },
+  "requestsWithEligibleNewcomer": 64,
+  "baseWeights": {
+    "skill": 0.4,
+    "trust": 0.3,
+    "distance": 0.2,
+    "experience": 0.1
+  },
+  "results": {
+    "distance-only": {
+      "top1MeanLabel": 1.922,
+      "top1Suitable": 0.75,
+      "precisionAt3": 0.734,
+      "ndcgAt3": 0.71,
+      "newcomerInTop3": 0.766,
+      "newcomerTop3Share": 0.302
+    },
+    "skill-only": {
+      "top1MeanLabel": 1.938,
+      "top1Suitable": 0.75,
+      "precisionAt3": 0.802,
+      "ndcgAt3": 0.733,
+      "newcomerInTop3": 0.609,
+      "newcomerTop3Share": 0.229
+    },
+    "match-v1": {
+      "top1MeanLabel": 2.188,
+      "top1Suitable": 0.828,
+      "precisionAt3": 0.766,
+      "ndcgAt3": 0.779,
+      "newcomerInTop3": 0.531,
+      "newcomerTop3Share": 0.177
+    },
+    "match-v2": {
+      "top1MeanLabel": 2.234,
+      "top1Suitable": 0.906,
+      "precisionAt3": 0.797,
+      "ndcgAt3": 0.787,
+      "newcomerInTop3": 0.641,
+      "newcomerTop3Share": 0.234
+    }
+  },
+  "comparisons": {
+    "match-v2 minus distance-only": {
+      "meanDiff": 0.076,
+      "ci95": [
+        0.031,
+        0.12
+      ]
+    },
+    "match-v2 minus skill-only": {
+      "meanDiff": 0.054,
+      "ci95": [
+        0.006,
+        0.115
+      ]
+    },
+    "match-v2 minus match-v1": {
+      "meanDiff": 0.007,
+      "ci95": [
+        -0.016,
+        0.032
+      ]
+    }
+  },
+  "sensitivity": [
+    {
+      "version": "match-v1",
+      "weight": "skill",
+      "change": "-10",
+      "weights": {
+        "skill": 30,
+        "trust": 35,
+        "distance": 23.3,
+        "experience": 11.7
+      },
+      "top1MeanLabel": 2.172,
+      "top1Suitable": 0.813,
+      "precisionAt3": 0.755,
+      "ndcgAt3": 0.765,
+      "newcomerInTop3": 0.531,
+      "newcomerTop3Share": 0.177,
+      "top1Changed": 1
+    },
+    {
+      "version": "match-v1",
+      "weight": "skill",
+      "change": "+10",
+      "weights": {
+        "skill": 50,
+        "trust": 25,
+        "distance": 16.7,
+        "experience": 8.3
+      },
+      "top1MeanLabel": 2.172,
+      "top1Suitable": 0.813,
+      "precisionAt3": 0.766,
+      "ndcgAt3": 0.772,
+      "newcomerInTop3": 0.578,
+      "newcomerTop3Share": 0.193,
+      "top1Changed": 2
+    },
+    {
+      "version": "match-v1",
+      "weight": "trust",
+      "change": "-10",
+      "weights": {
+        "skill": 45.7,
+        "trust": 20,
+        "distance": 22.9,
+        "experience": 11.4
+      },
+      "top1MeanLabel": 2.109,
+      "top1Suitable": 0.828,
+      "precisionAt3": 0.771,
+      "ndcgAt3": 0.762,
+      "newcomerInTop3": 0.625,
+      "newcomerTop3Share": 0.208,
+      "top1Changed": 12
+    },
+    {
+      "version": "match-v1",
+      "weight": "trust",
+      "change": "+10",
+      "weights": {
+        "skill": 34.3,
+        "trust": 40,
+        "distance": 17.1,
+        "experience": 8.6
+      },
+      "top1MeanLabel": 2.234,
+      "top1Suitable": 0.828,
+      "precisionAt3": 0.755,
+      "ndcgAt3": 0.795,
+      "newcomerInTop3": 0.453,
+      "newcomerTop3Share": 0.151,
+      "top1Changed": 5
+    },
+    {
+      "version": "match-v1",
+      "weight": "distance",
+      "change": "-10",
+      "weights": {
+        "skill": 45,
+        "trust": 33.8,
+        "distance": 10,
+        "experience": 11.3
+      },
+      "top1MeanLabel": 2.219,
+      "top1Suitable": 0.813,
+      "precisionAt3": 0.766,
+      "ndcgAt3": 0.789,
+      "newcomerInTop3": 0.484,
+      "newcomerTop3Share": 0.161,
+      "top1Changed": 12
+    },
+    {
+      "version": "match-v1",
+      "weight": "distance",
+      "change": "+10",
+      "weights": {
+        "skill": 35,
+        "trust": 26.2,
+        "distance": 30,
+        "experience": 8.8
+      },
+      "top1MeanLabel": 2.188,
+      "top1Suitable": 0.859,
+      "precisionAt3": 0.766,
+      "ndcgAt3": 0.774,
+      "newcomerInTop3": 0.594,
+      "newcomerTop3Share": 0.208,
+      "top1Changed": 12
+    },
+    {
+      "version": "match-v1",
+      "weight": "experience",
+      "change": "-10",
+      "weights": {
+        "skill": 44.4,
+        "trust": 33.3,
+        "distance": 22.2,
+        "experience": 0
+      },
+      "top1MeanLabel": 2.188,
+      "top1Suitable": 0.813,
+      "precisionAt3": 0.776,
+      "ndcgAt3": 0.804,
+      "newcomerInTop3": 0.547,
+      "newcomerTop3Share": 0.193,
+      "top1Changed": 24
+    },
+    {
+      "version": "match-v1",
+      "weight": "experience",
+      "change": "+10",
+      "weights": {
+        "skill": 35.6,
+        "trust": 26.7,
+        "distance": 17.8,
+        "experience": 20
+      },
+      "top1MeanLabel": 2.141,
+      "top1Suitable": 0.797,
+      "precisionAt3": 0.776,
+      "ndcgAt3": 0.769,
+      "newcomerInTop3": 0.594,
+      "newcomerTop3Share": 0.198,
+      "top1Changed": 10
+    },
+    {
+      "version": "match-v2",
+      "weight": "skill",
+      "change": "-10",
+      "weights": {
+        "skill": 30,
+        "trust": 35,
+        "distance": 23.3,
+        "experience": 11.7
+      },
+      "top1MeanLabel": 2.203,
+      "top1Suitable": 0.906,
+      "precisionAt3": 0.792,
+      "ndcgAt3": 0.784,
+      "newcomerInTop3": 0.625,
+      "newcomerTop3Share": 0.229,
+      "top1Changed": 4
+    },
+    {
+      "version": "match-v2",
+      "weight": "skill",
+      "change": "+10",
+      "weights": {
+        "skill": 50,
+        "trust": 25,
+        "distance": 16.7,
+        "experience": 8.3
+      },
+      "top1MeanLabel": 2.203,
+      "top1Suitable": 0.891,
+      "precisionAt3": 0.786,
+      "ndcgAt3": 0.778,
+      "newcomerInTop3": 0.641,
+      "newcomerTop3Share": 0.234,
+      "top1Changed": 5
+    },
+    {
+      "version": "match-v2",
+      "weight": "trust",
+      "change": "-10",
+      "weights": {
+        "skill": 45.7,
+        "trust": 20,
+        "distance": 22.9,
+        "experience": 11.4
+      },
+      "top1MeanLabel": 2.125,
+      "top1Suitable": 0.875,
+      "precisionAt3": 0.802,
+      "ndcgAt3": 0.773,
+      "newcomerInTop3": 0.672,
+      "newcomerTop3Share": 0.25,
+      "top1Changed": 14
+    },
+    {
+      "version": "match-v2",
+      "weight": "trust",
+      "change": "+10",
+      "weights": {
+        "skill": 34.3,
+        "trust": 40,
+        "distance": 17.1,
+        "experience": 8.6
+      },
+      "top1MeanLabel": 2.25,
+      "top1Suitable": 0.891,
+      "precisionAt3": 0.802,
+      "ndcgAt3": 0.795,
+      "newcomerInTop3": 0.609,
+      "newcomerTop3Share": 0.224,
+      "top1Changed": 4
+    },
+    {
+      "version": "match-v2",
+      "weight": "distance",
+      "change": "-10",
+      "weights": {
+        "skill": 45,
+        "trust": 33.8,
+        "distance": 10,
+        "experience": 11.3
+      },
+      "top1MeanLabel": 2.219,
+      "top1Suitable": 0.875,
+      "precisionAt3": 0.807,
+      "ndcgAt3": 0.798,
+      "newcomerInTop3": 0.563,
+      "newcomerTop3Share": 0.203,
+      "top1Changed": 17
+    },
+    {
+      "version": "match-v2",
+      "weight": "distance",
+      "change": "+10",
+      "weights": {
+        "skill": 35,
+        "trust": 26.2,
+        "distance": 30,
+        "experience": 8.8
+      },
+      "top1MeanLabel": 2.125,
+      "top1Suitable": 0.859,
+      "precisionAt3": 0.802,
+      "ndcgAt3": 0.779,
+      "newcomerInTop3": 0.672,
+      "newcomerTop3Share": 0.255,
+      "top1Changed": 13
+    },
+    {
+      "version": "match-v2",
+      "weight": "experience",
+      "change": "-10",
+      "weights": {
+        "skill": 44.4,
+        "trust": 33.3,
+        "distance": 22.2,
+        "experience": 0
+      },
+      "top1MeanLabel": 2.234,
+      "top1Suitable": 0.875,
+      "precisionAt3": 0.813,
+      "ndcgAt3": 0.817,
+      "newcomerInTop3": 0.594,
+      "newcomerTop3Share": 0.229,
+      "top1Changed": 18
+    },
+    {
+      "version": "match-v2",
+      "weight": "experience",
+      "change": "+10",
+      "weights": {
+        "skill": 35.6,
+        "trust": 26.7,
+        "distance": 17.8,
+        "experience": 20
+      },
+      "top1MeanLabel": 2.125,
+      "top1Suitable": 0.844,
+      "precisionAt3": 0.802,
+      "ndcgAt3": 0.781,
+      "newcomerInTop3": 0.625,
+      "newcomerTop3Share": 0.224,
+      "top1Changed": 13
+    }
+  ]
+}
