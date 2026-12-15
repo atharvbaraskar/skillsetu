@@ -23,8 +23,11 @@ Not done, on purpose: trade-tool recognition. Pretrained COCO detectors (YOLO-na
 have no class for a screwdriver, pliers, wrench, trowel, pipe or multimeter, so they cannot
 show trade compatibility; see docs/model-cards/AI-02.md. Audio is never analysed.
 
-Thresholds were tuned on the synthetic tuning set only (scripts/make_synthetic_videos.py
---set tune, seed 301). The blind set (seed 302) is run once by app.evaluate_video.
+Thresholds were tuned on the synthetic tuning sets only (scripts/make_synthetic_videos.py
+--set tune, seed 301, and --set tune2, seed 311). video-v1 was run once on blind set v1
+(seed 302); video-v2 fixes its error classes using tune2 only and is run once on blind set v2
+(seed 312). Sharpness, detail and activity are measured on contrast-stretched frames, so dim
+but usable footage is not penalised; darkness is judged on the original brightness.
 """
 
 from __future__ import annotations
@@ -40,7 +43,7 @@ from typing import Any
 import cv2
 import numpy as np
 
-METHOD_VERSION = 'video-v1'
+METHOD_VERSION = 'video-v2'
 SIGNATURE_VERSION = 'vid-sig-1'
 MAX_BYTES = 24 * 1024 * 1024
 STEP_S = 0.5
@@ -65,18 +68,19 @@ THRESHOLDS: dict[str, float] = {
     'edge_density': 0.01,
     'shake_px': 6.0,
     'activity_fraction': 0.004,
-    'activity_level': 30.0,
+    'activity_level': 60.0,
     'still_diff': 0.35,
-    'repeat_bits': 10,
-    'repeat_min_run': 8,
+    'repeat_bits': 16,
+    'repeat_min_run': 16,
+    'repeat_min_gap_s': 4,
     'visible_share': 0.7,
     'visible_min_share': 0.4,
     'steady_share': 0.7,
     'activity_share': 0.15,
     'still_share': 0.8,
-    'repeat_share': 0.1,
-    'duplicate_inliers': 18,
-    'duplicate_spread': 0.25,
+    'repeat_share': 0.05,
+    'duplicate_inliers': 12,
+    'duplicate_spread': 0.4,
     'duplicate_share': 0.375,
 }
 T = THRESHOLDS
@@ -115,11 +119,21 @@ def _runs(flags: list[bool] | np.ndarray) -> list[tuple[int, int]]:
     return out
 
 
+def _stretch(gray: np.ndarray) -> np.ndarray:
+    """Contrast-stretched copy (2nd to 98th percentile), so sharpness and detail are judged the
+    same in dim and bright footage. Darkness itself is judged on the original brightness."""
+    lo, hi = np.percentile(gray, (2, 98))
+    if hi - lo < 8:
+        return gray
+    return np.clip((gray.astype(np.float32) - lo) * (255.0 / (hi - lo)), 0, 255).astype(np.uint8)
+
+
 def _frame_quality(gray: np.ndarray) -> dict[str, Any]:
     mean = float(gray.mean())
     blown = float((gray >= 250).mean())
-    lap = float(cv2.Laplacian(gray, cv2.CV_64F).var())
-    edges = float((cv2.Canny(gray, 60, 160) > 0).mean())
+    stretched = _stretch(gray)
+    lap = float(cv2.Laplacian(stretched, cv2.CV_64F).var())
+    edges = float((cv2.Canny(stretched, 60, 160) > 0).mean())
     problem = None
     if mean < T['dark_mean']:
         problem = 'dark'
@@ -198,10 +212,11 @@ def _decode(path: str) -> dict[str, Any]:
 
 
 def _repeats(track: np.ndarray, moving: np.ndarray) -> np.ndarray:
-    """Marks fingerprints that repeat earlier footage at one fixed offset while the picture moves."""
+    """Marks fingerprints that repeat earlier footage at one fixed offset during hands-on activity
+    (camera sway alone also repeats, so only active parts count)."""
     n = len(track)
     repeated = np.zeros(n, bool)
-    min_gap = int(3 / TRACK_S)
+    min_gap = int(T['repeat_min_gap_s'] / TRACK_S)
     run_len = int(T['repeat_min_run'])
     for d in range(min_gap, n - run_len + 1):
         same = (_bits(track[d:], track[:-d]) <= T['repeat_bits']) & moving[d:]
@@ -238,13 +253,14 @@ def _assess(media: dict[str, Any], started: float) -> dict[str, Any]:
     reasons: list[dict[str, str]] = []
     for s in samples:
         s.update(_frame_quality(s['gray']))
+        s['norm'] = _stretch(s['gray'])
     usable = np.array([s['problem'] is None for s in samples], bool)
     n = len(samples)
     shake = np.zeros(n, bool)
     active = np.zeros(n, bool)
     still = np.zeros(n, bool)
     for i in range(1, n):
-        shift, level, raw = _motion(samples[i - 1]['gray'], samples[i]['gray'])
+        shift, level, raw = _motion(samples[i - 1]['norm'], samples[i]['norm'])
         samples[i]['shift'] = shift
         samples[i]['activity'] = level
         still[i] = raw < T['still_diff']
@@ -258,9 +274,10 @@ def _assess(media: dict[str, Any], started: float) -> dict[str, Any]:
     still_share = float(still[1:].sum()) / pairs if n > 1 else 0.0
 
     track, track_t = media['track'], media['track_t']
-    moving = np.ones(len(track), bool)
-    if len(track) > 1:
-        moving[1:] = _bits(track[1:], track[:-1]) > 2
+    # A fingerprint counts as "moving" when the nearest 0.5 s sample shows hands-on activity.
+    sample_t = np.array([s['t'] for s in samples]) if n else np.zeros(0)
+    nearest = np.clip(np.searchsorted(sample_t, track_t), 0, max(0, n - 1)) if n else np.zeros(len(track), int)
+    moving = active[nearest] if n else np.zeros(len(track), bool)
     repeated = _repeats(track, moving) if len(track) > 1 else np.zeros(len(track), bool)
     repeat_share = float(repeated.mean()) if len(track) else 0.0
 
@@ -390,13 +407,13 @@ Keyframe = tuple[float, np.ndarray, np.ndarray]  # time (s), keypoints (n, 2) at
 def _static_mask(samples: list[dict[str, Any]], i: int) -> np.ndarray:
     """255 where the picture stays still around sample i (after removing camera movement), so
     keypoints describe the place and setup, not the moving hands and tools every video shares."""
-    cur = cv2.GaussianBlur(samples[i]['gray'], (5, 5), 0)
+    cur = cv2.GaussianBlur(samples[i]['norm'], (5, 5), 0)
     h, w = cur.shape
     moving = np.zeros((h, w), np.uint8)
     window = cv2.createHanningWindow((w, h), cv2.CV_32F)
     for j in (i - 1, i + 1):
-        if 0 <= j < len(samples) and samples[j]['gray'].shape == (h, w):
-            other = cv2.GaussianBlur(samples[j]['gray'], (5, 5), 0)
+        if 0 <= j < len(samples) and samples[j]['norm'].shape == (h, w):
+            other = cv2.GaussianBlur(samples[j]['norm'], (5, 5), 0)
             (dx, dy), _ = cv2.phaseCorrelate(other.astype(np.float32), cur.astype(np.float32), window)
             best = None
             for sx, sy in ((dx, dy), (-dx, -dy)):

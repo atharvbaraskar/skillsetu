@@ -164,7 +164,7 @@ export async function analyzeNext(pool: pg.Pool, store: EvidenceStore, ai: Docum
     if (e instanceof DocumentRejected) {
       const isVideo = file.kind === 'video';
       await record(pool, id, {
-        modelVersion: isVideo ? 'video-v1' : 'doc-v1',
+        modelVersion: isVideo ? 'video-v2' : 'doc-v1',
         reason: isVideo ? 'The review assistant could not read this video. Watch it by hand.' : 'The screening service could not read this image. Inspect the document by hand.',
         flagged: false,
         abstained: true,

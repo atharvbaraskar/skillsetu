@@ -32,7 +32,7 @@ test('staff video review: advisory finding, timestamped moments, rubric review; 
   const copy = staff.locator('.admin-row', {hasText: 'Synthetic applicant V0003'});
   await expect(copy.getByText('Suspicious: check first')).toBeVisible();
   await copy.getByRole('button', {name: /Review/}).click();
-  await expect(staff.getByText('AI-02 · video-v1 · advisory, does not judge skill')).toBeVisible();
+  await expect(staff.getByText(/AI-02 · video-v\d · advisory, does not judge skill/)).toBeVisible();
   await expect(staff.getByText('Suspicious anomaly').first()).toBeVisible();
   await staff.getByRole('button', {name: 'Watch and mark the rubric'}).click();
 

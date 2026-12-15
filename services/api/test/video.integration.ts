@@ -61,7 +61,7 @@ test('video review is advisory, private, duplicate-aware and keeps every verifie
     ],
     trade: { assessed: false, reason: 'Not assessed.' },
     signature: { version: 'vid-sig-1', frames: 8, data: Buffer.from(sig).toString('base64') },
-    methodVersion: 'video-v1',
+    methodVersion: 'video-v2',
     advisory: true,
     latencyMs: 700,
   });
@@ -133,7 +133,7 @@ test('video review is advisory, private, duplicate-aware and keeps every verifie
 
     assert.deepEqual(await analysisTick(pool, store, documents, key, 5, video), { completed: 1, retry: 0, failed: 0 });
     const [f1] = await findings(first.evidence);
-    assert.equal(f1.model_version, 'video-v1');
+    assert.equal(f1.model_version, 'video-v2');
     assert.equal(f1.label, 'No obvious anomaly');
     assert.equal(f1.flagged, false);
     assert.equal(f1.advisory, true);
@@ -167,7 +167,7 @@ test('video review is advisory, private, duplicate-aware and keeps every verifie
     const unreadable = await application('r');
     await analysisTick(pool, store, documents, key, 5, video);
     const [fr] = await findings(unreadable.evidence);
-    assert.equal(fr.model_version, 'video-v1');
+    assert.equal(fr.model_version, 'video-v2');
     assert.equal(fr.abstained, true);
     assert.equal(fr.label, null);
 
