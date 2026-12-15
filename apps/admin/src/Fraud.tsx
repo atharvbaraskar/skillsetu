@@ -24,7 +24,7 @@ interface Detail {
 }
 
 const ruleIcon = new Map<string, IconName>([
-  ['urgent_burst', 'Siren'], ['repeat_cancellation', 'CalendarDays'], ['bill_outlier', 'Receipt'], ['review_pair', 'Star'], ['duplicate_identity', 'ShieldCheck'],
+  ['urgent_burst', 'Siren'], ['repeat_cancellation', 'CalendarDays'], ['bill_outlier', 'Receipt'], ['review_pair', 'Star'], ['duplicate_identity', 'ShieldCheck'], ['duplicate_video', 'Video'],
 ]);
 const severityText = new Map<Severity, string>([['high', 'High'], ['medium', 'Medium'], ['low', 'Low']]);
 const actionText = new Map<Action, string>([
@@ -213,7 +213,7 @@ function SignalModal({ api, id, role, onClose, onChanged, onOpenCase }: { api: A
   const s = d?.signal;
   const choices = s ? (allowed.get(s.status) ?? []).filter((a) => !(s.status === 'Escalated' && a !== 'note' && role !== 'super_admin')) : [];
   const numbers = s ? Object.entries(s.evidence).filter(([k, v]) => evidenceLabel.has(k) && v !== null && typeof v !== 'object') : [];
-  const caseOwners = s?.rule === 'duplicate_identity' ? [{ id: s.subject, display_name: s.subject_name }, ...(d?.accounts ?? [])] : [];
+  const caseOwners = s?.rule === 'duplicate_identity' || s?.rule === 'duplicate_video' ? [{ id: s.subject, display_name: s.subject_name }, ...(d?.accounts ?? [])] : [];
   return (
     <Modal title={s ? s.summary : 'Fraud signal'} kicker={s ? `${s.rule.replace(/_/g, ' ')} · ${s.rule_version}` : undefined} icon="ShieldCheck" onClose={onClose} wide>
       {error && <ErrorState title="This signal could not load" retryLabel="Try again" onRetry={() => void load()}>{error}</ErrorState>}
@@ -241,7 +241,7 @@ function SignalModal({ api, id, role, onClose, onChanged, onOpenCase }: { api: A
               </ol>
             </details>
           )}
-          {s.rule !== 'duplicate_identity' && d.accounts.length > 0 && (
+          {s.rule !== 'duplicate_identity' && s.rule !== 'duplicate_video' && d.accounts.length > 0 && (
             <p className="muted">Other party: {d.accounts.map((a) => `${a.display_name} (${a.role})`).join(', ')}</p>
           )}
           {caseOwners.length > 0 && (

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { EmptyState, Icon, Skeleton, StatusBadge, useToast } from '@skillsetu/ui/kit';
 import { dateTime, errorText, type Api } from '@skillsetu/ui/api';
+import { VideoReview, VideoSummary, type VideoDetails } from './VideoReview.tsx';
 
 interface CaseRow { owner: string; status: string; revision: number; version: number; display_name: string; submitted_at: string; flagged: boolean; attention?: number; screening?: boolean }
 interface Reason { code: string; text: string; level: 'quality' | 'strong' | 'moderate' | 'info' }
 interface FindingDetails { reasons?: Reason[]; scores?: Record<string, number | null>; nearDuplicates?: { evidence: string; owner: string; distance: number }[]; cardFound?: boolean; skipped?: string; latencyMs?: number }
-interface Finding { id?: string; reason: string; model_version: string; confidence: number | null; flagged: boolean; abstained: boolean; label?: string | null; details?: FindingDetails | null; heatmap?: boolean }
+interface Finding { id?: string; reason: string; model_version: string; confidence: number | null; flagged: boolean; abstained: boolean; label?: string | null; details?: (FindingDetails & VideoDetails) | null; heatmap?: boolean }
 interface Evidence { id: string; kind: string; mime: string; size: number; skill: string | null; id_type: string | null; analysis_state: string | null; duplicate_identity: boolean; findings: Finding[] }
 interface Detail {
   application: { owner: string; status: string; revision: number; version: number; reason: string | null; display_name: string; submitted_at: string;
@@ -72,6 +73,7 @@ function CaseDetail({ api, owner, onBack, onOpen }: { api: Api; owner: string; o
   const [reason, setReason] = useState('');
   const [outcomes, setOutcomes] = useState<Record<string, { outcome: string; reason: string }>>({});
   const [busy, setBusy] = useState(false);
+  const [video, setVideo] = useState<string | null>(null);
   const load = useCallback(() => {
     api<Detail>('/verification/cases/' + owner)
       .then((r) => {
@@ -143,13 +145,18 @@ function CaseDetail({ api, owner, onBack, onOpen }: { api: Api; owner: string; o
                   <small>{e.mime} · {(e.size / 1024).toFixed(0)} KB · screening {e.analysis_state ?? 'not queued'}</small>
                   {e.duplicate_identity && <div className="finding finding-danger">Same identity file appears in another submitted case. Investigate before deciding.</div>}
                   {e.findings.map((f, i) =>
-                    f.label !== undefined && f.details ? (
+                    e.kind === 'video' && f.details ? (
+                      <VideoSummary key={f.id ?? i} label={f.label ?? null} details={f.details} modelVersion={f.model_version} onReview={() => setVideo(e.id)} />
+                    ) : f.label !== undefined && f.details ? (
                       <ScreeningFinding key={f.id ?? i} finding={f} onOpen={onOpen} />
                     ) : (
                       <div className="finding" key={f.id ?? i}>{f.flagged ? '⚠ ' : ''}{f.reason} · {f.model_version}{f.confidence !== null ? ` · heuristic ${f.confidence}` : ''}{f.abstained ? ' · abstained' : ''} · advisory</div>
                     ),
                   )}
                   {e.findings.length === 0 && <div className="finding">No automated finding yet. Review the file manually.</div>}
+                  {e.kind === 'video' && e.findings.length === 0 && (
+                    <button className="btn btn-outline btn-small u-mt-8" onClick={() => setVideo(e.id)}><Icon name="Video" size={13} /> Watch and mark the rubric</button>
+                  )}
                 </div>
                 <button className="btn btn-outline btn-small" onClick={() => open(e)}><Icon name="Eye" size={14} /> Open</button>
               </div>
@@ -215,6 +222,7 @@ function CaseDetail({ api, owner, onBack, onOpen }: { api: Api; owner: string; o
           </div>
         </div>
       </div>
+      {video && <VideoReview api={api} evidenceId={video} origin={apiOrigin} onClose={() => setVideo(null)} onOpenCase={(o) => { setVideo(null); onOpen(o); }} />}
     </div>
   );
 }

@@ -19,7 +19,7 @@ const fail = (status: number, reason: string): never => {
   throw new ApiError(status, reason);
 };
 
-export type Rule = 'urgent_burst' | 'repeat_cancellation' | 'bill_outlier' | 'review_pair' | 'duplicate_identity';
+export type Rule = 'urgent_burst' | 'repeat_cancellation' | 'bill_outlier' | 'review_pair' | 'duplicate_identity' | 'duplicate_video';
 export type Severity = 'low' | 'medium' | 'high';
 export interface Hit {
   rule: Rule;
@@ -51,6 +51,7 @@ export const RULES: { rule: Rule; title: string; explains: string; settings: (ke
   { rule: 'bill_outlier', title: 'Bill far above the trade median', explains: 'A completed bill (visit charge and approved extra work) is far above the median bill for the same trade in the period.', settings: ['fraud_bill_median_percent', 'fraud_bill_min_samples', 'fraud_bill_window_days'] },
   { rule: 'review_pair', title: 'Many reviews between the same pair', explains: 'The same customer reviewed the same professional several times in a period (possible rating manipulation).', settings: ['fraud_review_pair_count', 'fraud_review_pair_days'] },
   { rule: 'duplicate_identity', title: 'Duplicate identity evidence (AI-01)', explains: 'Advisory AI-01 screening found the same identity card, or an identical file, submitted by another account.', settings: [] },
+  { rule: 'duplicate_video', title: 'Same demonstration footage (AI-02)', explains: 'Advisory AI-02 review found the same footage or scene in skill videos submitted by other accounts.', settings: [] },
 ];
 
 export async function thresholds(db: Db): Promise<Thresholds> {
@@ -215,6 +216,24 @@ export async function detect(db: Db, now: Date, t: Thresholds): Promise<Hit[]> {
         ? `The same identity file was also submitted by ${others.length} other account${others.length === 1 ? '' : 's'}.`
         : `Advisory AI-01 screening says this identity card looks like one submitted by ${others.length} other account${others.length === 1 ? '' : 's'} (distance ${m.distance?.toFixed(3) ?? 'n/a'}).`,
       evidence: { evidence: m.evidence, nearDuplicateOf: [...m.near], identicalFileOf: [...m.exact], distance: m.distance, accounts: others, advisory: true },
+    });
+  }
+  // 6. Duplicate demonstration video: the AI-02 keyframe check across accounts.
+  const videos = await db.query(
+    `SELECT e.owner, e.id::text AS evidence, e.skill, max(f.created_at) AS latest,
+       array_agg(DISTINCT x->>'owner') AS others, max((x->>'overlap')::float) AS overlap
+     FROM verification.findings f JOIN onboarding.evidence e ON e.id=f.evidence, jsonb_array_elements(f.details->'nearDuplicates') x
+     WHERE e.kind='video' AND jsonb_typeof(f.details->'nearDuplicates')='array' AND f.created_at <= $1::timestamptz
+       AND x->>'owner' IS NOT NULL AND (x->>'owner')::uuid <> e.owner
+     GROUP BY e.owner, e.id, e.skill`,
+    [now],
+  );
+  for (const v of videos.rows) {
+    const others: string[] = v.others ?? [];
+    hits.push({
+      rule: 'duplicate_video', subject: v.owner, subjectRole: 'professional', scope: v.evidence, severity: 'high', latest: v.latest,
+      summary: `Advisory AI-02 review says this ${v.skill ?? 'skill'} video shows the same footage or scene as videos from ${others.length} other account${others.length === 1 ? '' : 's'} (${Math.round(100 * Number(v.overlap))}% of keyframes).`,
+      evidence: { evidence: v.evidence, skill: v.skill, overlap: v.overlap, accounts: others, advisory: true },
     });
   }
   return hits;

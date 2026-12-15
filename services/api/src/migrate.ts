@@ -33,6 +33,7 @@ try {
       { table: 'verification.document_signatures', up: () => readFile('infra/migrations/015_document_analysis.up.sql', 'utf8'), down: () => readFile('infra/migrations/015_document_analysis.down.sql', 'utf8') },
       { table: 'marketplace.trust_snapshots', up: () => readFile('infra/migrations/016_trust.up.sql', 'utf8'), down: () => readFile('infra/migrations/016_trust.down.sql', 'utf8') },
       { table: 'marketplace.fraud_signals', up: () => readFile('infra/migrations/017_fraud.up.sql', 'utf8'), down: () => readFile('infra/migrations/017_fraud.down.sql', 'utf8') },
+      { table: 'verification.video_reviews', up: () => readFile('infra/migrations/018_video_review.up.sql', 'utf8'), down: () => readFile('infra/migrations/018_video_review.down.sql', 'utf8') },
     ];
     if (['down','down-onboarding','down-verification','down-marketplace','down-extensions'].includes(process.argv[2])) {
       if (market.live)

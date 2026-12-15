@@ -6,7 +6,7 @@ import { tick } from './dispatch.ts';
 import { settle } from './policies.ts';
 import { defaultLimits, identity } from './identity.ts';
 import { localDelivery, peekLocalMailbox, routedDelivery, smtpDelivery } from './provider.ts';
-import { brainClient, documentClient } from './brain.ts';
+import { brainClient, documentClient, videoClient } from './brain.ts';
 import { analysisTick } from './analysis.ts';
 import { refreshDueTrust } from './trust.ts';
 import { fraudTick } from './fraud.ts';
@@ -110,14 +110,16 @@ const dispatcher = setInterval(async () => {
   }
 }, 30000);
 dispatcher.unref();
-// AI-01 document screening (advisory): retries with back-off, 30 s timeout per call.
+// AI-01 document screening and AI-02 video review (advisory): retries with back-off,
+// 30 s timeout per document call and 120 s per video call.
 const documents = documentClient(c.AI_ORIGIN);
+const videos = videoClient(c.AI_ORIGIN);
 let analysing = false;
 const analyser = setInterval(async () => {
   if (analysing) return;
   analysing = true;
   try {
-    const counts = await analysisTick(pool, evidence, documents, evidenceKey);
+    const counts = await analysisTick(pool, evidence, documents, evidenceKey, 5, videos);
     if (counts.completed || counts.retry || counts.failed) console.info(JSON.stringify({ event: 'document_analysis_tick', ...counts }));
   } catch {
     console.error(JSON.stringify({ event: 'document_analysis_failed' }));
