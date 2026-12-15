@@ -169,3 +169,28 @@ All commands from the repo root in Git Bash on the 8 GB development laptop, with
 **Failures found and fixed during the phase:** "Search again" did not exclude a professional who failed to arrive (caught by the policies integration test); the bell badge read "9+" while its name said 21 (axe label-content mismatch); notifications e2e booked outside the professional's radius; area pages returned 404 under the locale layout's `dynamicParams=false`, then soft 404s for unknown areas (fixed with `proxy.ts`).
 
 **Environment incidents (not code):** on 13 December Docker's engine restarted under memory pressure during an e2e run (database exited 255; data intact: 113 bookings, 66 accounts) and a web build failed on the Windows commit limit; both runs were repeated after restarting.
+
+## Phase B: AI-01 document screening, 15 December 2026 (feat/phase-q-core-product)
+
+Commands run from the repository root in Git Bash on the 8 GB laptop.
+
+| Check | Command | Result |
+|---|---|---|
+| Types | `NODE_OPTIONS=--max-old-space-size=1536 npm run typecheck` | pass |
+| Lint | `npm run lint` and `services/ai/.venv/Scripts/python.exe -m ruff check app tests` | pass, 0 warnings |
+| Unit (JS) | `npm test` | 9/9 root + 10/10 API |
+| Unit (AI) | `cd services/ai && python -m unittest discover -s tests` | 41/41, including 11 AI-01 tests: clean photo, never "genuine"/"fake", blur, dark and low resolution, pasted noise-free patch, copied region, EXIF editor tag, non-images and GIF refused, re-photographed card matches, different card does not, 180° turn matches, endpoints |
+| Integration (disposable PostGIS) | `node node_modules/tsx/dist/cli.mjs --test --test-concurrency=1 services/api/test/{analysis,catalogue,dispatch,identity,onboarding,policies,tickets}.integration.ts` | 7/7. The new analysis test uses a fake store and fake AI and covers: clean finding, sealed signature and heat map, near duplicate across professionals → Suspicious anomaly with the case still Submitted, 3 retries then Failed with no finding, unreadable image and PDF recorded as abstentions (the PDF never reaches the AI), queue order, staff-only no-store heat map (professional 403, unknown 404), preserving rollback of 015 |
+| Real AI contract | AI on the host (`python -m uvicorn app.main:app --port 8100`), then `node node_modules/tsx/dist/cli.mjs services/api/test/ai-contract.check.ts` | The API's zod schema accepts the real responses. The pasted-text card is "Suspicious anomaly" (noise_inconsistency). The duplicate matches its source card at 0.089 and not the other card. Heat map 63,688 bytes |
+| AI-01 evaluation | `cd services/ai && python -m app.evaluate_documents --set tune` and `--set blind` (blind once) | Synthetic results, see AI_EVALUATION_REPORT.md: blind precision 0.960, recall 0.800, F1 0.873, clean FPR 0.008, p95 1146 ms |
+| Admin build | `npm run build --workspace @skillsetu/admin` | pass |
+| Dev database | `scripts/run-api-host.ps1 -Migrate` | 015 applied; 128 bookings kept; 4 earlier analysis jobs pending |
+
+**Failures found and fixed:**
+- First tuning run: every image came out "Suspicious anomaly" (precision 0.355). Whole-image hashes and ELA did not separate the classes. Replaced with the noise, copy-move and card-signature checks.
+- The noise check skipped bright paper because its range test treated a mean above 235 as clipped. It now tests real clipping.
+- A 180° turn did not match because the perspective warp mapped corners to pixel edges rather than centres.
+- The unit test for "fake" searched base64 data.
+- The 1 MB heat map became a 65 KB block-averaged JPEG.
+
+**Not run in this phase:** a browser test of the findings panel with a real upload. This needs MinIO and ClamAV, which do not fit in memory next to the rest of the stack. It is planned for Phase I. The Docker image change (python:3.13-slim) is built in CI, not on this laptop.

@@ -131,3 +131,25 @@ python -m unittest discover -s tests -v
 ## Phase Q (15 December 2026): no model changes
 
 Phase Q built the core product (booking, availability, policies, help, legal and area pages). No AI model, threshold or dataset changed, so no new evaluation was run. Book best match orders offers with the existing match ranking (match-v1); its ranking evaluation is planned for Phase C (AI-05). No frozen test set was opened.
+
+## AI-01 document screening, 15 December 2026 (synthetic, blind set run once)
+
+Method `doc-v1`; full description, thresholds, rejected approaches and limits are in [model-cards/AI-01.md](model-cards/AI-01.md). **All data is synthetic**: cards from `scripts/make_synthetic_ids.py`, marked SAMPLE, with invented names and no faces.
+
+- Fixture source: team-authored generator, no licence or consent needed. The manifests have SHA-256 per image: tuning `services/ai/data/synthetic_ids_tune.jsonl` (seed 101, 80 base cards, 200 images) and blind `services/ai/data/synthetic_ids_blind.jsonl` (seed 202, 130 base cards, 310 images). The originals and all their variants stay in one set.
+- Tuning used only the tuning set. The blind manifest was committed in f668459 before any analysis ran on it. The method was frozen in aa37f9c and the blind set was then run once (`cd services/ai && python -m app.evaluate_documents --set blind`). Its summary is committed as `services/ai/data/synthetic_ids_blind-summary.json`. Nothing was retuned afterwards.
+- Hardware: the 8 GB Windows development laptop, CPU only, Python 3.13, OpenCV 4.14.0.94, NumPy 2.5.5, Pillow 12.0.0.
+
+| Blind set (310 synthetic images) | Value |
+|---|---|
+| Flagging precision / recall / F1 (tampered + duplicate vs benign) | 0.960 / 0.800 / 0.873 (TP 72, FP 3, 90 positives, 160 negatives) |
+| False-positive rate on clean cards | 0.008 (1 of 130) |
+| Quality recall / false alarm | 1.0 / 0.0 |
+| Recall by variant | copy-move 0.633, pasted text 1.0, duplicate 0.767 |
+| Benign by variant | clean 0.992, recompressed 0.933 |
+| Accuracy over the four expected outcomes | 0.932 |
+| Latency p50 / p95 (no heat map) | 934 / 1146 ms |
+
+**Tuning set (same command with `--set tune`):** precision 0.944, recall 0.850, F1 0.895, clean FPR 0.025, accuracy 0.94. Duplicate recall fell from 1.0 (tuning) to 0.767 (blind): the near-duplicate threshold sits close to where different cards start (closest different card 0.164 on the blind set), so the tuning margin was optimistic. This is reported, not fixed. Tuning against it would need a new blind set.
+
+**Not measured:** real documents, human review time and agreement with verifiers. No reviewer has used the panel yet.

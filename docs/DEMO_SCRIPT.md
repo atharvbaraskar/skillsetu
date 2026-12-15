@@ -93,3 +93,14 @@ Accounts: customer `customer.demo@skillsetu.local` / `DemoCustomer123!`, painter
 5. **Support queue.** In the staff console open **Support**: urgent first, due times, the booking timeline. Reply with "Wait for the requester", then show **New reply** and "Waiting for your reply" on the customer side in Marathi (`/mr/help/requests`). Close with a reason.
 6. **Help centre and legal.** Open `/hi/help`, search "स्टार्ट कोड". Open Cancellation and refunds: the minutes come from the live settings. Show the "Draft for an academic project; not legal advice" line.
 7. **Area pages.** Open `/en/pune/hadapsar/painter`: the live count of verified painters who serve Hadapsar, the price card and nearby areas. `/en/pune/nowhere` returns 404.
+
+## Phase B walkthrough: AI-01 document screening (about 5 minutes)
+
+Needs storage and scanner for uploads: `docker compose up -d storage scanner` (stop them afterwards, they use a lot of memory). Run the AI service on the host: `cd services/ai; .venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8100`. Make the synthetic cards: `python scripts/make_synthetic_ids.py`. Every card says SAMPLE and NOT VALID.
+
+1. **Upload.** Sign in as a new professional and upload `services/ai/data/synthetic_ids/tune/<n>_pasted.jpg` as the identity document. Submit.
+2. **Screening.** Within about 15 s the staff queue shows the case first with "Suspicious: check first".
+3. **Findings.** Open the case. The panel reads "Suspicious anomaly, AI-01 · doc-v1 · advisory, not a decision", with the reason "One area has almost none of the camera noise…". Tap **Show heat map**: the pasted name is outlined in cyan.
+4. **Duplicate.** As a second professional upload `<m>_clean.jpg`, and as a third the matching `<m>_duplicate.jpg`. The third case lists "Possible same card in other applications" with an **Open that case** button.
+5. **Human decision.** Start review, then request information or reject with a written reason. Point out that AI-01 never changed the case status by itself.
+6. **Evaluation.** Show docs/model-cards/AI-01.md: synthetic blind-set numbers, the duplicate recall drop, and why there is no OCR.

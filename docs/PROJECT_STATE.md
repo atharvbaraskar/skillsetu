@@ -106,6 +106,18 @@ Migrations 005 to 007 only add tables and columns. Their down scripts revoke acc
 - **Per-IP throttle.** The limits were kept, but customers behind one mobile-carrier IP (CGNAT) share them. Revisit before a pilot.
 - **Support contact.** There is no real support phone number or email address yet.
 
+## 15 December 2026: Phase B, AI-01 document screening (advisory)
+
+| Area | State |
+|---|---|
+| AI service | `POST /v1/documents/analyze` checks quality, noise inconsistency, copy-move, ELA, JPEG tables, double compression and EXIF editor tags. `POST /v1/documents/compare` compares straightened-card signatures. The output is one of four labels and never says "genuine" or "fake". The image moves to python:3.13-slim with OpenCV, NumPy and Pillow pinned. |
+| API | Migration 015 (preserving rollback). Worker every 15 s with 3 attempts and back-off. PDFs and unreadable images are recorded as abstentions. Card signatures and heat maps are sealed with the evidence key. Staff-only heat-map route. The queue orders suspicious cases first. No status changes. |
+| Staff console | Queue tags. Findings panel with plain meaning, reasons, near-duplicate links, on-demand heat map and scores. The decision still needs a reason. |
+| Evaluation | Synthetic only. Blind set (310 images) run once: precision 0.960, recall 0.800, F1 0.873, clean FPR 0.008. Duplicate recall dropped to 0.767 on the blind set. See docs/model-cards/AI-01.md. |
+| Open | Not validated on real documents. Reviewer time is not measured. No browser test with a real upload (needs MinIO and ClamAV in memory). The running API must be restarted to start the worker, and storage must be up or the 4 pending dev jobs fail after 3 attempts. The AI container must be rebuilt in CI; the host runs `services/ai` from its venv. |
+
+Next phase: C (AI-05 trust and match v2, AI-04 fraud signals).
+
 ## 9 December 2026 — UI alignment and working marketplace (feat/phase-5-staff-verification working tree)
 
 The web and staff apps now use the Review-2 prototype's design (teal and cream, Manrope and DM Sans), shared through `packages/ui` (`skillsetu.css`, `kit.tsx`, `icons.tsx`, `api.ts`). The phases 3 and 4 identity, onboarding and verification APIs were kept unchanged. A marketplace slice was added around them to match the Phase-I report (FR-05 to FR-10, FR-17, FR-19, FR-22, FR-23, FR-25 to FR-31, FR-36, FR-37, FR-39 and FR-40):
