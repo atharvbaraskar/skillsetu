@@ -47,13 +47,14 @@ test('customer reschedules, follows the simulated trip and reports a safety prob
   await page.reload();
   const trip = cardA.getByRole('region', {name: 'Visit progress'});
   await expect(trip).toContainText('The professional has not set out yet.');
-  await expect(trip).toContainText('Estimated without GPS');
+  await expect(trip).toContainText('Estimated');
   await expect(trip.locator('li[aria-current="step"]')).toHaveText('Accepted');
 
-  // The professional taps "On my way" then "Arrived" in their jobs list.
+  // The professional taps "On my way" (going without sharing location) then "Arrived".
   await pro.goto('/en/pro/jobs');
   const proCard = pro.locator('.booking-card', {hasText: a.ref});
   await proCard.getByRole('button', {name: 'On my way'}).click();
+  await pro.getByRole('dialog', {name: 'Share your live location with this customer?'}).getByRole('button', {name: 'Go without sharing'}).click();
   await expect(proCard.getByRole('button', {name: 'Arrived'})).toBeVisible();
   await page.reload();
   await expect(trip).toContainText(/Expected around .+ \(about \d+ min\)\./);

@@ -96,7 +96,7 @@ export function CustomerBookings() {
               <BookingMeta booking={b} who="customer" />
               <Timeline status={b.status} />
               <TripCard booking={b} who="customer" />
-              <LiveMap booking={b} />
+              {b.status === 'Accepted' && b.trip?.stage === 'OnTheWay' && <LiveMap booking={b} />}
               {b.status === 'Accepted' && b.startCode && (
                 <div className="u-mt-12">
                   <span className="code-box"><Icon name="KeyRound" size={16} /> {t('Start code — share only at your door', 'स्टार्ट कोड — केवल दरवाज़े पर बताएँ', 'स्टार्ट कोड — फक्त दारात सांगा')} <strong>{b.startCode}</strong></span>

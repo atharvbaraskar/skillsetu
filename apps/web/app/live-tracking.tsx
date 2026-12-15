@@ -161,8 +161,11 @@ export function LiveMap({ booking }: { booking: Booking }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<{ L: typeof Leaflet; map: Leaflet.Map; layer: Leaflet.LayerGroup; fitted: boolean } | null>(null);
 
+  const active = booking.status === 'Accepted' && booking.trip?.stage === 'OnTheWay';
   // Server-Sent Events first; if the stream cannot stay open, ask every 15 s instead.
+  // Only while this booking's professional is on the way: one stream per trip, never per card.
   useEffect(() => {
+    if (!active) return;
     let closed = false;
     let poll: ReturnType<typeof setInterval> | null = null;
     const fetchOnce = () => api<TrackView>(`/market/bookings/${booking.id}/track`).then((v) => !closed && setTrack(v)).catch(() => undefined);
@@ -195,16 +198,19 @@ export function LiveMap({ booking }: { booking: Booking }) {
       window.removeEventListener('online', up);
       window.removeEventListener('offline', up);
     };
-  }, [api, apiOrigin, booking.id, booking.trip?.stage]);
+  }, [api, apiOrigin, booking.id, active]);
 
   // Leaflet runs only in the browser: load it when the map first has something to show.
-  const hasArea = !!track?.area;
+  const area0 = track?.area ?? null;
+  const hasArea = !!area0;
   useEffect(() => {
-    if (!hasArea || !box.current || map.current) return;
+    if (!hasArea || !area0 || !box.current || map.current) return;
+    const centre: [number, number] = [area0.lat, area0.lng];
     let cancelled = false;
     void import('leaflet').then((L) => {
       if (cancelled || !box.current || map.current) return;
-      const m = L.map(box.current, { zoomControl: true, attributionControl: true, scrollWheelZoom: false });
+      // A view is set at once: Leaflet only attaches layers to a map that has one.
+      const m = L.map(box.current, { zoomControl: true, attributionControl: true, scrollWheelZoom: false }).setView(centre, 14);
       const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -239,8 +245,7 @@ export function LiveMap({ booking }: { booking: Booking }) {
         .bindTooltip(simulated ? t('Simulated position (demo)', 'नकली स्थिति (डेमो)', 'बनावट स्थान (डेमो)') : t('Professional', 'पेशेवर', 'व्यावसायिक'))
         .addTo(layer);
     }
-    const bounds = L.latLngBounds([[track.area.lat, track.area.lng]]);
-    bounds.extend(area.getBounds());
+    const bounds = L.latLng(track.area.lat, track.area.lng).toBounds(track.area.radiusM * 2);
     if (track.point) bounds.extend([track.point.lat, track.point.lng]);
     if (!m.fitted || track.point) {
       m.map.fitBounds(bounds, { padding: [24, 24], maxZoom: 15 });
@@ -248,7 +253,7 @@ export function LiveMap({ booking }: { booking: Booking }) {
     }
   }, [track, t]);
 
-  if (booking.status !== 'Accepted' || booking.trip?.stage !== 'OnTheWay') return null;
+  if (!active) return null;
   const point = track?.point ?? null;
   const simulated = point?.source === 'simulated';
   const stale = point && point.ageSeconds > 60;
