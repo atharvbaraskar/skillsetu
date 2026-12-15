@@ -29,7 +29,7 @@ export function HelpAssistant() {
   const [error, setError] = useState('');
   const [retry, setRetry] = useState<{ question?: string; topic?: string } | null>(null);
   const next = useRef(1);
-  const end = useRef<HTMLLIElement>(null);
+  const end = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let live = true;
@@ -85,15 +85,15 @@ export function HelpAssistant() {
           </p>
         </div>
       </div>
-      <ol className="assistant-log" role="log" aria-label={t('Conversation with the help assistant', 'सहायता सहायक से बातचीत', 'मदत सहाय्यकाशी संवाद')}>
-        <li className="chat-msg theirs">
+      <div className="assistant-log" role="log" aria-label={t('Conversation with the help assistant', 'सहायता सहायक से बातचीत', 'मदत सहाय्यकाशी संवाद')}>
+        <div className="chat-msg theirs">
           <p>{t('Hi! What do you need help with? Pick a topic or type a question.', 'नमस्ते! किस बारे में मदद चाहिए? कोई विषय चुनें या प्रश्न लिखें।', 'नमस्कार! कशाबद्दल मदत हवी? विषय निवडा किंवा प्रश्न लिहा.')}</p>
-        </li>
+        </div>
         {turns.map((turn) =>
           turn.from === 'you' ? (
-            <li key={turn.id} className="chat-msg mine"><p>{turn.text}</p></li>
+            <div key={turn.id} className="chat-msg mine"><p>{turn.text}</p></div>
           ) : (
-            <li key={turn.id} className={`chat-msg theirs ${turn.reply.kind === 'safety' || turn.reply.kind === 'refusal' ? 'assistant-alert' : ''}`}>
+            <div key={turn.id} className={`chat-msg theirs ${turn.reply.kind === 'safety' || turn.reply.kind === 'refusal' ? 'assistant-alert' : ''}`}>
               {turn.reply.kind === 'safety' && <strong className="assistant-flag"><Icon name="Siren" size={14} /> {t('Safety first', 'पहले सुरक्षा', 'आधी सुरक्षा')}</strong>}
               <p>{turn.reply.answer}</p>
               {turn.reply.links.length > 0 && (
@@ -102,12 +102,12 @@ export function HelpAssistant() {
                 </div>
               )}
               {turn.reply.rephrased && <span className="chat-meta">{t('Reworded by a local AI model; the facts are from our help pages.', 'स्थानीय AI मॉडल ने शब्द बदले; तथ्य हमारे सहायता पेजों से हैं।', 'स्थानिक AI मॉडेलने शब्द बदलले; तथ्ये आमच्या मदत पानांतील आहेत.')}</span>}
-            </li>
+            </div>
           ),
         )}
-        {busy && <li className="chat-msg theirs"><p className="fine-print u-m-0">{t('Finding the answer…', 'उत्तर खोज रहे हैं…', 'उत्तर शोधत आहे…')}</p></li>}
-        <li ref={end} aria-hidden="true" className="chat-end" />
-      </ol>
+        {busy && <div className="chat-msg theirs"><p className="fine-print u-m-0">{t('Finding the answer…', 'उत्तर खोज रहे हैं…', 'उत्तर शोधत आहे…')}</p></div>}
+        <div ref={end} aria-hidden="true" className="chat-end" />
+      </div>
       {error && (
         <div className="form-error" role="alert">
           {error}{' '}

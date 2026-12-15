@@ -64,7 +64,7 @@ export function ChatPanel({ booking, onClose }: { booking: { id: string; ref: st
   const [sending, setSending] = useState(false);
   const [offline, setOffline] = useState(false);
   const last = useRef('0');
-  const end = useRef<HTMLLIElement>(null);
+  const end = useRef<HTMLDivElement>(null);
 
   const load = useCallback(async (fresh = false) => {
     try {
@@ -133,19 +133,19 @@ export function ChatPanel({ booking, onClose }: { booking: { id: string; ref: st
         {error && <div className="form-error" role="alert">{error} <button className="link-button" onClick={() => void load(true)}>{t('Try again', 'फिर कोशिश करें', 'पुन्हा प्रयत्न करा')}</button></div>}
         {!thread && !error && <Skeleton />}
         {thread && (
-          <ol className="chat-log" role="log" aria-label={t('Conversation', 'बातचीत', 'संवाद')}>
+          <div className="chat-log" role="log" aria-label={t('Conversation', 'बातचीत', 'संवाद')}>
             {thread.messages.length === 0 && (
-              <li className="chat-empty">{t('No messages yet. Ask about timing, access or the problem.', 'अभी कोई संदेश नहीं। समय, पहुँच या समस्या के बारे में पूछें।', 'अजून संदेश नाहीत. वेळ, पोहोच किंवा समस्येबद्दल विचारा.')}</li>
+              <div className="chat-empty">{t('No messages yet. Ask about timing, access or the problem.', 'अभी कोई संदेश नहीं। समय, पहुँच या समस्या के बारे में पूछें।', 'अजून संदेश नाहीत. वेळ, पोहोच किंवा समस्येबद्दल विचारा.')}</div>
             )}
             {thread.messages.map((m) => (
-              <li key={m.id} className={m.mine ? 'chat-msg mine' : 'chat-msg theirs'}>
+              <div key={m.id} className={m.mine ? 'chat-msg mine' : 'chat-msg theirs'}>
                 <span className="chat-meta">{who(m)} · {when(m.at, locale)}</span>
                 <p>{m.body}</p>
                 {m.masked && <span className="chat-meta"><Icon name="Lock" size={12} /> {t('Contact details hidden', 'संपर्क जानकारी छिपी', 'संपर्क तपशील लपवले')}</span>}
-              </li>
+              </div>
             ))}
-            <li ref={end} aria-hidden="true" className="chat-end" />
-          </ol>
+            <div ref={end} aria-hidden="true" className="chat-end" />
+          </div>
         )}
         {thread?.canSend ? (
           <form className="chat-form" onSubmit={send}>
