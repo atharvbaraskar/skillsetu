@@ -106,6 +106,22 @@ Migrations 005 to 007 only add tables and columns. Their down scripts revoke acc
 - **Per-IP throttle.** The limits were kept, but customers behind one mobile-carrier IP (CGNAT) share them. Revisit before a pilot.
 - **Support contact.** There is no real support phone number or email address yet.
 
+## 15 December 2026: Phase C, AI-05 trust and ranking, AI-04 fraud signals (feat/phase-c-trust-fraud)
+
+| Area | State |
+|---|---|
+| trust-v1 (AI-05) | Migration 016: `trust_snapshots` and `dispute_outcomes`. The score has six factors (identity 10, confirmed skills 15, completion 25, Bayesian rating 30, heuristic review tone 10, upheld disputes 10) with newcomer priors. A snapshot is stored only when the facts change, after closed jobs, reviews, ratings, reliability events, verification or dispute decisions. It never uses fraud signals, demographics or location. |
+| Trust UI | The professional dashboard shows the breakdown, "why it changed" and a history chart. The public page `/[locale]/professionals/[id]/trust` (en/hi/mr) shows public facts only and says it is not a government certificate. Profile chip. Staff record who a dispute decision favoured. |
+| match-v2 (AI-05) | The trust part uses the trust-v1 score; reasons are kept; newcomers start from the neutral prior. |
+| Ranking evaluation | 64 synthetic requests and 455 candidates with rubric labels written before any run. match-v2 against distance-only and skill-only is significantly better on NDCG@3; against match-v1 it is +0.007 (not significant). Top-1 suitable rises from 0.828 to 0.906 and the newcomer share in the top 3 from 0.531 to 0.641. Weights unchanged. See docs/model-cards/AI-05.md. |
+| AI-04 fraud signals | Migration 017: `fraud_signals` and `fraud_actions`. Thresholds sit in settings (staff-only). Five rules (urgent bursts, repeated cancellations and no-shows, bill against the trade median, review pairs, AI-01 duplicate identity) run every 10 minutes. No automatic suspension. |
+| Fraud console | A queue (escalated first, then severity), evidence bookings and figures, case links, and Investigate / Note / Escalate / Dismiss / Resolve, each with a reason and an audit trail. An escalated signal waits for a super-admin. Thresholds can be changed with a reason. |
+| Fraud evaluation | Synthetic set run on a disposable database: precision 0.761, recall 0.854, ordinary false-alarm rate 0.049. bill_outlier is weak (precision 0.5). Thresholds are not tuned on this set. Isolation Forest was not attempted because there is no real data. See docs/model-cards/AI-04.md. |
+| Dev database | Migrations 016 and 017 applied. The synthetic demo fraud scenarios are inserted (47 accounts named "Synthetic …" with @synthetic.skillsetu.invalid emails; these are not in the public directory). The earlier per-booking bill signals were dismissed with a recorded reason after the rule was grouped per professional. |
+| Open | The labels in both evaluations are developer-written and synthetic; no real outcomes exist yet. Location-jump rule waits for Phase E. The bill rule needs a per-service median (a new blind set is needed before retuning). |
+
+Next phase: D (AI-02 video analysis).
+
 ## 15 December 2026: Phase B, AI-01 document screening (advisory)
 
 | Area | State |

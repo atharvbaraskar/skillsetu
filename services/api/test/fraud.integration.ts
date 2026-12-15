@@ -77,11 +77,16 @@ test('fraud signals: rules, staff queue, reasoned actions, audit and preserving 
       const b = await booking(customer.id, pro.id, 3000 + k * 1440);
       await admin.query("INSERT INTO marketplace.reliability_events(professional,booking,kind) VALUES($1,$2,'cancelled_after_accept')", [pro.id, b.id]);
     }
-    const first = await fraudTick(pool);
-    assert.equal(first.created, 2);
+    // Other integration tests may share this database, so count only this test's people.
+    const mine = [customer.id, pro.id];
+    const ours = async () => (await admin.query('SELECT count(*)::int AS n FROM marketplace.fraud_signals WHERE subject=ANY($1::uuid[])', [mine])).rows[0].n;
+    await fraudTick(pool);
+    assert.equal(await ours(), 2);
     // Running again with nothing new records nothing new.
-    assert.deepEqual({ ...(await fraudTick(pool)), found: 2 }, { found: 2, created: 0, updated: 0, unchanged: 2, skipped: 0 });
-    const { rows: signals } = await admin.query('SELECT id,rule,subject,severity,status,evidence FROM marketplace.fraud_signals ORDER BY rule');
+    const repeat = await fraudTick(pool);
+    assert.equal(repeat.created + repeat.updated, 0);
+    assert.equal(await ours(), 2);
+    const { rows: signals } = await admin.query('SELECT id,rule,subject,severity,status,evidence FROM marketplace.fraud_signals WHERE subject=ANY($1::uuid[]) ORDER BY rule', [mine]);
     assert.deepEqual(signals.map((s) => [s.rule, s.subject, s.severity, s.status]), [
       ['repeat_cancellation', pro.id, 'medium', 'Open'],
       ['urgent_burst', customer.id, 'medium', 'Open'],
@@ -95,7 +100,7 @@ test('fraud signals: rules, staff queue, reasoned actions, audit and preserving 
     assert.equal((await finance.call('/staff/fraud/signals')).status, 403);
     const queue = await support.call('/staff/fraud/signals');
     assert.equal(queue.status, 200);
-    assert.equal(queue.body.signals.length, 2);
+    assert.equal(queue.body.signals.filter((s: { subject: string }) => mine.includes(s.subject)).length, 2);
     assert.equal(queue.body.advisory, true);
     assert.ok(queue.body.rules.find((r: { rule: string }) => r.rule === 'urgent_burst').settings.some((s: { key: string; value: number }) => s.key === 'fraud_urgent_burst_count' && s.value === 4));
     // Thresholds are not published.
@@ -132,14 +137,15 @@ test('fraud signals: rules, staff queue, reasoned actions, audit and preserving 
     assert.ok(people.every((p) => p.enabled));
 
     // 6. A dismissed signal stays closed for the same events; newer events open a new one.
-    assert.equal((await fraudTick(pool)).created, 0);
+    await fraudTick(pool);
+    assert.equal(await ours(), 2);
     await booking(customer.id, pro.id, 1, { mode: 'now' });
     await booking(customer.id, pro.id, 0, { mode: 'now' });
     await booking(customer.id, pro.id, 2, { mode: 'now' });
     await booking(customer.id, pro.id, 3, { mode: 'now' });
-    const again = await fraudTick(pool);
-    assert.equal(again.created, 1);
-    assert.equal((await admin.query("SELECT count(*)::int AS n FROM marketplace.fraud_signals WHERE rule='urgent_burst'")).rows[0].n, 2);
+    await fraudTick(pool);
+    assert.equal(await ours(), 3);
+    assert.equal((await admin.query("SELECT count(*)::int AS n FROM marketplace.fraud_signals WHERE rule='urgent_burst' AND subject=$1", [customer.id])).rows[0].n, 2);
 
     // 7. Run-now is super-admin only; thresholds change only through the audited settings route.
     assert.equal((await support.call('/staff/fraud/run', {})).status, 403);

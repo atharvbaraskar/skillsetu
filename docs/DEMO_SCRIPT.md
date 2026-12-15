@@ -104,3 +104,15 @@ Needs storage and scanner for uploads: `docker compose up -d storage scanner` (s
 4. **Duplicate.** As a second professional upload `<m>_clean.jpg`, and as a third the matching `<m>_duplicate.jpg`. The third case lists "Possible same card in other applications" with an **Open that case** button.
 5. **Human decision.** Start review, then request information or reject with a written reason. Point out that AI-01 never changed the case status by itself.
 6. **Evaluation.** Show docs/model-cards/AI-01.md: synthetic blind-set numbers, the duplicate recall drop, and why there is no OCR.
+
+## Phase C walkthrough: trust score, ranking and fraud signals (about 7 minutes)
+
+API, web and admin running as in section 1; no storage or scanner needed. The synthetic fraud scenarios are already in the dev database (`node scripts/make_fraud_scenarios.mjs --set demo`, then apply `services/ai/data/fraud_scenarios_demo.sql` with psql as the database owner).
+
+1. **Trust breakdown.** Sign in as meena.shinde.demo@skillsetu.local. On Overview, "Your trust score" shows 72/100 with six factor bars, including "Tone of review comments (estimate)". The change line names the last cause (for example a new review), and the History chart shows earlier scores.
+2. **Public trust page.** Tap **Public trust page**, or open the profile and tap **Trust score 72/100** (`/mr/professionals/<id>/trust` in Marathi). It shows only checked facts and says it is "not a government certificate or a licence". Use **Share this page**.
+3. **Ranking.** As the customer, describe a problem and look at the results: each card's reasons include the trust score. Show docs/model-cards/AI-05.md: match-v2 is better than distance-only and skill-only, not measurably better than match-v1, and the weights were not tuned on the evaluation set.
+4. **Dispute outcome.** In the staff console, resolve a disputed booking: an outcome (customer, professional or shared) is required. Only "customer" lowers the professional's dispute factor.
+5. **Fraud queue.** Open **Fraud signals**. Point out "a reason to look, not proof" and that nothing is suspended automatically. Open a high-severity "Duplicate identity evidence (AI-01)" signal: the evidence and **Open case** links.
+6. **Act with a reason.** On an urgent-booking burst choose **Investigate** and type a reason, then **Escalate**. Sign in as support: the signal now waits for a super-admin. As super-admin, **Dismiss** it (for example, a real emergency) and confirm; the history shows every step with its reason.
+7. **Rules and thresholds.** Show the thresholds panel and **Change** (it needs a reason and is kept in the settings history), then docs/model-cards/AI-04.md: per-rule precision and recall on synthetic data, with honest false alarms such as a real flood emergency.

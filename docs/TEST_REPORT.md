@@ -194,3 +194,28 @@ Commands run from the repository root in Git Bash on the 8 GB laptop.
 - The 1 MB heat map became a 65 KB block-averaged JPEG.
 
 **Not run in this phase:** a browser test of the findings panel with a real upload. This needs MinIO and ClamAV, which do not fit in memory next to the rest of the stack. It is planned for Phase I. The Docker image change (python:3.13-slim) is built in CI, not on this laptop.
+
+## Phase C: AI-05 trust and ranking, AI-04 fraud signals, 15 December 2026 (feat/phase-c-trust-fraud)
+
+Commands run from the repository root in Git Bash on the 8 GB laptop.
+
+| Check | Command | Result |
+|---|---|---|
+| Types | `NODE_OPTIONS=--max-old-space-size=1536 npm run typecheck` | pass |
+| Lint | `npm run lint` | pass, 0 warnings |
+| Unit (JS) | `npm test` | 9/9 root + 16/16 API (adds 6 tests: factors add up and stay within their maximum, newcomer neutral between a poor and a proven record, upheld dispute lowers only its factor, identity counts only after a reviewer check, tone lexicon in en/hi/mr/Hinglish with negation, match-v2 uses trust-v1 while match-v1 still ranks by stars) |
+| Integration (disposable PostGIS 16, all nine in one database) | `node node_modules/tsx/dist/cli.mjs --test --test-concurrency=1 services/api/test/*.integration.ts` | 9/9. **trust**: neutral first snapshot, no duplicate snapshot, identity +10, refresh after reviews, why it changed, unpublished review ignored, dispute outcome validation and effect, public page keys only, 404s, customer 403 on /pro/trust, preserving rollback of 016. **fraud**: burst and cancellation rules, second run adds nothing, staff-only queue (customer and finance 403), thresholds hidden from public settings, evidence bookings, reason required (400), checked transitions (409), escalated needs a super-admin (403), full action trail, accounts still enabled, a dismissed signal stays closed until newer events, run-now super-admin only, threshold change in range only, preserving rollback of 017 |
+| Ranking evaluation | `node node_modules/tsx/dist/cli.mjs scripts/evaluate_ranking.ts` | Synthetic, 64 requests: NDCG@3 distance-only 0.710, skill-only 0.733, match-v1 0.779, match-v2 0.787 (vs match-v1 +0.007, 95 % CI −0.016 to 0.032). See model-cards/AI-05.md |
+| Fraud evaluation (disposable PostGIS) | apply `fraud_scenarios_eval.sql`, then `node node_modules/tsx/dist/cli.mjs scripts/evaluate_fraud.ts eval` as the runtime role | Synthetic, 41 fraud subjects: precision 0.761, recall 0.854, ordinary false alarms 0.049, detection 32 ms. Run once, then once more after the per-professional grouping change (identical per-rule figures). See model-cards/AI-04.md |
+| Browser (stack) | `npx playwright test -c playwright.stack.config.ts tests/e2e/<spec>` | trust 2/2, find-ai 4/4, booking-flow 4/4, catalogue 2/2, fraud 1/1 (queue order, advisory notice, reason needed, note recorded, axe clean at 1366 and 390 px) |
+| Builds | `npm run build --workspace @skillsetu/web`, `--workspace @skillsetu/admin`, `--workspace @skillsetu/api` | pass |
+| Dev database | `scripts/run-api-host.ps1 -Migrate` | 016 and 017 applied; existing 130 bookings kept; synthetic demo fraud scenarios added (47 accounts, inserts only) |
+
+**Failures found and fixed:**
+- The fraud test missed a signal. The job compared database timestamps with the API host's clock, and events stamped a moment earlier fell outside the window. The job and staff actions now use database time.
+- The fraud test assumed an empty database and failed when run after the other eight tests. It now counts only its own people.
+- The console showed one bill signal per booking: a demo professional had eight near-identical rows. Bill outliers are now grouped per professional.
+- Browser test: the note text repeated across runs, and the "Close" button name clashed with the modal's close icon.
+- ESLint object-injection warnings in fraud.ts were replaced with Map and entries code.
+
+**Not run in this phase:** the full stack browser suite (only the specs above); real-world validation of either AI-04 or AI-05.

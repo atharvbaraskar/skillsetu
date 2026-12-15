@@ -178,3 +178,35 @@ Full method, factors and limits: [model-cards/AI-05.md](model-cards/AI-05.md).
 **Weight sensitivity.** Moving any single weight by ±10 points changed NDCG@3 by at most 0.03 and kept top-1 suitability between 0.844 and 0.906. Lowering the experience weight scored better, because the rubric ignores experience. **The weights were not changed**, since doing so would mean tuning on the evaluation set.
 
 **Not measured:** real customer outcomes, and labels from independent people.
+
+## AI-04 fraud-rules-v1, 15 December 2026 (synthetic scenarios, labels written first)
+
+Full description, thresholds and limits are in [model-cards/AI-04.md](model-cards/AI-04.md).
+
+**Data.**
+- `node scripts/make_fraud_scenarios.mjs --set eval` (seed 404) creates 136 synthetic accounts and 427 bookings.
+- The labels (fraud or not, per person) were committed in 689d8a4, before any rule ran.
+- The set includes evasive fraud and honest-but-unusual people on purpose.
+
+**Run.** On a disposable PostGIS, as the runtime role: `node node_modules/tsx/dist/cli.mjs scripts/evaluate_fraud.ts eval`.
+
+| Rule | Precision | Recall |
+|---|---|---|
+| urgent_burst | 0.800 | 0.800 |
+| repeat_cancellation | 0.917 | 0.846 |
+| bill_outlier | 0.500 | 0.857 |
+| review_pair | 0.833 | 0.833 |
+| duplicate_identity | 0.833 | 1.000 |
+| **All** | **0.761** | **0.854** |
+
+**Other results:**
+- 4 of 81 ordinary or near-threshold people were flagged (0.049), all by the bill rule.
+- Detection over the set took 32 ms.
+- The false alarms are the honest emergencies and large approved jobs the set was built to contain.
+- The misses are the evasive cases.
+
+**What was not done:**
+- Thresholds were **not** tuned on this set.
+- After the per-professional grouping change, the set was run once more to confirm that the subject-level results are identical. They are.
+- Isolation Forest was not attempted: there is no real event data.
+- No real outcomes are measured.
