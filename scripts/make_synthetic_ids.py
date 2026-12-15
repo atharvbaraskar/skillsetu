@@ -129,7 +129,7 @@ def pasted_text(photo: Image.Image, meta: dict, rng: random.Random, offset: tupl
 
 def build(name: str) -> None:
     seed, bases, per_variant = SETS[name]
-    rng = random.Random(seed)
+    rng = random.Random(seed)  # noqa: S311 (seeded test data, not security)
     folder = ROOT / 'synthetic_ids' / name
     folder.mkdir(parents=True, exist_ok=True)
     rows: list[dict] = []
@@ -158,7 +158,7 @@ def build(name: str) -> None:
     for i in picks():
         # Re-draw on the flat card so the name box position is known, then photograph it with the patch.
         flat, meta = flats[i]
-        photo = photograph(flat, random.Random(rng.randint(0, 2**31)))
+        photo = photograph(flat, random.Random(rng.randint(0, 2**31)))  # noqa: S311 (seeded test data, not security)
         offset = ((1200 - 1012) // 2, (820 - 638) // 2)
         save(f'{i:03d}_pasted.jpg', jpeg(pasted_text(photo, meta, rng, offset), rng.randint(85, 95)), 'pasted_text', 'tampered', i)
     for i in picks():
