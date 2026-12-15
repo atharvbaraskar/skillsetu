@@ -14,6 +14,8 @@ from app.documents import (
 )
 from app.documents import METHOD_VERSION as DOC_VERSION
 from app.documents import analyze as analyze_document
+from app.llm import configured as llm_configured
+from app.llm import rephrase as llm_rephrase
 from app.problem import MODEL_VERSION, classify
 from app.video import MAX_BYTES as VIDEO_MAX_BYTES
 from app.video import METHOD_VERSION as VIDEO_VERSION
@@ -61,6 +63,12 @@ class VideoCompareRequest(BaseModel):
     candidates: list[VideoSignatureCandidate] = Field(max_length=200)
 
 
+class RephraseRequest(BaseModel):
+    model_config = {'extra': 'forbid'}
+    text: str = Field(min_length=1, max_length=1200)
+    locale: Literal['en', 'hi', 'mr']
+
+
 app = FastAPI(title='SkillSetu Brain', version='0.2.0')
 
 
@@ -85,6 +93,14 @@ def models() -> dict:
 def classify_problem(request: ProblemRequest) -> dict:
     """Suggests a trade, skills, urgency and safety guidance. Advisory only."""
     return classify(request.text)
+
+
+@app.post('/v1/help/rephrase')
+def help_rephrase(request: RephraseRequest) -> dict:
+    """Rewords a fixed help answer with the optional local model; text is null when it is off or fails."""
+    if not llm_configured():
+        return {'text': None, 'reason': 'local_model_off'}
+    return {'text': llm_rephrase(request.text, request.locale)}
 
 
 @app.post('/v1/documents/analyze')

@@ -521,3 +521,43 @@ a.btn{text-decoration:none}
 .live-map-head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;font-size:13px}
 .live-map{height:260px;border-radius:10px;border:1px solid #e5e9e3;margin:10px 0 6px;z-index:0}
 .demo-tag{background:#fde7d6;color:#7c2d12}
+
+/* Phase F: voice input, booking chat and the help assistant. */
+.mic-button{width:44px;height:44px;min-width:44px;border-radius:50%;border:1px solid #d7e1da;background:#fff;color:var(--teal-dark);display:inline-grid;place-items:center;align-self:center}
+.mic-button:hover{border-color:var(--teal);background:#eff7f2}
+.mic-button.listening{background:#fde8e4;border-color:#e7a497;color:#9b2c1d;box-shadow:0 0 0 4px rgba(231,164,151,.35)}
+@media (prefers-reduced-motion:no-preference){.mic-button.listening{animation:mic-pulse 1.4s ease-in-out infinite}}
+@keyframes mic-pulse{50%{box-shadow:0 0 0 8px rgba(231,164,151,.15)}}
+.mic-note{grid-column:1/-1;flex-basis:100%;order:5;margin:0;font-size:12px;line-height:1.5;color:var(--muted)}
+.mic-note:empty{display:none}
+.find-form.has-mic{grid-template-columns:1fr auto auto}
+.voice-field{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;margin:-9px 0 17px}
+.voice-field .mic-button{align-self:start}
+.chat-button{position:relative}
+.chat-badge{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--teal-dark);color:#fff;font-size:11px;font-weight:800;display:inline-grid;place-items:center;line-height:1}
+.chat-panel{display:grid;gap:10px;margin-top:6px}
+.chat-translate{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:12px;color:var(--muted)}
+.chat-log,.assistant-log{list-style:none;margin:0;padding:10px;display:flex;flex-direction:column;gap:8px;background:#f3f7f2;border:1px solid #e3e8df;border-radius:12px;max-height:min(50vh,420px);min-height:160px;overflow:auto}
+.chat-msg{max-width:85%;padding:9px 12px;border-radius:14px;background:#fff;border:1px solid #e3e8df}
+.chat-msg p{margin:0;font-size:14px;line-height:1.5;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-msg.mine{align-self:flex-end;background:#e2f1e7;border-color:#c5dfcf}
+.chat-msg.theirs{align-self:flex-start}
+.chat-meta{display:flex;align-items:center;gap:4px;font-size:11.5px;color:#4f625c;margin:2px 0 4px}
+.chat-msg p+.chat-meta{margin:6px 0 0}
+.chat-empty{align-self:center;text-align:center;font-size:13px;color:var(--muted);padding:18px 8px}
+.chat-end{height:0;padding:0;margin:0;border:0}
+.chat-form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.chat-form textarea,.chat-form input{flex:1 1 180px;min-width:0;min-height:44px;border:1px solid #dce6dc;background:#fff;border-radius:12px;padding:10px 12px;font-size:14px;color:var(--ink);resize:vertical}
+.chat-send{min-width:44px;min-height:44px;padding:0 14px}
+.help-assistant{display:grid;gap:12px;background:#fff;border:1px solid #dfe9e0;border-radius:16px;padding:20px;margin:22px 0}
+.help-assistant-head{display:flex;gap:12px;align-items:flex-start}
+.help-assistant-head h2{font-family:Manrope,sans-serif;font-size:18px;margin:0 0 4px}
+.ai-icon.small{width:40px;height:40px;flex-shrink:0;border-radius:12px;background:#e2f1e7;color:var(--teal);display:grid;place-items:center}
+.help-assistant .example-chips{margin-top:0}
+.help-assistant .chip{min-height:44px;font-size:12px}
+.assistant-alert{border-color:#efc0b6;background:#fff7f5}
+.assistant-flag{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#9b2c1d;margin-bottom:4px}
+.assistant-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.assistant-links .btn{min-height:44px}
+.booking-actions .chat-button{min-height:44px}
+@media(max-width:760px){.find-form.has-mic{grid-template-columns:auto 1fr}.find-form.has-mic textarea{grid-column:1/-1}.chat-msg{max-width:92%}.help-assistant{padding:16px}}

@@ -20,6 +20,8 @@ import { catalogue } from './catalogue.ts';
 import { tickets } from './tickets.ts';
 import { tracking } from './tracking.ts';
 import { earnings } from './earnings.ts';
+import { chat } from './chat.ts';
+import { helpBot } from './help-bot.ts';
 import { fraud } from './fraud.ts';
 import type { Brain } from './brain.ts';
 
@@ -52,6 +54,8 @@ export interface IdentityConfig {
   limits?: { anonymousPerMinute: number; accountPerMinute: number; ipCeilingPerMinute: number };
   /** Offer "Simulate travel (demo)" (DEMO_TOOLS=on). Never on in production. */
   demoTools?: boolean;
+  /** Optional local-model rewording for the help assistant (HELP_REPHRASE=on). */
+  helpRephrase?: (text: string, locale: 'en' | 'hi' | 'mr') => Promise<string | null>;
   /** Milliseconds between simulated travel points; tests pass a small value. */
   simulateStepMs?: number;
 }
@@ -169,6 +173,8 @@ export async function identity(config: IdentityConfig) {
   // Before the marketplace router: its /pro/bookings/:id/:action would claim /location.
   router.use('/market', earnings({ pool, actor }));
   router.use('/market', tracking({ pool, actor, demoTools: config.demoTools, simulateStepMs: config.simulateStepMs }));
+  router.use('/market', chat({ pool, actor }));
+  router.use('/market', helpBot({ pool, rephrase: config.helpRephrase }));
   if (config.brain)
     router.use('/market', marketplace({ pool, key, brain: config.brain, actor, peekMailbox: config.peekMailbox, emailProvider: config.emailProvider ?? 'local-mailbox', clock: config.clock }));
   router.post('/register', async (req, res) => {

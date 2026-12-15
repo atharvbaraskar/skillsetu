@@ -51,6 +51,27 @@ export function brainClient(origin: string, timeoutMs = 5000): Brain {
   };
 }
 
+// Help assistant rewording (Phase F). The AI service asks its optional local Ollama model and
+// answers {text: null} when none is configured. The API checks the result again (acceptRephrase).
+export function helpRephraser(origin: string, timeoutMs = 5000) {
+  const answer = z.object({ text: z.string().max(2000).nullable() });
+  return async (text: string, locale: 'en' | 'hi' | 'mr') => {
+    try {
+      const response = await fetch(origin + '/v1/help/rephrase', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, locale }),
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (!response.ok) return null;
+      const parsed = answer.safeParse(await response.json());
+      return parsed.success ? parsed.data.text : null;
+    } catch {
+      return null;
+    }
+  };
+}
+
 // AI-01 document screening. Advisory only: the result is shown to a verifier, who decides.
 const documentLabel = z.enum(['No obvious anomaly', 'Needs manual inspection', 'Suspicious anomaly', 'Insufficient quality']);
 const documentResult = z.object({

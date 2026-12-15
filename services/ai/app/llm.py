@@ -98,3 +98,54 @@ def suggest(text: str, skills_by_trade: dict[str, tuple[str, ...]]) -> Answer | 
     if any(skill not in allowed for skill in answer.skills):
         return None
     return answer
+
+
+# ---------- help assistant rewording (Phase F) ----------
+LANGUAGE_NAMES = {'en': 'English', 'hi': 'Hindi (Devanagari script)', 'mr': 'Marathi (Devanagari script)'}
+NUMBER = re.compile(r'\d+')
+
+
+def _numbers(text: str) -> list[str]:
+    return sorted(NUMBER.findall(text))
+
+
+def rephrase(text: str, locale: str) -> str | None:
+    """Rewords a fixed help answer more naturally, or returns None.
+
+    Only the fixed answer is sent (never the user's question), at temperature 0 with the
+    same 4 second limit. The result must keep exactly the same numbers and stay near the
+    original length; the API checks it again before showing it, labelled as reworded.
+    """
+    target = urlsplit(os.environ.get('OLLAMA_URL', '').strip())
+    if target.scheme not in ('http', 'https') or not target.hostname or locale not in LANGUAGE_NAMES:
+        return None
+    body = {
+        'model': model_name(),
+        'stream': False,
+        'options': {'temperature': 0},
+        'messages': [
+            {
+                'role': 'system',
+                'content': f'Rewrite the help text in friendly, simple {LANGUAGE_NAMES[locale]}. Keep every fact, '
+                'step, name and number exactly. Do not add advice, numbers, links, contact details or new facts. '
+                'Reply with the rewritten text only.',
+            },
+            {'role': 'user', 'content': text[:1200]},
+        ],
+    }
+    connection_class = http.client.HTTPSConnection if target.scheme == 'https' else http.client.HTTPConnection
+    connection = connection_class(target.hostname, target.port, timeout=TIMEOUT_SECONDS)
+    try:
+        path = target.path.rstrip('/') + '/api/chat'
+        connection.request('POST', path, json.dumps(body).encode('utf-8'), {'Content-Type': 'application/json'})
+        response = connection.getresponse()
+        if response.status != 200:
+            return None
+        out = str(json.loads(response.read().decode('utf-8'))['message']['content']).strip()
+    except (OSError, ValueError, KeyError, TypeError, http.client.HTTPException):
+        return None
+    finally:
+        connection.close()
+    if not out or not 0.5 * len(text) <= len(out) <= 1.6 * len(text) or _numbers(out) != _numbers(text):
+        return None
+    return out

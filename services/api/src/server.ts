@@ -6,7 +6,7 @@ import { tick } from './dispatch.ts';
 import { settle } from './policies.ts';
 import { defaultLimits, identity } from './identity.ts';
 import { localDelivery, peekLocalMailbox, routedDelivery, smtpDelivery } from './provider.ts';
-import { brainClient, documentClient, videoClient } from './brain.ts';
+import { brainClient, documentClient, helpRephraser, videoClient } from './brain.ts';
 import { analysisTick } from './analysis.ts';
 import { refreshDueTrust } from './trust.ts';
 import { fraudTick } from './fraud.ts';
@@ -34,6 +34,8 @@ const env = z
     DEV_MAILBOX: z.enum(['on', 'off']).default('off'),
     // "Simulate travel (demo)" on the professional's job card. Local demos only.
     DEMO_TOOLS: z.enum(['on', 'off']).default('off'),
+    // Help assistant rewording through the AI service's optional local Ollama model. Off by default.
+    HELP_REPHRASE: z.enum(['on', 'off']).default('off'),
     RATE_LIMIT_ANON_PER_MINUTE: z.coerce.number().int().min(10).max(100000).default(defaultLimits.anonymousPerMinute),
     RATE_LIMIT_ACCOUNT_PER_MINUTE: z.coerce.number().int().min(10).max(100000).default(defaultLimits.accountPerMinute),
     RATE_LIMIT_IP_CEILING_PER_MINUTE: z.coerce.number().int().min(10).max(1000000).default(defaultLimits.ipCeilingPerMinute),
@@ -76,6 +78,7 @@ const auth = await identity({
   staffOrigin: c.STAFF_ORIGIN,
   secure: false,
   demoTools: c.DEMO_TOOLS === 'on' && process.env.NODE_ENV !== 'production',
+  helpRephrase: c.HELP_REPHRASE === 'on' ? helpRephraser(c.AI_ORIGIN) : undefined,
   limits: {
     anonymousPerMinute: c.RATE_LIMIT_ANON_PER_MINUTE,
     accountPerMinute: c.RATE_LIMIT_ACCOUNT_PER_MINUTE,

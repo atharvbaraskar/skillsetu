@@ -28,6 +28,7 @@ const settingLabel = new Map([
   ['dispute_resolution_hours', 'Dispute: resolution'],
   ['daily_job_cap_default', 'Default daily job cap'],
   ['platform_fee_paise', 'Platform fee (paise)'],
+  ['chat_messages_per_minute', 'Chat: messages per person per minute'],
 ]);
 
 export function Catalogue({ api, role }: { api: Api; role: string }) {

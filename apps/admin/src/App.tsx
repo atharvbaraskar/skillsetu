@@ -192,6 +192,7 @@ function OverviewPage({ api, go }: { api: Api; go: (t: Tab) => void }) {
   );
 }
 
+interface ChatMessage { id: string; role: 'customer' | 'professional'; author: string; body: string; masked: boolean; at: string }
 interface StaffBooking {
   id: string; ref: string; status: string; trade: string; problem: string; totalPaise: number; slotStart: string; paymentStatus: string;
   professional: { name: string }; customer: { name: string }; events: { event: string; note: string | null }[];
@@ -206,6 +207,25 @@ function Bookings({ api, role }: { api: Api; role: string }) {
     void load();
   }, [load]);
   const [resolving, setResolving] = useState<StaffBooking | null>(null);
+  const [reading, setReading] = useState<{ booking: StaffBooking; messages: ChatMessage[] | null; error: string } | null>(null);
+  const confirm = useConfirm();
+  // A booking chat is private; support may open it only while the booking is Disputed, and the read is logged.
+  async function readChat(b: StaffBooking) {
+    const sure = await confirm({
+      title: `Read the chat for ${b.ref}?`,
+      body: 'Booking chats are private. Support may read one only during a dispute. This read is logged, and the booking history tells both sides that support read the chat.',
+      confirm: 'Read chat',
+      cancel: 'Cancel',
+    });
+    if (!sure) return;
+    setReading({ booking: b, messages: null, error: '' });
+    try {
+      const r = await api<{ messages: ChatMessage[] }>(`/market/staff/bookings/${b.id}/chat`);
+      setReading({ booking: b, messages: r.messages, error: '' });
+    } catch (err) {
+      setReading({ booking: b, messages: null, error: errorText(err) });
+    }
+  }
   const [reason, setReason] = useState('');
   const [outcome, setOutcome] = useState<'' | 'customer' | 'professional' | 'shared'>('');
   async function resolve(e: FormEvent) {
@@ -240,11 +260,35 @@ function Bookings({ api, role }: { api: Api; role: string }) {
             </div>
             <StatusBadge status={b.status} />
             <strong>{rupees(b.totalPaise)}</strong>
-            {b.status === 'Disputed' && ['super_admin', 'support'].includes(role) && <button className="btn btn-primary btn-small" onClick={() => setResolving(b)}>Resolve</button>}
+            {b.status === 'Disputed' && ['super_admin', 'support'].includes(role) && (
+              <>
+                <button className="btn btn-secondary btn-small" onClick={() => void readChat(b)}><Icon name="MessageCircle" size={16} /> Read chat</button>
+                <button className="btn btn-primary btn-small" onClick={() => setResolving(b)}>Resolve</button>
+              </>
+            )}
           </div>
         ))}
         {rows && visible.length === 0 && <EmptyState icon="CalendarDays" title="No bookings with this status" />}
       </div>
+      {reading && (
+        <Modal title="Booking chat" kicker={`${reading.booking.ref} · dispute`} icon="MessageCircle" onClose={() => setReading(null)}>
+          {reading.error && <div className="form-error" role="alert">{reading.error} <button className="link-button" onClick={() => void readChat(reading.booking)}>Try again</button></div>}
+          {!reading.messages && !reading.error && <Skeleton />}
+          {reading.messages?.length === 0 && <EmptyState icon="MessageCircle" title="No messages in this booking" />}
+          {reading.messages && reading.messages.length > 0 && (
+            <ol className="chat-log staff">
+              {reading.messages.map((m) => (
+                <li key={m.id} className={m.role === 'customer' ? 'chat-msg theirs' : 'chat-msg mine'}>
+                  <span className="chat-meta">{m.author} · {m.role === 'customer' ? 'Customer' : 'Professional'} · {dateTime(m.at)}</span>
+                  <p>{m.body}</p>
+                  {m.masked && <span className="chat-meta">Contact details were hidden automatically.</span>}
+                </li>
+              ))}
+            </ol>
+          )}
+          <p className="fine-print">Read-only. Messages were masked for phone numbers, e-mail addresses and UPI IDs before they were stored.</p>
+        </Modal>
+      )}
       {resolving && (
         <Modal title="Resolve dispute" kicker={resolving.ref} icon="Scale" onClose={() => setResolving(null)}>
           <p>Customer’s complaint: “{resolving.events.at(-1)?.note ?? 'not recorded'}”. Record the outcome; it is kept in the booking history.</p>
