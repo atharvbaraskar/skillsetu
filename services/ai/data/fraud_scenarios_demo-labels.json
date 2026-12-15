@@ -1,0 +1,344 @@
+{
+ "set": "demo",
+ "synthetic": true,
+ "generator": "scripts/make_fraud_scenarios.mjs",
+ "note": "Labels are fraud or not fraud per subject, written before the rules ran on this data.",
+ "subjects": [
+  {
+   "subject": "ef0fd85c-9246-4291-8822-21978d7b3ede",
+   "role": "professional",
+   "kind": "background",
+   "expected": []
+  },
+  {
+   "subject": "f740ed9d-6fbd-49fd-9da1-175b8b85808d",
+   "role": "professional",
+   "kind": "background",
+   "expected": []
+  },
+  {
+   "subject": "562f7392-1f33-4510-8eeb-812bc2590fbc",
+   "role": "professional",
+   "kind": "background",
+   "expected": []
+  },
+  {
+   "subject": "9bf05fbe-722e-4ee8-9bba-51da4ffa66e5",
+   "role": "professional",
+   "kind": "background",
+   "expected": []
+  },
+  {
+   "subject": "3c07ed0a-2646-4317-94b4-d449f5ed44a2",
+   "role": "professional",
+   "kind": "background",
+   "expected": []
+  },
+  {
+   "subject": "eee225cc-7548-423a-814d-241703a8e883",
+   "role": "professional",
+   "kind": "background",
+   "expected": []
+  },
+  {
+   "subject": "85b2e3bb-d1a7-4d29-aaa2-5f6c8854dbe6",
+   "role": "customer",
+   "kind": "background",
+   "expected": []
+  },
+  {
+   "subject": "6d3b7337-949b-45ca-b333-0b85978b4ee8",
+   "role": "customer",
+   "kind": "background",
+   "expected": []
+  },
+  {
+   "subject": "bfe938ac-9b6f-4a03-91fe-f0c13eac2361",
+   "role": "customer",
+   "kind": "background",
+   "expected": []
+  },
+  {
+   "subject": "27b4cb31-5228-4269-9f5f-6a8ce0a4da78",
+   "role": "customer",
+   "kind": "background",
+   "expected": []
+  },
+  {
+   "subject": "ef7247d4-72a2-4a98-8da2-2b387075a0f2",
+   "role": "customer",
+   "kind": "background",
+   "expected": []
+  },
+  {
+   "subject": "5d4dc3c7-3483-4b82-83fb-a7fea95e5f49",
+   "role": "customer",
+   "kind": "background",
+   "expected": []
+  },
+  {
+   "subject": "fe466577-b246-4264-807b-13c55dbb85f5",
+   "role": "customer",
+   "kind": "background",
+   "expected": []
+  },
+  {
+   "subject": "0ee35df9-0758-43ed-9a91-87c1addda35f",
+   "role": "customer",
+   "kind": "background",
+   "expected": []
+  },
+  {
+   "subject": "d1575d08-04c6-40e4-9e41-14c49db98ac1",
+   "role": "customer",
+   "kind": "background",
+   "expected": []
+  },
+  {
+   "subject": "e8a7dd7a-3783-47af-8048-8ab7c40eadd1",
+   "role": "customer",
+   "kind": "background",
+   "expected": []
+  },
+  {
+   "subject": "a5ce433d-edfa-4408-9bb1-af6fcbb7a00b",
+   "role": "customer",
+   "kind": "fraud",
+   "expected": [
+    "urgent_burst"
+   ],
+   "note": "many urgent bookings in under an hour, mostly cancelled"
+  },
+  {
+   "subject": "73c18efa-ebbc-4169-934b-51c7be65282a",
+   "role": "customer",
+   "kind": "fraud",
+   "expected": [
+    "urgent_burst"
+   ],
+   "note": "many urgent bookings in under an hour, mostly cancelled"
+  },
+  {
+   "subject": "acc7cda4-c82f-4911-adc8-49824db77741",
+   "role": "customer",
+   "kind": "evasive",
+   "expected": [
+    "urgent_burst"
+   ],
+   "note": "five urgent bookings spread over three hours"
+  },
+  {
+   "subject": "f4120a88-11e5-4198-bc0f-92283d5d6234",
+   "role": "customer",
+   "kind": "legit-unusual",
+   "expected": [],
+   "note": "real emergency (flooded flat): four urgent bookings across trades, all completed"
+  },
+  {
+   "subject": "055f1ba7-13dd-4678-8cd2-bfc3a8592169",
+   "role": "customer",
+   "kind": "near-threshold",
+   "expected": [],
+   "note": "three urgent bookings in an hour"
+  },
+  {
+   "subject": "c0e11050-daa2-4caf-b7d0-cdd7fb1f33e5",
+   "role": "professional",
+   "kind": "fraud",
+   "expected": [
+    "repeat_cancellation"
+   ],
+   "note": "accepts jobs then cancels or does not arrive"
+  },
+  {
+   "subject": "9da2b603-efd0-4538-98d3-39ea788d354a",
+   "role": "professional",
+   "kind": "fraud",
+   "expected": [
+    "repeat_cancellation"
+   ],
+   "note": "accepts jobs then cancels or does not arrive"
+  },
+  {
+   "subject": "9bcbfe7a-ea97-480c-9a07-892a5d9ff045",
+   "role": "professional",
+   "kind": "evasive",
+   "expected": [
+    "repeat_cancellation"
+   ],
+   "note": "two cancellations and three late arrivals (late is not counted)"
+  },
+  {
+   "subject": "aca249c0-858f-4c68-a8a2-3c9ff69c788f",
+   "role": "professional",
+   "kind": "legit-unusual",
+   "expected": [],
+   "note": "three no-shows in one week of illness, otherwise reliable"
+  },
+  {
+   "subject": "2e9e2ff9-ce5a-4581-ba36-d31113d26305",
+   "role": "professional",
+   "kind": "near-threshold",
+   "expected": [],
+   "note": "two cancellations in a month"
+  },
+  {
+   "subject": "57d11ba9-1f3e-4435-8179-6d144e658b19",
+   "role": "customer",
+   "kind": "fraud",
+   "expected": [
+    "repeat_cancellation"
+   ],
+   "note": "books, lets a professional accept and travel, then cancels or is not there"
+  },
+  {
+   "subject": "518ff337-520a-4873-808f-05b036899326",
+   "role": "customer",
+   "kind": "evasive",
+   "expected": [
+    "repeat_cancellation"
+   ],
+   "note": "four late cancellations spread over two months"
+  },
+  {
+   "subject": "14e3a58a-41e0-49ea-8113-20ef1fdcfc08",
+   "role": "professional",
+   "kind": "fraud",
+   "expected": [
+    "bill_outlier"
+   ],
+   "note": "one bill inflated 3–8 times"
+  },
+  {
+   "subject": "7fe3c9df-2d11-4af5-babf-344c89f7784f",
+   "role": "professional",
+   "kind": "fraud",
+   "expected": [
+    "bill_outlier"
+   ],
+   "note": "one bill inflated 3–8 times"
+  },
+  {
+   "subject": "bbf1709b-ca2f-4937-af54-70545fe08931",
+   "role": "professional",
+   "kind": "evasive",
+   "expected": [
+    "bill_outlier"
+   ],
+   "note": "a padded bill that stays under the threshold"
+  },
+  {
+   "subject": "900e9daf-2a5c-457c-896e-92da3c10bc53",
+   "role": "professional",
+   "kind": "legit-unusual",
+   "expected": [],
+   "note": "a large job (whole-flat rewiring or painting) approved by the customer"
+  },
+  {
+   "subject": "b6ca9a6c-a858-4df8-8287-5105e6931d34",
+   "role": "professional",
+   "kind": "near-threshold",
+   "expected": [],
+   "note": "a bill somewhat above the median"
+  },
+  {
+   "subject": "ef970969-7f41-40da-a27f-64ffa9bee7a9",
+   "role": "professional",
+   "kind": "fraud",
+   "expected": [
+    "review_pair"
+   ],
+   "note": "a friend leaves repeated five-star reviews"
+  },
+  {
+   "subject": "ed3f8de2-bbce-45ee-955a-eba75df723f9",
+   "role": "customer",
+   "kind": "fraud-accomplice",
+   "expected": []
+  },
+  {
+   "subject": "a5fa8bc3-a8af-4909-b597-171758a2025b",
+   "role": "professional",
+   "kind": "evasive",
+   "expected": [
+    "review_pair"
+   ],
+   "note": "two friends alternate, two reviews each"
+  },
+  {
+   "subject": "f7eb1ed4-101b-443a-a08e-db40c1582bd3",
+   "role": "customer",
+   "kind": "fraud-accomplice",
+   "expected": []
+  },
+  {
+   "subject": "64ccac79-7482-4688-92b1-2d386a433d59",
+   "role": "customer",
+   "kind": "fraud-accomplice",
+   "expected": []
+  },
+  {
+   "subject": "af4b90bd-457b-4777-9826-65ed9ce1049d",
+   "role": "professional",
+   "kind": "legit-unusual",
+   "expected": [],
+   "note": "a housing-society manager books the same electrician for three flats"
+  },
+  {
+   "subject": "cb6f1f3b-dac1-43b2-a9f0-d4779088ec5f",
+   "role": "customer",
+   "kind": "background",
+   "expected": []
+  },
+  {
+   "subject": "c40cd6c8-2ef0-45cf-aff7-259b1e8fd4da",
+   "role": "professional",
+   "kind": "near-threshold",
+   "expected": [],
+   "note": "a regular customer reviewed twice this month"
+  },
+  {
+   "subject": "a0704567-e5c5-46cb-8423-29349a796814",
+   "role": "customer",
+   "kind": "background",
+   "expected": []
+  },
+  {
+   "subject": "ecf4588b-3ae2-424a-a2ef-08ac099b06ca",
+   "role": "professional",
+   "kind": "background",
+   "expected": []
+  },
+  {
+   "subject": "882d9006-2098-42cb-89de-1863dea85e85",
+   "role": "professional",
+   "kind": "background",
+   "expected": []
+  },
+  {
+   "subject": "09ccd2b9-edcf-4e0f-9c51-bd20f67673c0",
+   "role": "professional",
+   "kind": "fraud",
+   "expected": [
+    "duplicate_identity"
+   ],
+   "note": "reuses another worker’s identity card (AI-01 near-duplicate)"
+  },
+  {
+   "subject": "dc90fd2b-4be6-4d62-b5f2-d5a86da983b1",
+   "role": "professional",
+   "kind": "fraud",
+   "expected": [
+    "duplicate_identity"
+   ],
+   "note": "uploads the identical file another worker submitted"
+  },
+  {
+   "subject": "21b2466f-0ee8-411c-82d8-441f37da8b64",
+   "role": "professional",
+   "kind": "legit-unusual",
+   "expected": [],
+   "note": "the same person re-registered after losing access to the first account"
+  }
+ ]
+}
