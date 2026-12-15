@@ -9,6 +9,7 @@ import { Icon, Modal, StatusBadge, useToast } from '@skillsetu/ui/kit';
 import { ApiError, errorText, rupees } from '@skillsetu/ui/api';
 import { time, when } from '@skillsetu/ui/format';
 import { useSession } from './session';
+import { MicButton } from './voice-input';
 import { serviceName, useCatalogue } from './price-card';
 import { SlotPicker, useSlots } from './slot-picker';
 
@@ -232,7 +233,11 @@ export function BookingModal(props: {
           {error && <div className="form-error" role="alert">{error}</div>}
           {step === 'details' && (
             <form className="modal-form" onSubmit={details}>
-              <label>{t('Describe the problem', 'समस्या बताइए', 'समस्या सांगा')}<textarea rows={3} value={problem} onChange={(e) => setProblem(e.target.value)} minLength={3} maxLength={1000} required /></label>
+              <label htmlFor="booking-problem">{t('Describe the problem', 'समस्या बताइए', 'समस्या सांगा')}</label>
+              <div className="voice-field">
+                <textarea id="booking-problem" rows={3} value={problem} onChange={(e) => setProblem(e.target.value)} minLength={3} maxLength={1000} required />
+                <MicButton value={problem} onChange={setProblem} maxLength={1000} />
+              </div>
               {card && card.services.length > 0 && (
                 <label>{t('Closest job (optional)', 'सबसे मिलता काम (वैकल्पिक)', 'जवळचे काम (ऐच्छिक)')}
                   <select value={service} onChange={(e) => setService(e.target.value)}>

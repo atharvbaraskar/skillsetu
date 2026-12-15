@@ -12,6 +12,7 @@ import { ReportModal, TripCard } from './booking-care';
 import { AvailabilityEditor, OnlineCard } from './pro-availability';
 import { ProCancelModal, RateCustomerModal, ReworkAnswerModal } from './booking-policy';
 import { ShareLocation, rememberSharing } from './live-tracking';
+import { ChatButton, hasChat, useChatUnread } from './booking-chat';
 import { EarningsView, JobHistory } from './pro-earnings';
 
 interface Summary {
@@ -160,6 +161,7 @@ function Jobs({ bookings, act, refresh }: { bookings: Booking[]; act: Act; refre
   const [filter, setFilter] = useState('Open');
   const [codes, setCodes] = useState<Record<string, string>>({});
   const [report, setReport] = useState<Booking | null>(null);
+  const { unread, refresh: refreshUnread } = useChatUnread(true);
   const [item, setItem] = useState<Record<string, { kind: 'labour' | 'material'; label: string; quantity: string; rupees: string }>>({});
   const filters = ['Open', 'Requested', 'Accepted', 'InProgress', 'Completed', 'Closed', 'All'];
   const visible = bookings.filter((b) => filter === 'All' || (filter === 'Open' ? ['Requested', 'Accepted', 'InProgress', 'Completed', 'PaymentDue'].includes(b.status) || b.rework?.status === 'Open' : b.status === filter || (filter === 'Completed' && b.status === 'PaymentDue')));
@@ -276,6 +278,7 @@ function Jobs({ bookings, act, refresh }: { bookings: Booking[]; act: Act; refre
                 }}><Icon name="Wallet" size={14} /> {t('Cash received', 'नकद मिला', 'रोख मिळाले')}</button>}
                 {b.status === 'Closed' && b.customerRated === false && <button className="btn btn-outline btn-small" onClick={() => setRate(b)}><Icon name="Star" size={14} /> {t('Rate this visit', 'इस विज़िट को रेटिंग दें', 'या भेटीला रेटिंग द्या')}</button>}
                 {b.rework?.status === 'Open' && <button className="btn btn-primary btn-small" onClick={() => setRework(b)}><Icon name="Wrench" size={14} /> {t('Answer rework request', 'दोबारा काम का जवाब दें', 'पुन्हा कामाला उत्तर द्या')}</button>}
+                {hasChat(b) && <ChatButton booking={{ id: b.id, ref: b.ref }} unread={unread.get(b.id) ?? 0} onClosed={() => void refreshUnread()} />}
                 {['Accepted', 'InProgress', 'Completed', 'Disputed'].includes(b.status) && <button className="btn btn-quiet btn-small sos-button" onClick={() => setReport(b)}><Icon name="Siren" size={14} /> {t('Report a problem / SOS', 'समस्या / SOS', 'अडचण / SOS')}</button>}
                 <GetHelpButton booking={{ id: b.id, ref: b.ref }} className="btn btn-quiet btn-small" />
               </div>

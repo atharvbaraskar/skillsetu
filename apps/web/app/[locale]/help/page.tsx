@@ -6,6 +6,7 @@ import {describe, href, isLocale, locales, localized, translator} from '../../..
 import {fillRules, helpArticles, helpTopics} from '../../../content/help';
 import {HelpActions, HelpSearch} from '../../help-centre';
 import {SupportContact} from '../../support-contact';
+import {HelpAssistant} from '../../help-assistant';
 
 type Params = {params: Promise<{locale: string}>};
 export async function generateMetadata({params}: Params): Promise<Metadata> {
@@ -27,6 +28,7 @@ export default async function HelpCentre({params}: Params) {
       <p>{summary}</p>
     </div>
     <HelpSearch locale={locale}/>
+    <HelpAssistant/>
     <HelpActions/>
     {helpTopics.map(topic => <section className="help-topic" key={topic.key} aria-labelledby={'topic-' + topic.key}>
       <h2 id={'topic-' + topic.key}>{localized(topic.title, locale)}</h2>

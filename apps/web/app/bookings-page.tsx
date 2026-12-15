@@ -9,6 +9,7 @@ import { GetHelpButton } from './help-centre';
 import { BillTable, BookingMeta, Timeline, type BillItem, type Booking } from './booking-parts';
 import { ReportModal, RescheduleModal, RetryModal, TripCard } from './booking-care';
 import { LiveMap } from './live-tracking';
+import { ChatButton, hasChat, useChatUnread } from './booking-chat';
 import { PolicyNotices, ReviewModal, ReworkModal } from './booking-policy';
 
 const filters = ['All', 'Requested', 'Accepted', 'InProgress', 'Completed', 'Closed', 'Cancelled'];
@@ -30,6 +31,7 @@ export function CustomerBookings() {
   const [reschedule, setReschedule] = useState<Booking | null>(null);
   const [retry, setRetry] = useState<Booking | null>(null);
   const [rework, setRework] = useState<Booking | null>(null);
+  const { unread, refresh: refreshUnread } = useChatUnread(account?.role === 'customer');
   const load = useCallback(async () => {
     try {
       const r = await api<{ bookings: Booking[] }>('/market/bookings');
@@ -164,6 +166,7 @@ export function CustomerBookings() {
                   danger: true,
                 })) void act(b, '/cancel', charge > 0 ? { acceptCharge: true } : {}, t('Booking cancelled.', 'बुकिंग रद्द।', 'बुकिंग रद्द.'));
               }}>{t('Cancel', 'रद्द करें', 'रद्द करा')}</button>}
+              {hasChat(b) && <ChatButton booking={{ id: b.id, ref: b.ref }} unread={unread.get(b.id) ?? 0} onClosed={() => void refreshUnread()} />}
               {['Requested', 'Accepted', 'InProgress', 'Completed', 'Disputed'].includes(b.status) && <button className="btn btn-quiet btn-small sos-button" onClick={() => setReport(b)}><Icon name="Siren" size={14} /> {t('Report a problem / SOS', 'समस्या / SOS', 'अडचण / SOS')}</button>}
               <GetHelpButton booking={{ id: b.id, ref: b.ref }} className="btn btn-quiet btn-small" />
               {b.status === 'Closed' && !b.review && <button className="btn btn-primary btn-small" onClick={() => setReview(b)}>{t('Leave review', 'समीक्षा दें', 'अभिप्राय द्या')}</button>}
