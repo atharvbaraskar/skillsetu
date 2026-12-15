@@ -9,7 +9,6 @@ import {AreaLd, areaMetadata, Chips, readArea} from '../../area';
 type Params = {params: Promise<{locale: string; locality: string; trade: string}>};
 export const dynamicParams = true;
 export const revalidate = 86400;
-export function generateStaticParams() {return [];}
 export async function generateMetadata({params}: Params) {
   const {locale, path, title, summary} = await readArea(params);
   return areaMetadata(locale, path, title, summary);
