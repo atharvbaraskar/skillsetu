@@ -72,5 +72,7 @@ test('staff video review: advisory finding, timestamped moments, rubric review; 
   await staff.screenshot({path: info.outputPath('video-review-390.png'), fullPage: true});
   await staff.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
+  // The case page itself does not scroll sideways at phone width.
+  expect(await staff.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await context.close();
 });

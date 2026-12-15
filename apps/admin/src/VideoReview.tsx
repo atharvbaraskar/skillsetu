@@ -134,7 +134,7 @@ export function VideoReview({ api, evidenceId, origin, onClose, onOpenCase }: { 
   const d = data?.finding?.details ?? null;
   const duration = d?.media?.durationS ?? 0;
   return (
-    <Modal title={data ? `Demonstration video · ${data.evidence.skillLabel}` : 'Demonstration video'} kicker="AI-02 · advisory review assistant" icon="Video" onClose={onClose} wide>
+    <Modal title={data ? `Demonstration video · ${data.evidence.skillLabel}` : 'Demonstration video'} kicker="AI-02 · advisory review assistant" icon="Video" onClose={onClose} wide="xl">
       {error && <ErrorState title="The video review could not load" retryLabel="Try again" onRetry={load}>{error}</ErrorState>}
       {!data && !error && <Skeleton lines={6} />}
       {data && (
@@ -146,10 +146,19 @@ export function VideoReview({ api, evidenceId, origin, onClose, onOpenCase }: { 
             {!src && !videoError && <div className="video-placeholder"><Skeleton lines={2} /><small>Loading the private video…</small></div>}
             {videoError && <div className="video-placeholder"><Icon name="AlertTriangle" size={20} /><small>This browser cannot play the file, or it could not be loaded. Use "Open" in the evidence list to download it.</small></div>}
             {d?.segments && duration > 0 && (
-              <div className="video-timeline" role="group" aria-label="Analysis timeline. Select a part to jump there.">
+              // A picture of the analysis; clicking it seeks (pointer convenience). Keyboard and
+              // screen-reader users jump with the "Moments to check" buttons and the video controls.
+              <div
+                className="video-timeline"
+                role="img"
+                aria-label={`Analysis timeline with ${d.segments.length} parts: ${[...new Set(d.segments.map((s) => segmentName.get(s.kind) ?? s.kind))].join(', ')}. Use the moments list to jump.`}
+                onClick={(e) => {
+                  const box = e.currentTarget.getBoundingClientRect();
+                  seek(Math.max(0, Math.min(duration, ((e.clientX - box.left) / box.width) * duration)));
+                }}
+              >
                 {d.segments.map((s, i) => (
-                  <button key={i} type="button" className={`seg seg-${s.kind}`} style={{ width: `${(100 * (s.end - s.start)) / duration}%` }}
-                    title={`${segmentName.get(s.kind) ?? s.kind} ${clock(s.start)}–${clock(s.end)}`} aria-label={`${segmentName.get(s.kind) ?? s.kind} from ${clock(s.start)} to ${clock(s.end)}`} onClick={() => seek(s.start)} />
+                  <span key={i} className={`seg seg-${s.kind}`} style={{ width: `${(100 * (s.end - s.start)) / duration}%` }} title={`${segmentName.get(s.kind) ?? s.kind} ${clock(s.start)}–${clock(s.end)}`} />
                 ))}
               </div>
             )}

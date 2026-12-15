@@ -40,7 +40,7 @@ export function EmptyState({ icon = 'Search', title, children, action }: { icon?
   );
 }
 
-export function Modal({ title, kicker, icon, onClose, children, wide }: { title: string; kicker?: string; icon?: IconName; onClose: () => void; children: ReactNode; wide?: boolean }) {
+export function Modal({ title, kicker, icon, onClose, children, wide }: { title: string; kicker?: string; icon?: IconName; onClose: () => void; children: ReactNode; wide?: boolean | 'xl' }) {
   const card = useRef<HTMLElement>(null);
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
@@ -54,7 +54,7 @@ export function Modal({ title, kicker, icon, onClose, children, wide }: { title:
   }, [onClose]);
   return (
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <section className="modal-card" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={card} style={wide ? { width: 'min(100%, 620px)' } : undefined}>
+      <section className="modal-card" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={card} style={wide ? { width: wide === 'xl' ? 'min(100%, 1040px)' : 'min(100%, 620px)' } : undefined}>
         <button className="modal-close icon-btn" onClick={onClose} aria-label="Close">
           <Icon name="X" />
         </button>
