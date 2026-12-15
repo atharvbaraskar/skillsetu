@@ -18,6 +18,8 @@ import type { Delivery } from './provider.ts';
 import { marketplace } from './marketplace.ts';
 import { catalogue } from './catalogue.ts';
 import { tickets } from './tickets.ts';
+import { tracking } from './tracking.ts';
+import { earnings } from './earnings.ts';
 import { fraud } from './fraud.ts';
 import type { Brain } from './brain.ts';
 
@@ -48,6 +50,10 @@ export interface IdentityConfig {
   /** Requests per minute. Signed-in traffic is counted per account and IP, so many customers
    * behind one mobile-carrier IP do not block each other; the IP ceiling still caps a single address. */
   limits?: { anonymousPerMinute: number; accountPerMinute: number; ipCeilingPerMinute: number };
+  /** Offer "Simulate travel (demo)" (DEMO_TOOLS=on). Never on in production. */
+  demoTools?: boolean;
+  /** Milliseconds between simulated travel points; tests pass a small value. */
+  simulateStepMs?: number;
 }
 export const defaultLimits = { anonymousPerMinute: 120, accountPerMinute: 120, ipCeilingPerMinute: 1200 };
 class HttpError extends Error {
@@ -160,6 +166,9 @@ export async function identity(config: IdentityConfig) {
   router.use('/market', catalogue({ pool, actor }));
   router.use('/market', tickets({ pool, actor, clock: config.clock }));
   router.use('/market', fraud({ pool, actor }));
+  // Before the marketplace router: its /pro/bookings/:id/:action would claim /location.
+  router.use('/market', earnings({ pool, actor }));
+  router.use('/market', tracking({ pool, actor, demoTools: config.demoTools, simulateStepMs: config.simulateStepMs }));
   if (config.brain)
     router.use('/market', marketplace({ pool, key, brain: config.brain, actor, peekMailbox: config.peekMailbox, emailProvider: config.emailProvider ?? 'local-mailbox', clock: config.clock }));
   router.post('/register', async (req, res) => {

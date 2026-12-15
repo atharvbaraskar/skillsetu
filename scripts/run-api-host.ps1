@@ -39,7 +39,7 @@ foreach ($k in 'EVIDENCE_KEY','EVIDENCE_STORE_PASSWORD','AUTH_KEY','OTP_PROVIDER
 }
 if (-not $env:OTP_PROVIDER) { $env:OTP_PROVIDER = 'local-mailbox' }
 $env:WEB_ORIGIN = 'http://127.0.0.1:3000'; $env:STAFF_ORIGIN = 'http://127.0.0.1:5174'
-$env:NODE_ENV = 'development'; $env:AI_ORIGIN = 'http://127.0.0.1:8100'; $env:DEV_MAILBOX = 'on'
+$env:NODE_ENV = 'development'; $env:AI_ORIGIN = 'http://127.0.0.1:8100'; $env:DEV_MAILBOX = 'on'; $env:DEMO_TOOLS = 'on'
 # Private storage published by Compose on 127.0.0.1:9100 (start it with: docker start skillsetu_v2-storage-1).
 $env:EVIDENCE_ENDPOINT = 'http://127.0.0.1:9100'
 $env:HOST = '127.0.0.1'; $env:PORT = "$ApiPort"
