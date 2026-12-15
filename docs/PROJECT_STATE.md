@@ -1,5 +1,20 @@
 # SkillSetu 2.0 project state
 
+## 16 December 2026: Phase E, earnings, job history and live tracking (feat/phase-e-earnings-tracking)
+
+| Area | State |
+|---|---|
+| Live tracking (OPS-02) | Migration 019: `worker_locations`. At "On my way" the professional is asked, per booking, whether to share their location. If they agree, the phone sends a point every 12 s (the server keeps at most one every 4 s) while the booking is On the way. Only that booking's customer and professional can read it, nothing is accepted or shown after "Arrived", and every point is deleted 24 hours after it was recorded (purge job every 10 minutes). The customer follows it over Server-Sent Events (falling back to asking every 15 s) on a Leaflet + OpenStreetMap map. The map shows attribution, the customer's area as an 800 m circle (never the exact address), the marker, the trail and a straight-line ETA labelled "estimated". The stage buttons and the area-distance estimate still work without sharing. |
+| Simulate travel (demo) | With `DEMO_TOOLS=on` (host script and local compose only; never in production) the professional's card offers "Simulate travel (demo)". The server moves a marker in 15 steps towards the customer's area. It is stored as simulated, labelled "Simulated travel (demo), not real GPS" for the customer, and ignored by the fraud rules. |
+| AI-04 location jumps | Rule `location_jump` (fraud-rules-v1): accurate device points (200 m or better) at least 3 km apart at over 150 km/h. Back-to-back jumps count as one event, so a single GPS spike counts once; a signal needs 2 events in 24 hours. Thresholds are in settings. The evidence holds no coordinates. Checked on constructed cases only; no labelled evaluation (model card AI-04). |
+| Earnings and job history | A new Earnings tab on the phone tab bar and in the header. It covers closed bookings by IST week or month (12 periods), a column chart with hover details and a "Show as table" view, CSV export (formula-safe), "waiting for the customer" shown separately, disputed jobs not counted, and commission ₹0. Job history lists finished, closed and cancelled-after-accept jobs with published reviews and the average, 20 at a time. |
+| Phase Q rules respected | Offers still need the professional online, inside their hours, not on time off and under the daily cap (dispatch tests). Tracking is tied to an accepted booking, not to the online toggle, so going offline does not cut off a trip in progress. |
+| Migrations fixed | 011 and 017 are replayed on every `up`. Each re-created a check with an older list (011 without `PaymentDue`, 017 without the new setting units), so `migrate up` would have failed on any database holding a PaymentDue booking. Both lists now match the newest. The dev database had no PaymentDue booking, which is why it never failed here. |
+| Dev database | Migration 019 applied (291 bookings and 120 accounts kept). The location points from test runs are purged within 24 hours. |
+| Open | Sharing works only while the professional's page is open (a web app has no background location; a native app or PWA background sync is future work). Events are in-process, so more than one API process needs LISTEN/NOTIFY. OpenStreetMap's public tiles suit a demo, not production traffic (their usage policy): a pilot needs a tile provider or self-hosted tiles. When Phase I adds a CSP, it must allow `tile.openstreetmap.org` images. Payouts and receipts are Phase G. |
+
+Next phase: F (voice, chat, translation and help chatbot).
+
 ## 16 December 2026: Phase D, AI-02 skill-video review assistant (feat/phase-d-video)
 
 | Area | State |
