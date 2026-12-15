@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ApiError, createApi, type Api } from '@skillsetu/ui/api';
+import { ApiError, createApi, setErrorLanguage, type Api } from '@skillsetu/ui/api';
 import type { Locale } from '../content/catalog';
 
 export interface Account {
@@ -46,6 +46,8 @@ function readPlace(): Place | null {
 }
 
 export function SessionProvider({ apiOrigin, locale, children }: { apiOrigin: string; locale: Locale; children: ReactNode }) {
+  // Idempotent: API error messages follow the page language (the address decides it).
+  setErrorLanguage(locale);
   const api = useMemo(() => createApi(apiOrigin), [apiOrigin]);
   const [account, setAccount] = useState<Account | null>(null);
   const [ready, setReady] = useState(false);
