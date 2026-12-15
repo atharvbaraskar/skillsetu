@@ -11,10 +11,13 @@ Checks
   differs from the rest of the image (pasted content saved at another quality)
 - JPEG quantisation tables: non-standard tables mean the file was written by editing software
 - double compression: periodic gaps or peaks in DCT coefficient histograms
-- copy-move: repeated image regions found by ORB keypoint self-matching with one shift
+- copy-move: keypoints on the noise residual matched against the same image; a copied region
+  repeats with one shift and with identical noise
+- noise inconsistency: a pasted, digitally drawn patch lacks the sensor noise of the photo
 - EXIF software tag naming an editing program
-- perceptual hashes (pHash, dHash) returned for the cross-worker near-duplicate check,
-  which runs in the API because it needs every worker's evidence
+- card signature for the cross-worker near-duplicate check: the card is found, straightened
+  and reduced to a contrast-normalised 192x120 picture; the API stores it and asks
+  /v1/documents/compare to measure it against other workers' identity documents
 """
 
 from __future__ import annotations
@@ -25,7 +28,6 @@ from io import BytesIO
 from typing import Any
 
 import cv2
-import imagehash
 import numpy as np
 from PIL import ExifTags, Image, UnidentifiedImageError
 
@@ -45,19 +47,12 @@ THRESHOLDS: dict[str, float] = {
     'ela_strong': 5.0,
     'quant_table_distance': 0.75,
     'double_compression': 0.12,
-    'copy_move_matches': 18,
+    'copy_move_moderate': 4,
+    'copy_move_strong': 6,
+    'copy_move_patch_diff': 1.6,
+    'low_noise_blocks': 11,
+    'near_duplicate_distance': 0.15,
 }
-
-# Cross-worker near-duplicate rule, applied by the API against other workers' identity evidence:
-# both Hamming distances (out of 64 bits) must be at or below these. Tuned on the tuning set.
-NEAR_DUPLICATE = {'phash': 8, 'dhash': 10}
-
-
-def near_duplicate(a: dict[str, str], b: dict[str, str], limits: dict[str, int] | None = None) -> bool:
-    lim = limits or NEAR_DUPLICATE
-    dist = lambda x, y: bin(int(x, 16) ^ int(y, 16)).count('1')  # noqa: E731
-    return dist(a['phash'], b['phash']) <= lim['phash'] and dist(a['dhash'], b['dhash']) <= lim['dhash']
-
 
 EDITORS = ('photoshop', 'gimp', 'snapseed', 'picsart', 'canva', 'lightroom', 'pixlr', 'paint.net', 'affinity', 'facetune', 'polarr', 'photoscape')
 
@@ -139,41 +134,141 @@ def _ela(rgb: Image.Image) -> tuple[float, float, np.ndarray]:
     return float(diff.mean()), score, diff
 
 
-def _copy_move(gray: np.ndarray, patch_diff: float = 4.0) -> int:
-    """Largest group of keypoint pairs that share one displacement and whose surrounding
-    patches are nearly pixel-identical. A copied region carries its own sensor noise with it,
-    so it matches far more closely than two prints of the same letter do."""
-    orb = cv2.ORB_create(nfeatures=1500)
-    kps, desc = orb.detectAndCompute(gray, None)
-    if desc is None or len(kps) < 10:
-        return 0
-    matcher = cv2.BFMatcher(cv2.NORM_HAMMING)
-    groups: dict[tuple[int, int], list[tuple[float, float, float, float]]] = {}
-    for group in matcher.knnMatch(desc, desc, k=3):
-        for m in group[1:]:
-            if m.distance > 40:
-                continue
-            a, b = kps[m.queryIdx].pt, kps[m.trainIdx].pt
-            dx, dy = b[0] - a[0], b[1] - a[1]
-            if dx * dx + dy * dy < 40 * 40:
-                continue
-            if dx < 0 or (dx == 0 and dy < 0):  # count each pair once, in one direction
-                a, b, dx, dy = b, a, -dx, -dy
-            groups.setdefault((int(round(dx / 8)), int(round(dy / 8))), []).append((a[0], a[1], b[0], b[1]))
+def _residual(gray: np.ndarray) -> np.ndarray:
+    g = gray.astype(np.float32)
+    return g - cv2.GaussianBlur(g, (0, 0), 1.5)
+
+
+def _copy_move(gray: np.ndarray, t: dict[str, float]) -> tuple[int, list[list[int]]]:
+    """Copied regions carry their own sensor noise with them. Keypoints are found on the
+    contrast-normalised noise residual (spread over a grid so text does not take them all),
+    matched against the same image, grouped by displacement and kept only when a 24 px patch
+    around both points is nearly pixel-identical. Returns the size of the largest group and
+    the boxes of its source and target points."""
     g = gray.astype(np.float32)
     h, w = g.shape
-    best = 0
-    for pairs in sorted(groups.values(), key=len, reverse=True)[:5]:
-        verified = 0
-        for (ax, ay, bx, by) in pairs:
-            ax, ay, bx, by = int(ax), int(ay), int(bx), int(by)
-            if min(ax, ay, bx, by) < 8 or max(ax, bx) >= w - 8 or max(ay, by) >= h - 8:
-                continue
-            d = float(np.abs(g[ay - 8:ay + 8, ax - 8:ax + 8] - g[by - 8:by + 8, bx - 8:bx + 8]).mean())
-            if d < patch_diff:
-                verified += 1
-        best = max(best, verified)
+    r = _residual(gray)
+    norm = cv2.normalize(r / (cv2.GaussianBlur(np.abs(r), (0, 0), 6) + 1), None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
+    cells: dict[tuple[int, int], list[Any]] = {}
+    for kp in cv2.FastFeatureDetector_create(threshold=8).detect(norm, None):
+        cells.setdefault((int(kp.pt[0]) // 16, int(kp.pt[1]) // 16), []).append(kp)
+    chosen = [kp for group in cells.values() for kp in sorted(group, key=lambda k: -k.response)[:3]]
+    kps, desc = cv2.ORB_create(edgeThreshold=16, patchSize=15).compute(norm, chosen)
+    if desc is None or len(kps) < 10:
+        return 0, []
+    half = 12
+    groups: dict[tuple[int, int], set[tuple[int, int, int, int]]] = {}
+    for pair in cv2.BFMatcher(cv2.NORM_HAMMING).knnMatch(desc, desc, k=2):
+        if len(pair) < 2 or pair[1].distance > 50:
+            continue
+        a, b = kps[pair[1].queryIdx].pt, kps[pair[1].trainIdx].pt
+        ax, ay, bx, by = (round(v) for v in (a[0], a[1], b[0], b[1]))
+        dx, dy = bx - ax, by - ay
+        if dx * dx + dy * dy < 50 * 50:
+            continue
+        if dx < 0 or (dx == 0 and dy < 0):  # one direction per pair
+            ax, ay, bx, by, dx, dy = bx, by, ax, ay, -dx, -dy
+        if min(ax, ay, bx, by) < half or max(ax, bx) >= w - half or max(ay, by) >= h - half:
+            continue
+        if float(np.abs(g[ay - half:ay + half, ax - half:ax + half] - g[by - half:by + half, bx - half:bx + half]).mean()) > t['copy_move_patch_diff']:
+            continue
+        groups.setdefault((dx // 4, dy // 4), set()).add((ax, ay, bx, by))
+    if not groups:
+        return 0, []
+    best = max(groups.values(), key=len)
+    pts = np.array(sorted(best))
+    boxes = [[int(pts[:, 0].min()) - half, int(pts[:, 1].min()) - half, int(pts[:, 0].max()) + half, int(pts[:, 1].max()) + half],
+             [int(pts[:, 2].min()) - half, int(pts[:, 3].min()) - half, int(pts[:, 2].max()) + half, int(pts[:, 3].max()) + half]]
+    return len(best), boxes if len(best) >= 2 else []
+
+
+def _noise_inconsistency(gray: np.ndarray) -> tuple[int, float, list[int] | None]:
+    """A pasted, digitally drawn patch has almost no sensor noise inside a photo that is noisy
+    everywhere else. Returns the largest connected group of 16 px blocks whose noise is under
+    a quarter of the image median, the median noise itself, and that group's box."""
+    g = gray.astype(np.float32)
+    r = g - cv2.medianBlur(gray, 3).astype(np.float32)
+    b = 16
+    h, w = (g.shape[0] // b) * b, (g.shape[1] // b) * b
+    noise = r[:h, :w].reshape(h // b, b, w // b, b).std(axis=(1, 3))
+    tiles = gray[:h, :w].reshape(h // b, b, w // b, b)
+    clipped = ((tiles <= 3) | (tiles >= 252)).mean(axis=(1, 3))
+    usable = clipped < 0.05  # clipped blacks and whites carry no noise either
+    if usable.sum() < 50:
+        return 0, 0.0, None
+    median = float(np.median(noise[usable]))
+    if median < 0.3:  # a scan or screenshot with no sensor noise anywhere: the check does not apply
+        return 0, median, None
+    low = ((noise < 0.25 * median) & usable).astype(np.uint8)
+    n, _, stats, _ = cv2.connectedComponentsWithStats(low, connectivity=4)
+    if n <= 1:
+        return 0, median, None
+    i = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+    x, y, bw, bh, area = (int(v) for v in stats[i])
+    return area, median, [x * b, y * b, (x + bw) * b, (y + bh) * b]
+
+
+SIGNATURE_SIZE = (192, 120)
+SIGNATURE_VERSION = 'card-sig-1'
+
+
+def card_signature(gray: np.ndarray) -> tuple[np.ndarray, bool]:
+    """Find the card (the largest bright region), straighten it to a fixed size and keep a
+    contrast-normalised picture of its content. Two photos of the same card give nearly the
+    same picture; two different cards printed from one template do not, because names,
+    numbers and signatures differ."""
+    smooth = cv2.GaussianBlur(gray, (0, 0), 3)
+    _, mask = cv2.threshold(smooth, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
+    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    h, w = gray.shape
+    corners = np.float32([[0, 0], [w - 1, 0], [w - 1, h - 1], [0, h - 1]])
+    found = False
+    if contours:
+        c = max(contours, key=cv2.contourArea)
+        if cv2.contourArea(c) > 0.2 * gray.size:
+            box = cv2.boxPoints(cv2.minAreaRect(c))
+            s, d = box.sum(1), np.diff(box, axis=1).ravel()
+            corners = np.float32([box[np.argmin(s)], box[np.argmin(d)], box[np.argmax(s)], box[np.argmax(d)]])
+            found = True
+    big = (384, 240)
+    # Corners map to pixel centres so that a card turned 180° gives exactly the flipped picture.
+    m = cv2.getPerspectiveTransform(corners, np.float32([[0, 0], [big[0] - 1, 0], [big[0] - 1, big[1] - 1], [0, big[1] - 1]]))
+    warped = cv2.GaussianBlur(cv2.warpPerspective(gray, m, big).astype(np.float32), (0, 0), 1.5)
+    mu = cv2.GaussianBlur(warped, (0, 0), 9)
+    sd = np.sqrt(cv2.GaussianBlur((warped - mu) ** 2, (0, 0), 9)) + 12
+    sig = cv2.resize((warped - mu) / sd, SIGNATURE_SIZE, interpolation=cv2.INTER_AREA)
+    return np.clip(np.round(sig * 40), -127, 127).astype(np.int8), found
+
+
+def encode_signature(sig: np.ndarray) -> str:
+    return base64.b64encode(sig.tobytes()).decode('ascii')
+
+
+def decode_signature(text: str) -> np.ndarray:
+    raw = np.frombuffer(base64.b64decode(text, validate=True), dtype=np.int8)
+    if raw.size != SIGNATURE_SIZE[0] * SIGNATURE_SIZE[1]:
+        raise DocumentError('bad_signature')
+    return raw.reshape(SIGNATURE_SIZE[1], SIGNATURE_SIZE[0])
+
+
+def signature_distance(a: np.ndarray, b: np.ndarray) -> float:
+    """97th percentile of 4x4 block differences, best over ±1 px shifts and a 180° turn."""
+    fa = a.astype(np.float32) / 40
+    best = float('inf')
+    for cand in (b, b[::-1, ::-1]):
+        fb = cand.astype(np.float32) / 40
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                diff = np.abs(fa - np.roll(np.roll(fb, dy, 0), dx, 1))[4:-4, 4:-4]
+                blocks = diff.reshape(diff.shape[0] // 4, 4, diff.shape[1] // 4, 4).mean(axis=(1, 3))
+                best = min(best, float(np.percentile(blocks, 97)))
     return best
+
+
+def near_duplicate(a: str, b: str, limit: float | None = None) -> tuple[bool, float]:
+    d = signature_distance(decode_signature(a), decode_signature(b))
+    return d <= (THRESHOLDS['near_duplicate_distance'] if limit is None else limit), round(d, 3)
 
 
 def _software(img: Image.Image) -> str | None:
@@ -186,9 +281,13 @@ def _software(img: Image.Image) -> str | None:
     return str(value)[:80] if value else None
 
 
-def _heatmap(diff: np.ndarray) -> str:
+def _heatmap(diff: np.ndarray, boxes: list[list[int]]) -> str:
+    """ELA heat map with the regions other checks point at outlined in cyan."""
     scaled = np.clip(diff * (255.0 / max(float(np.percentile(diff, 99.5)), 1.0)), 0, 255).astype(np.uint8)
     color = cv2.applyColorMap(scaled, cv2.COLORMAP_INFERNO)
+    for box in boxes:
+        if len(box) == 4:
+            cv2.rectangle(color, (box[0], box[1]), (box[2], box[3]), (255, 255, 0), max(2, color.shape[1] // 400))
     if color.shape[1] > 800:
         color = cv2.resize(color, (800, int(color.shape[0] * 800 / color.shape[1])), interpolation=cv2.INTER_AREA)
     ok, png = cv2.imencode('.png', color)
@@ -220,8 +319,15 @@ def analyze(data: bytes, *, heatmap: bool = True, thresholds: dict[str, float] |
     ela_mean, ela_score, diff = _ela(rgb)
     quant_distance, quality_estimate, table = _quant_check(img) if img.format == 'JPEG' else (None, None, None)
     double = _double_compression(gray, table) if table is not None else 0.0
-    copy_move = _copy_move(small)
+    # Copy-move needs the original pixel grid (resampling breaks exact copies), so only very
+    # large photos are reduced, to 1600 px wide.
+    scale = 1600 / gray.shape[1] if gray.shape[1] > 1600 else 1.0
+    work = cv2.resize(gray, (1600, int(gray.shape[0] * scale)), interpolation=cv2.INTER_AREA) if scale < 1 else gray
+    copy_move, copy_boxes = _copy_move(work, t)
+    low_noise, noise_median, noise_box = _noise_inconsistency(gray)
+    signature, card_found = card_signature(gray)
     software = _software(img)
+    boxes = [[int(v / scale) for v in b] for b in copy_boxes] if copy_move >= t['copy_move_moderate'] else []
 
     reasons: list[dict[str, str]] = []
     def note(code: str, text: str, level: str) -> None:
@@ -254,9 +360,16 @@ def analyze(data: bytes, *, heatmap: bool = True, thresholds: dict[str, float] |
     elif ela_score >= t['ela_moderate']:
         moderate += 1
         note('ela_region', 'Some areas compress differently from the rest. Compare them in the heat map.', 'moderate')
-    if copy_move >= t['copy_move_matches']:
+    if copy_move >= t['copy_move_strong']:
         strong += 1
-        note('copy_move', f'{copy_move} matching points repeat with the same shift (a region may be copied).', 'strong')
+        note('copy_move', f'{copy_move} points repeat with one shift and identical noise (a region may be copied). The two areas are outlined.', 'strong')
+    elif copy_move >= t['copy_move_moderate']:
+        moderate += 1
+        note('copy_move', f'{copy_move} points repeat with one shift (a small region may be copied). Compare the two outlined areas.', 'moderate')
+    if low_noise >= t['low_noise_blocks']:
+        strong += 1
+        boxes.append(noise_box or [])
+        note('noise_inconsistency', 'One area has almost none of the camera noise seen everywhere else (possible pasted content). It is outlined.', 'strong')
     if quant_distance is not None and quant_distance > t['quant_table_distance']:
         moderate += 1
         note('custom_quantisation', 'JPEG tables are not the standard camera or phone tables (saved by other software).', 'moderate')
@@ -282,11 +395,13 @@ def analyze(data: bytes, *, heatmap: bool = True, thresholds: dict[str, float] |
             'brightness': round(brightness, 1), 'glareFraction': round(glare, 4), 'elaMean': round(ela_mean, 2),
             'elaScore': round(ela_score, 2), 'quantTableDistance': None if quant_distance is None else round(quant_distance, 3),
             'jpegQualityEstimate': quality_estimate, 'doubleCompression': round(double, 3), 'copyMoveMatches': copy_move,
+            'lowNoiseBlocks': low_noise, 'noiseMedian': round(noise_median, 2),
         },
         'software': software,
-        'hashes': {'phash': str(imagehash.phash(rgb)), 'dhash': str(imagehash.dhash(rgb))},
-        'heatmapPng': _heatmap(diff) if heatmap else None,
-        'nearDuplicate': NEAR_DUPLICATE,
+        'regions': boxes,
+        'signature': {'version': SIGNATURE_VERSION, 'width': SIGNATURE_SIZE[0], 'height': SIGNATURE_SIZE[1],
+                      'cardFound': card_found, 'data': encode_signature(signature)},
+        'heatmapPng': _heatmap(diff, boxes) if heatmap else None,
         'methodVersion': METHOD_VERSION,
         'advisory': True,
         'latencyMs': round((time.perf_counter() - started) * 1000, 1),

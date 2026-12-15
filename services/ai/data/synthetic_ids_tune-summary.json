@@ -1,0 +1,77 @@
+{
+ "set": "tune",
+ "synthetic": true,
+ "images": 200,
+ "baseCards": 80,
+ "methodVersion": "doc-v1",
+ "thresholds": {
+  "min_side_px": 400,
+  "blur_variance": 60.0,
+  "dark_mean": 55.0,
+  "bright_mean": 230.0,
+  "glare_fraction": 0.06,
+  "ela_moderate": 3.0,
+  "ela_strong": 5.0,
+  "quant_table_distance": 0.75,
+  "double_compression": 0.12,
+  "copy_move_moderate": 4,
+  "copy_move_strong": 6,
+  "copy_move_patch_diff": 1.6,
+  "low_noise_blocks": 11,
+  "near_duplicate_distance": 0.15
+ },
+ "nearDuplicateDistance": 0.15,
+ "flagging": {
+  "precision": 0.944,
+  "recall": 0.85,
+  "f1": 0.895,
+  "tp": 51,
+  "fp": 3,
+  "positives": 60,
+  "negatives": 100
+ },
+ "falsePositiveRateClean": 0.025,
+ "flaggedRateClean": 0.025,
+ "qualityRecall": 1.0,
+ "qualityFalseAlarm": 0.0,
+ "accuracy": 0.94,
+ "perVariant": {
+  "blurred": 1.0,
+  "clean": 0.975,
+  "copy_move": 0.55,
+  "duplicate": 1.0,
+  "lowlight": 1.0,
+  "pasted_text": 1.0,
+  "recompressed": 0.95
+ },
+ "confusion": {
+  "benign": {
+   "No obvious anomaly": 97,
+   "Needs manual inspection": 3,
+   "Suspicious anomaly": 0,
+   "Insufficient quality": 0
+  },
+  "quality": {
+   "No obvious anomaly": 0,
+   "Needs manual inspection": 0,
+   "Suspicious anomaly": 0,
+   "Insufficient quality": 40
+  },
+  "tampered": {
+   "No obvious anomaly": 9,
+   "Needs manual inspection": 4,
+   "Suspicious anomaly": 27,
+   "Insufficient quality": 0
+  },
+  "duplicate": {
+   "No obvious anomaly": 0,
+   "Needs manual inspection": 0,
+   "Suspicious anomaly": 20,
+   "Insufficient quality": 0
+  }
+ },
+ "latencyMs": {
+  "p50": 965.0,
+  "p95": 1104.2
+ }
+}
