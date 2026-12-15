@@ -68,7 +68,8 @@ export function catalogue({ pool, actor }: { pool: pg.Pool; actor: (req: Request
     res.json(await read(false));
   });
   router.get('/settings', async (_req, res) => {
-    const { rows } = await pool.query('SELECT key,value,unit FROM marketplace.settings ORDER BY key');
+    // Fraud-rule thresholds are staff-only: publishing them would show how to stay under them.
+    const { rows } = await pool.query("SELECT key,value,unit FROM marketplace.settings WHERE left(key,6)<>'fraud_' ORDER BY key");
     res.json({ settings: rows });
   });
 

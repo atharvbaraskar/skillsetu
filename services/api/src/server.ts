@@ -9,6 +9,7 @@ import { localDelivery, peekLocalMailbox, routedDelivery, smtpDelivery } from '.
 import { brainClient, documentClient } from './brain.ts';
 import { analysisTick } from './analysis.ts';
 import { refreshDueTrust } from './trust.ts';
+import { fraudTick } from './fraud.ts';
 
 const env = z
   .object({
@@ -125,11 +126,32 @@ const analyser = setInterval(async () => {
   }
 }, 15000);
 analyser.unref();
+// AI-04 fraud rules (advisory): every 10 minutes, first run one minute after start.
+// Signals go to the staff queue only; nothing is suspended or penalised automatically.
+let screening = false;
+const screen = async () => {
+  if (screening) return;
+  screening = true;
+  try {
+    const counts = await fraudTick(pool);
+    if (counts.created || counts.updated) console.info(JSON.stringify({ event: 'fraud_tick', ...counts }));
+  } catch {
+    console.error(JSON.stringify({ event: 'fraud_tick_failed' }));
+  } finally {
+    screening = false;
+  }
+};
+const fraudFirst = setTimeout(screen, 60000);
+fraudFirst.unref();
+const fraudTimer = setInterval(screen, 600000);
+fraudTimer.unref();
 for (const signal of ['SIGINT', 'SIGTERM'] as const)
   process.once(signal, () => {
     clearInterval(timer);
     clearInterval(dispatcher);
     clearInterval(analyser);
+    clearTimeout(fraudFirst);
+    clearInterval(fraudTimer);
     server.close(() => {
       void pool.end();
     });

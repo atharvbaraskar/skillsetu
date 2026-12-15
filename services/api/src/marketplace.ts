@@ -1295,7 +1295,8 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
       (SELECT count(*) FROM marketplace.problem_requests)::int AS ai_requests,
       (SELECT count(*) FROM marketplace.problem_requests WHERE confirmed_trade IS NOT NULL AND confirmed_trade IS DISTINCT FROM trade)::int AS ai_corrections,
       (SELECT count(*) FROM marketplace.complaints WHERE status='Open')::int AS open_reports,
-      (SELECT count(*) FROM marketplace.complaints WHERE status='Open' AND urgent)::int AS urgent_reports`,
+      (SELECT count(*) FROM marketplace.complaints WHERE status='Open' AND urgent)::int AS urgent_reports,
+      (SELECT count(*) FROM marketplace.fraud_signals WHERE status IN ('Open','Investigating','Escalated'))::int AS open_signals`,
       [OPEN]);
     res.json(o);
   });
