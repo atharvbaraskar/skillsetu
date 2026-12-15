@@ -30,3 +30,7 @@ Generated with `python scripts/make_synthetic_videos.py --set blind` (seed 302) 
 ## Limitation
 
 Drawn scenes are far cleaner than phone footage: no compression from messaging apps, no autofocus hunting, no real hands or tools. Results on this set are an upper bound. Consented real clips are needed before any claim about real uploads.
+
+# synthetic_videos_blind2.jsonl: second blind AI-02 test set
+
+Blind set v1 was run once (results in `synthetic_videos_blind-results.json`: 34/36 labels, 1 of 3 copies found). Its summary showed three error classes (a missed loop, an idle clip wrongly flagged as repeated footage, missed copies). To fix them without tuning on v1, a second tuning set (`--set tune2`, seed 311, more copies, loops and idle clips) was generated and used for all changes. This second blind set (`--set blind2`, seed 312, the v1 mix plus one more copy: 37 clips) was generated and committed on 2026-12-16 **before any analyser was run on it**, and is run once with the final `video-v2` method. Blind set v1 is no longer used for any decision.

@@ -8,6 +8,8 @@ skilled, and they cannot evaluate trade-tool recognition.
 
     python scripts/make_synthetic_videos.py --set tune    # seed 301: tuning only
     python scripts/make_synthetic_videos.py --set blind   # seed 302: frozen test set, run once
+    python scripts/make_synthetic_videos.py --set tune2   # seed 311: second tuning round (copies, loops, idle)
+    python scripts/make_synthetic_videos.py --set blind2  # seed 312: fresh blind set after blind v1 was used
     python scripts/make_synthetic_videos.py --set demo    # seed 909: 3 VP9 clips a browser can play,
                                                           # for scripts/seed-demo-video.ts (never evaluated)
 
@@ -36,6 +38,7 @@ import hashlib
 import json
 import math
 import random
+import tempfile
 from pathlib import Path
 
 import cv2
@@ -54,8 +57,11 @@ BLIND = {
     'good': 6, 'short': 2, 'tiny': 1, 'dark': 2, 'partdark': 3, 'blurry': 2, 'partblur': 1, 'shaky': 2, 'idle': 3,
     'still': 1, 'slideshow': 1, 'loop': 2, 'covered': 1, 'overexposed': 1, 'lowres': 1, 'blankwall': 1, 'pan': 1, 'dim': 1, 'slow': 1,
 }
+# Second round (after blind v1 was run once): more copies, loops, idle and borderline-clean clips
+# for tuning, and a fresh blind set with the original mix and one more copy.
+TUNE2 = {'good': 6, 'idle': 4, 'loop': 4, 'slow': 2, 'pan': 2, 'dim': 2, 'shaky': 1}
 DEMO = {'good': 1, 'partdark': 1}
-SETS = {'tune': (301, TUNE, 2), 'blind': (302, BLIND, 3), 'demo': (909, DEMO, 1)}  # seed, archetypes, copies of good clips
+SETS = {'tune': (301, TUNE, 2), 'blind': (302, BLIND, 3), 'tune2': (311, TUNE2, 6), 'blind2': (312, BLIND, 4), 'demo': (909, DEMO, 1)}  # seed, archetypes, copies of good clips
 
 
 def scene(rng: random.Random, blank: bool) -> np.ndarray:
@@ -296,7 +302,10 @@ def main() -> None:
     folder = ROOT / 'synthetic_videos' / args.set
     folder.mkdir(parents=True, exist_ok=True)
     rows: list[dict] = []
-    goods: list[tuple[str, list[np.ndarray], dict]] = []
+    # Frames of good clips wait on disk (lossless .npy, memory-mapped) until the copies are made,
+    # so a set never holds several clips in memory at once. Same pixels, same random sequence.
+    spill = tempfile.TemporaryDirectory(prefix='clips-', ignore_cleanup_errors=True)
+    goods: list[tuple[str, Path, dict]] = []
     order = [a for a, n in plan.items() for _ in range(n)]
     rng.shuffle(order)
     for k, archetype in enumerate(order, start=1):
@@ -309,9 +318,13 @@ def main() -> None:
                      'expected_label': t.pop('label'), 'checks': t.pop('checks'), **t, 'duplicate_of': None,
                      'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'synthetic': True})
         if archetype == 'good':
-            goods.append((clip_id, frames, rows[-1]))
+            store = Path(spill.name) / f'{clip_id}.npy'
+            np.save(store, np.stack(frames))
+            goods.append((clip_id, store, rows[-1]))
+        del frames
         print(clip_id, archetype, rows[-1]['expected_label'])
-    for n, (source, frames, row) in enumerate(rng.sample(goods, copies), start=1):
+    for n, (source, store, row) in enumerate(rng.sample(goods, copies), start=1):
+        frames = np.load(store, mmap_mode='r')
         clip_id = f'{args.set}-copy-{n:02d}'
         copy = copy_of(rng, frames)
         h, w = copy[0].shape[:2]
@@ -320,6 +333,7 @@ def main() -> None:
         rows.append({**row, 'id': clip_id, 'archetype': 'copy', 'width': w, 'height': h, 'duplicate_of': source,
                      'sha256': hashlib.sha256(path.read_bytes()).hexdigest()})
         print(clip_id, 'copy of', source)
+        del frames, copy
     manifest = ROOT / f'synthetic_videos_{args.set}.jsonl'
     manifest.write_text(''.join(json.dumps(r, sort_keys=True) + '\n' for r in rows), encoding='utf-8')
     print(f'{len(rows)} clips -> {folder}; manifest {manifest.name}')

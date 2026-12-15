@@ -7,7 +7,7 @@
 Measures label agreement with the generation ground truth, agreement on each machine-checkable
 rubric item, abstention ("Insufficient quality"), temporal overlap of the reported problem and
 activity segments with the true ranges, the cross-upload duplicate check over every pair of
-clips, and latency. Trade compatibility is not assessed by video-v1, so its abstention is 100 %.
+clips, and latency. Trade compatibility is not assessed by video-v2, so its abstention is 100 %.
 All clips are synthetic drawings; none of these numbers describes real phone footage.
 """
 
@@ -123,13 +123,13 @@ def run(name: str, thresholds: dict | None = None) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument('--set', choices=('tune', 'blind'), required=True)
+    parser.add_argument('--set', choices=('tune', 'blind', 'tune2', 'blind2'), required=True)
     parser.add_argument('--thresholds', default=None)
     parser.add_argument('--verbose', action='store_true')
     args = parser.parse_args()
     summary = run(args.set, json.loads(args.thresholds) if args.thresholds else None)
-    if args.set == 'blind' and not args.thresholds:
-        (DATA / 'synthetic_videos_blind-results.json').write_text(json.dumps(summary, indent=2) + '\n', encoding='utf-8')
+    if args.set in ('blind', 'blind2') and not args.thresholds:
+        (DATA / f'synthetic_videos_{args.set}-results.json').write_text(json.dumps(summary, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(summary if args.verbose else {k: v for k, v in summary.items() if k != 'thresholds'}, indent=2))
 
 
