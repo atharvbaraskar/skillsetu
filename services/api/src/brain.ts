@@ -50,3 +50,56 @@ export function brainClient(origin: string, timeoutMs = 5000): Brain {
     },
   };
 }
+
+// AI-01 document screening. Advisory only: the result is shown to a verifier, who decides.
+const documentLabel = z.enum(['No obvious anomaly', 'Needs manual inspection', 'Suspicious anomaly', 'Insufficient quality']);
+const documentResult = z.object({
+  label: documentLabel,
+  reasons: z.array(z.object({ code: z.string().regex(/^[a-z_]{2,40}$/), text: z.string().max(300), level: z.enum(['quality', 'strong', 'moderate', 'info']) })).max(20),
+  scores: z.record(z.string().max(40), z.number().nullable()),
+  software: z.string().max(80).nullable(),
+  regions: z.array(z.array(z.number().int()).length(4)).max(10),
+  signature: z.object({ version: z.string().regex(/^[a-z0-9-]{1,20}$/), width: z.number().int(), height: z.number().int(), cardFound: z.boolean(), data: z.string().max(40000) }),
+  heatmapPng: z.string().max(4_000_000).nullable(),
+  methodVersion: z.string().max(40),
+  advisory: z.literal(true),
+  latencyMs: z.number().nonnegative(),
+});
+export type DocumentResult = z.infer<typeof documentResult>;
+const compareResult = z.object({
+  matches: z.array(z.object({ id: z.string().max(64), distance: z.number() })).max(500),
+  limit: z.number(),
+  advisory: z.literal(true),
+});
+export interface DocumentAnalyzer {
+  analyze(bytes: Buffer): Promise<DocumentResult>;
+  compare(signature: string, candidates: { id: string; data: string }[]): Promise<{ matches: { id: string; distance: number }[]; limit: number }>;
+}
+// Throws on failure so the job is retried; never falls back to a made-up result.
+export function documentClient(origin: string, timeoutMs = 30000): DocumentAnalyzer {
+  return {
+    async analyze(bytes) {
+      const response = await fetch(origin + '/v1/documents/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/octet-stream' },
+        body: new Uint8Array(bytes),
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (response.status === 422 || response.status === 413) throw new DocumentRejected('ai_' + response.status);
+      if (!response.ok) throw Error('ai_status_' + response.status);
+      return documentResult.parse(await response.json());
+    },
+    async compare(signature, candidates) {
+      const response = await fetch(origin + '/v1/documents/compare', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ version: 'card-sig-1', data: signature, candidates }),
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (!response.ok) throw Error('ai_status_' + response.status);
+      return compareResult.parse(await response.json());
+    },
+  };
+}
+// The AI service refused the file itself (not an image it can read): retrying will not help.
+export class DocumentRejected extends Error {}

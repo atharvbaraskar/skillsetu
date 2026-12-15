@@ -155,7 +155,7 @@ export async function identity(config: IdentityConfig) {
   );
   if (config.evidence)
     router.use('/onboarding', onboarding(pool, config.evidence, key, actor));
-  router.use('/verification',verification(pool,actor,sessionKey));
+  router.use('/verification',verification(pool,actor,sessionKey,config.evidence));
   router.use('/market', catalogue({ pool, actor }));
   router.use('/market', tickets({ pool, actor, clock: config.clock }));
   if (config.brain)

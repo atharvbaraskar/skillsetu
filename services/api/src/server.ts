@@ -6,7 +6,8 @@ import { tick } from './dispatch.ts';
 import { settle } from './policies.ts';
 import { defaultLimits, identity } from './identity.ts';
 import { localDelivery, peekLocalMailbox, routedDelivery, smtpDelivery } from './provider.ts';
-import { brainClient } from './brain.ts';
+import { brainClient, documentClient } from './brain.ts';
+import { analysisTick } from './analysis.ts';
 
 const env = z
   .object({
@@ -54,13 +55,12 @@ const pool = database();
 pool.on('error', () =>
   console.error(JSON.stringify({ event: 'database_connection_error' })),
 );
+const evidenceKey = Buffer.from(c.EVIDENCE_KEY, 'hex');
+const evidence = evidenceStore(evidenceKey, c.EVIDENCE_STORE_PASSWORD);
 const auth = await identity({
   pool,
   key: Buffer.from(c.AUTH_KEY, 'hex'),
-  evidence: evidenceStore(
-    Buffer.from(c.EVIDENCE_KEY, 'hex'),
-    c.EVIDENCE_STORE_PASSWORD,
-  ),
+  evidence,
   delivery,
   emailProvider: c.OTP_PROVIDER,
   brain: brainClient(c.AI_ORIGIN),
@@ -105,10 +105,27 @@ const dispatcher = setInterval(async () => {
   }
 }, 30000);
 dispatcher.unref();
+// AI-01 document screening (advisory): retries with back-off, 30 s timeout per call.
+const documents = documentClient(c.AI_ORIGIN);
+let analysing = false;
+const analyser = setInterval(async () => {
+  if (analysing) return;
+  analysing = true;
+  try {
+    const counts = await analysisTick(pool, evidence, documents, evidenceKey);
+    if (counts.completed || counts.retry || counts.failed) console.info(JSON.stringify({ event: 'document_analysis_tick', ...counts }));
+  } catch {
+    console.error(JSON.stringify({ event: 'document_analysis_failed' }));
+  } finally {
+    analysing = false;
+  }
+}, 15000);
+analyser.unref();
 for (const signal of ['SIGINT', 'SIGTERM'] as const)
   process.once(signal, () => {
     clearInterval(timer);
     clearInterval(dispatcher);
+    clearInterval(analyser);
     server.close(() => {
       void pool.end();
     });
