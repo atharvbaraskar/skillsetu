@@ -252,3 +252,11 @@ Phase E adds the `location_jump` rule to fraud-rules-v1 (thresholds and limits i
 | Simulated points | not flagged | not flagged |
 
 No precision or recall is claimed: there is no labelled location data, real or synthetic. The Phase C fraud evaluation set has no location points, so its per-rule figures are unchanged.
+
+## Phase F, 16 December 2026: voice input, help assistant and translation (no model trained or tuned)
+
+**Voice input.** The microphone uses the browser's own Web Speech API (`en-IN`, `hi-IN`, `mr-IN`). We did not build or evaluate a recogniser, so **no accuracy is claimed**. The words it produces go into the same AI-03 pipeline as typed text, and the person can correct them before sending. Audio never reaches SkillSetu. The browser may use its vendor's speech service; the on-screen note says so.
+
+**Help assistant `help-faq-v1`.** It is a set of keyword rules, not a model. Each of 10 topics has fixed answers in three languages. Keywords match whole words, or a word start where marked, so "pain" does not match "painter" and "आग" (fire) does not match "आगे" (ahead). Refusal rules (medical, legal) are checked first, then safety, then the best-scoring topic. Checked on **22 constructed questions** written alongside the rules (`services/api/test/chat-help.test.ts`): 22/22 go where intended. This is a regression check, not an evaluation: there is no held-out or real-user question set, so no accuracy figure is reported. Optional rewording through the local Ollama model is tested only against a stand-in server (`services/ai/tests/test_help.py`, 5/5). A rewording is kept only if it passes the API's faithfulness check (same numbers, no links, length 0.5–1.6×, same script, no new medical or legal words). It was not run against a real model because Ollama is not installed here.
+
+**Chat translation.** Not built. No free, offline model covering Marathi fits within the free memory. Evidence and the conditions for adding it are in docs/TRANSLATION_FEASIBILITY.md.
