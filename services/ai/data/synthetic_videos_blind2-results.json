@@ -1,0 +1,122 @@
+{
+  "set": "blind2",
+  "method": "video-v2",
+  "clips": 37,
+  "synthetic": true,
+  "labelAccuracy": 1.0,
+  "labelConfusion": {
+    "No obvious anomaly": {
+      "No obvious anomaly": 13,
+      "Needs manual inspection": 0,
+      "Suspicious anomaly": 0,
+      "Insufficient quality": 0
+    },
+    "Needs manual inspection": {
+      "No obvious anomaly": 0,
+      "Needs manual inspection": 11,
+      "Suspicious anomaly": 0,
+      "Insufficient quality": 0
+    },
+    "Suspicious anomaly": {
+      "No obvious anomaly": 0,
+      "Needs manual inspection": 0,
+      "Suspicious anomaly": 4,
+      "Insufficient quality": 0
+    },
+    "Insufficient quality": {
+      "No obvious anomaly": 0,
+      "Needs manual inspection": 0,
+      "Suspicious anomaly": 0,
+      "Insufficient quality": 9
+    }
+  },
+  "problemClipsFlagged": "24/24",
+  "cleanClipsPassed": "13/13",
+  "abstention": {
+    "quality": 0.243,
+    "tradeCompatibility": 1.0
+  },
+  "checks": {
+    "duration": {
+      "agreement": 1.0,
+      "problems": 3,
+      "caught": 3,
+      "falseAlarms": 0,
+      "missed": 0
+    },
+    "visible": {
+      "agreement": 1.0,
+      "problems": 11,
+      "caught": 11,
+      "falseAlarms": 0,
+      "missed": 0
+    },
+    "steady": {
+      "agreement": 1.0,
+      "problems": 2,
+      "caught": 2,
+      "falseAlarms": 0,
+      "missed": 0
+    },
+    "continuous": {
+      "agreement": 1.0,
+      "problems": 4,
+      "caught": 4,
+      "falseAlarms": 0,
+      "missed": 0
+    },
+    "activity": {
+      "agreement": 1.0,
+      "problems": 12,
+      "caught": 12,
+      "falseAlarms": 0,
+      "missed": 0
+    }
+  },
+  "segments": {
+    "unusablePrecision": 1.0,
+    "unusableRecall": 0.976,
+    "activityPrecision": 0.999,
+    "activityRecall": 0.916
+  },
+  "duplicates": {
+    "pairs": 666,
+    "truePairs": 4,
+    "found": 4,
+    "falsePairs": 0,
+    "highestOtherScore": 0.125,
+    "lowestTrueScore": 0.375
+  },
+  "latencyMs": {
+    "median": 662.0,
+    "max": 1677.2,
+    "perVideoSecond": 20.3
+  },
+  "errors": [],
+  "thresholds": {
+    "min_side_px": 240,
+    "min_seconds": 5,
+    "review_seconds": 20,
+    "dark_mean": 40.0,
+    "bright_mean": 215.0,
+    "blown_fraction": 0.35,
+    "blur_variance": 60.0,
+    "edge_density": 0.01,
+    "shake_px": 6.0,
+    "activity_fraction": 0.004,
+    "activity_level": 60.0,
+    "still_diff": 0.35,
+    "repeat_bits": 16,
+    "repeat_min_run": 16,
+    "repeat_min_gap_s": 4,
+    "visible_share": 0.7,
+    "visible_min_share": 0.4,
+    "steady_share": 0.7,
+    "activity_share": 0.15,
+    "still_share": 0.8,
+    "repeat_share": 0.05,
+    "duplicate_inliers": 12,
+    "duplicate_spread": 0.4,
+    "duplicate_share": 0.375
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "set": "tune",
+  "method": "video-v2",
+  "clips": 29,
+  "synthetic": true,
+  "labelAccuracy": 1.0,
+  "labelConfusion": {
+    "No obvious anomaly": {
+      "No obvious anomaly": 10,
+      "Needs manual inspection": 0,
+      "Suspicious anomaly": 0,
+      "Insufficient quality": 0
+    },
+    "Needs manual inspection": {
+      "No obvious anomaly": 0,
+      "Needs manual inspection": 9,
+      "Suspicious anomaly": 0,
+      "Insufficient quality": 0
+    },
+    "Suspicious anomaly": {
+      "No obvious anomaly": 0,
+      "Needs manual inspection": 0,
+      "Suspicious anomaly": 3,
+      "Insufficient quality": 0
+    },
+    "Insufficient quality": {
+      "No obvious anomaly": 0,
+      "Needs manual inspection": 0,
+      "Suspicious anomaly": 0,
+      "Insufficient quality": 7
+    }
+  },
+  "problemClipsFlagged": "19/19",
+  "cleanClipsPassed": "10/10",
+  "abstention": {
+    "quality": 0.241,
+    "tradeCompatibility": 1.0
+  },
+  "checks": {
+    "duration": {
+      "agreement": 1.0,
+      "problems": 3,
+      "caught": 3,
+      "falseAlarms": 0,
+      "missed": 0
+    },
+    "visible": {
+      "agreement": 1.0,
+      "problems": 8,
+      "caught": 8,
+      "falseAlarms": 0,
+      "missed": 0
+    },
+    "steady": {
+      "agreement": 1.0,
+      "problems": 2,
+      "caught": 2,
+      "falseAlarms": 0,
+      "missed": 0
+    },
+    "continuous": {
+      "agreement": 1.0,
+      "problems": 3,
+      "caught": 3,
+      "falseAlarms": 0,
+      "missed": 0
+    },
+    "activity": {
+      "agreement": 1.0,
+      "problems": 8,
+      "caught": 8,
+      "falseAlarms": 0,
+      "missed": 0
+    }
+  },
+  "segments": {
+    "unusablePrecision": 0.996,
+    "unusableRecall": 0.994,
+    "activityPrecision": 0.999,
+    "activityRecall": 0.898
+  },
+  "duplicates": {
+    "pairs": 406,
+    "truePairs": 2,
+    "found": 2,
+    "falsePairs": 0,
+    "highestOtherScore": 0.25,
+    "lowestTrueScore": 0.75
+  },
+  "latencyMs": {
+    "median": 722.1,
+    "max": 2011.3,
+    "perVideoSecond": 21.0
+  },
+  "errors": []
+}
