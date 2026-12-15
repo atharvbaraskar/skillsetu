@@ -1,5 +1,19 @@
 # SkillSetu 2.0 project state
 
+## 16 December 2026: Phase D, AI-02 skill-video review assistant (feat/phase-d-video)
+
+| Area | State |
+|---|---|
+| AI service (`video-v2`) | `POST /v1/videos/analyze` checks size, duration and resolution. It then measures per-frame lighting and detail on contrast-stretched frames, camera shake (phase correlation), hands-on activity (picture change after removing camera movement), a still picture or slideshow, and repeated footage (fingerprints at a fixed offset during activity). It returns one of AI-01's four labels with reasons, a heuristic quality score, timeline segments, up to 8 moments to check and 5 rubric suggestions. `POST /v1/videos/compare` matches still-scene ORB keyframe signatures across accounts. Trade is **not assessed**: COCO has none of the trades' tools, so no detector was added (model card). Audio is never analysed; videos never leave the machine. |
+| API | Migration 018: sealed `video_signatures`, append-only `video_reviews`, fraud rule `duplicate_video`. The worker analyses videos next to documents (120 s timeout) and compares other accounts' sealed signatures. A match sets "Suspicious anomaly" (same footage or scene) and raises an advisory `duplicate_video` fraud signal. `video-rubric-v1`: 5 machine items + 5 reviewer items per trade (safe setup named). Staff routes: the video review, a rubric review (every item and a note required, finding must match), and AI–reviewer agreement. No status changes. `EVIDENCE_ENDPOINT` makes the storage address configurable (the host-run API had been unable to reach `storage:9000`). |
+| Staff console | Findings show the video label and "does not judge skill". **Watch and mark the rubric** opens the player (signed link) with a timeline and click-to-seek moments. It shows near-duplicate cases with **Open that case**, "Trade compatibility: not assessed", the 10-item rubric with a required note, and earlier reviews. Fraud signals show `duplicate_video` with case links. |
+| Web | Four recording tips in en/hi/mr on the demonstration step (light, steady, hands and tools in view, show the result). |
+| Evaluation | Synthetic clips only. Blind v1 (`video-v1`, run once): 34/36 labels, copies 1/3. The method was changed on a new tuning set only; then a fresh blind v2 (`video-v2`, run once): 37/37 labels, every measurable item agrees, copies 4/4, 0 of 662 false pairs. The weakest copy sat exactly at the threshold. Median 662 ms per clip. See docs/model-cards/AI-02.md. |
+| Dev database | Migration 018 applied (existing bookings and cases kept). `scripts/run-api-host.ps1 -SeedVideo` adds three synthetic applicants (V0001 good, V0002 partly dark, V0003 a copy of V0001), sealed into local storage. Their virus scan is skipped and labelled; dev only. |
+| Open | No consented real clips (the brief asks for at least 20). No measured reviewer agreement or review time. The duplicate check compares the scene, so two honest people at one training bench can match. The weakest true copy has no margin. AI-01's real upload through MinIO + ClamAV in a browser is still Phase I. The AI image is rebuilt in CI. |
+
+Next phase: E (earnings, job history and live tracking).
+
 ## 15 December 2026: Phase Q core product complete (feat/phase-q-core-product)
 
 All nine Q steps are built, tested and pushed. Decisions are in the PRODUCT_BLUEPRINT decision log; test results are in TEST_REPORT.

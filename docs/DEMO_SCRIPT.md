@@ -116,3 +116,17 @@ API, web and admin running as in section 1; no storage or scanner needed. The sy
 5. **Fraud queue.** Open **Fraud signals**. Point out "a reason to look, not proof" and that nothing is suspended automatically. Open a high-severity "Duplicate identity evidence (AI-01)" signal: the evidence and **Open case** links.
 6. **Act with a reason.** On an urgent-booking burst choose **Investigate** and type a reason, then **Escalate**. Sign in as support: the signal now waits for a super-admin. As super-admin, **Dismiss** it (for example, a real emergency) and confirm; the history shows every step with its reason.
 7. **Rules and thresholds.** Show the thresholds panel and **Change** (it needs a reason and is kept in the settings history), then docs/model-cards/AI-04.md: per-rule precision and recall on synthetic data, with honest false alarms such as a real flood emergency.
+
+## Phase D walkthrough: AI-02 video review (about 6 minutes)
+
+Run the AI service on the host as in Phase B. Start only storage: `docker start skillsetu_v2-storage-1`, or `docker compose up -d storage` the first time. Then start the API with `powershell -ExecutionPolicy Bypass -File scripts/run-api-host.ps1 -SeedVideo`. That adds three synthetic applicants (V0001, V0002, V0003) with generated workbench clips, labelled synthetic, in local storage only. Within about 30 s the worker has analysed them. Make the clips first, if they are missing, with `python scripts/make_synthetic_videos.py --set demo`.
+
+1. **Recording tips.** Sign in as a new professional, reach the demonstration step and read the four tips (switch to हिन्दी or मराठी).
+2. **Queue.** In the staff console open **Verification**. V0003 is first, tagged "Suspicious: check first"; V0002 "Needs inspection"; V0001 "No obvious anomaly".
+3. **Finding.** Open V0003. The video finding reads "AI-02 · video-v2 · advisory, does not judge skill". The reason is the same footage or scene as another application, 38 % of keyframes.
+4. **Watch and mark.** Tap **Watch and mark the rubric**. The timeline shows usable, unusable and activity parts. Tap a moment (for example "Hands-on activity") and the player jumps there. **Open that case** goes to V0001. Point out "Trade compatibility: not assessed" and why (model card: COCO has no trade tools).
+5. **Rubric.** Mark all ten items. The five machine items show the AI suggestion, and the other five are for the reviewer only, including the safe setup for the trade. Write a note and save. The case status has **not** changed: the skill decision is still made in the case with a reason.
+6. **Fraud signal.** Open **Fraud signals** (the rules run every 10 minutes; a super-admin can run them now): "Same demonstration footage (AI-02)" with both case links. Nothing was suspended.
+7. **Evaluation.** Show docs/model-cards/AI-02.md: blind v1, then v2 on a fresh blind set; the weakest copy exactly at the threshold; synthetic only, no consented clips yet.
+
+Stop storage afterwards to free memory: `docker stop skillsetu_v2-storage-1`.

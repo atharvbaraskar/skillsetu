@@ -210,3 +210,32 @@ Full description, thresholds and limits are in [model-cards/AI-04.md](model-card
 - After the per-professional grouping change, the set was run once more to confirm that the subject-level results are identical. They are.
 - Isolation Forest was not attempted: there is no real event data.
 - No real outcomes are measured.
+
+## AI-02 video-v2, 16 December 2026 (synthetic clips, two blind sets each run once)
+
+Full method, rubric, limits and the COCO class check are in [model-cards/AI-02.md](model-cards/AI-02.md).
+
+**Data.** `python scripts/make_synthetic_videos.py --set <name>`. Seeds: tune 301, blind 302, tune2 311, blind2 312. Each clip is a drawn workbench with a moving "hand" and tool; no people. Ground truth comes from the generation parameters. Every manifest was committed before its set was first run. The clips themselves are git-ignored and reproducible from the seed.
+
+**Run.** From `services/ai`: `python -m app.evaluate_video --set <name>`. Results are in `data/synthetic_videos_<name>-results.json`.
+
+| Set | Method | Labels | Problem flagged | Clean passed | Copies found | False pairs | Median / max ms |
+|---|---|---|---|---|---|---|---|
+| tune | video-v2 | 29/29 | 19/19 | 10/10 | 2/2 | 0/404 | 722 / 2011 |
+| tune2 | video-v2 | 27/27 | 9/9 | 18/18 | 6/6 | 0/345 | 800 / 2002 |
+| blind v1 (run once) | video-v1 | 34/36 | 23/24 | 12/12 | 1/3 | 0/627 | 583 / 1769 |
+| **blind v2 (run once)** | **video-v2** | **37/37** | **24/24** | **13/13** | **4/4** | **0/662** | **662 / 1677** |
+
+Blind v2 details:
+- Every measurable rubric item agreed with the ground truth on every clip. There were no false alarms or misses for duration, visible, steady, continuous or activity.
+- Abstention: quality 0.243, trade compatibility 1.000 (never assessed).
+- Time-weighted segments: unusable precision 1.000, recall 0.976; activity precision 0.999, recall 0.916.
+- Duplicate scores: the highest unrelated pair was 0.125; the lowest true copy was exactly 0.375, the threshold. There was **no margin**.
+
+**Protocol note.** Blind v1 was run once with video-v1, and the per-clip errors were read. The method was then changed only on tune and the new tune2. Blind v2 was generated and its manifest committed before any run. Blind v1 is no longer a blind set.
+
+**What was not done.**
+- No consented real clips; the protocol above asks for them, split by performer.
+- No reviewer agreement or review time. The agreement endpoint exists, but no real reviews do.
+- No object or activity detector, because no available pretrained classes cover the trades' tools.
+- Synthetic results are not real-world accuracy.
