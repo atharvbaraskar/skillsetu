@@ -282,18 +282,20 @@ def _software(img: Image.Image) -> str | None:
 
 
 def _heatmap(diff: np.ndarray, boxes: list[list[int]]) -> str:
-    """ELA heat map with the regions other checks point at outlined in cyan."""
-    scaled = np.clip(diff * (255.0 / max(float(np.percentile(diff, 99.5)), 1.0)), 0, 255).astype(np.uint8)
-    color = cv2.applyColorMap(scaled, cv2.COLORMAP_INFERNO)
+    """ELA heat map (block-averaged, at most 480 px wide, JPEG so it stays small) with the
+    regions other checks point at outlined in cyan."""
+    f = min(1.0, 480 / diff.shape[1])
+    small = cv2.resize(diff, (max(1, int(diff.shape[1] * f)), max(1, int(diff.shape[0] * f))), interpolation=cv2.INTER_AREA)
+    scaled = np.clip(small * (255.0 / max(float(np.percentile(small, 99.5)), 1.0)), 0, 255)
+    color = cv2.applyColorMap(scaled.astype(np.uint8), cv2.COLORMAP_INFERNO)
     for box in boxes:
         if len(box) == 4:
-            cv2.rectangle(color, (box[0], box[1]), (box[2], box[3]), (255, 255, 0), max(2, color.shape[1] // 400))
-    if color.shape[1] > 800:
-        color = cv2.resize(color, (800, int(color.shape[0] * 800 / color.shape[1])), interpolation=cv2.INTER_AREA)
-    ok, png = cv2.imencode('.png', color)
+            x0, y0, x1, y1 = (int(v * f) for v in box)
+            cv2.rectangle(color, (x0, y0), (x1, y1), (255, 255, 0), 2)
+    ok, jpg = cv2.imencode('.jpg', color, [cv2.IMWRITE_JPEG_QUALITY, 82])
     if not ok:
         return ''
-    return base64.b64encode(png.tobytes()).decode('ascii')
+    return base64.b64encode(jpg.tobytes()).decode('ascii')
 
 
 def analyze(data: bytes, *, heatmap: bool = True, thresholds: dict[str, float] | None = None) -> dict[str, Any]:
@@ -401,7 +403,7 @@ def analyze(data: bytes, *, heatmap: bool = True, thresholds: dict[str, float] |
         'regions': boxes,
         'signature': {'version': SIGNATURE_VERSION, 'width': SIGNATURE_SIZE[0], 'height': SIGNATURE_SIZE[1],
                       'cardFound': card_found, 'data': encode_signature(signature)},
-        'heatmapPng': _heatmap(diff, boxes) if heatmap else None,
+        'heatmapJpeg': _heatmap(diff, boxes) if heatmap else None,
         'methodVersion': METHOD_VERSION,
         'advisory': True,
         'latencyMs': round((time.perf_counter() - started) * 1000, 1),

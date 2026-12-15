@@ -339,6 +339,16 @@ a.btn{text-decoration:none}
 /* Compact form field for inline editors (bill items, start code, per-skill reasons). */
 .input-sm{border:1px solid #dfe6de;border-radius:8px;padding:9px;font-size:12px;background:#fff;color:var(--ink)}.input-code{width:130px}
 .finding.finding-danger{background:#fae9e7;color:#a35048}
+.finding.finding-warn{background:#fff6e3;color:#6f5114}
+.finding.finding-ok{background:#ecf5ee;color:#2f5d45}
+.finding.screening{font-size:12px;padding:10px 12px}
+.screening-head{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;justify-content:space-between}
+.screening-reasons{margin:6px 0 0;padding-left:18px}
+.screening-reasons li{margin:2px 0}
+.screening-reasons .level-strong{font-weight:600}
+.heatmap{margin:8px 0 0}
+.heatmap img{display:block;max-width:100%;height:auto;border-radius:8px;border:1px solid #dfe6df}
+.heatmap figcaption{font-size:11px;margin-top:4px;color:#5e706a}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media (max-width:760px){.nav-actions>.btn-primary{display:none}}
 /* Price card (blueprint §7.1) */

@@ -2,8 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { EmptyState, Icon, Skeleton, StatusBadge, useToast } from '@skillsetu/ui/kit';
 import { dateTime, errorText, type Api } from '@skillsetu/ui/api';
 
-interface CaseRow { owner: string; status: string; revision: number; version: number; display_name: string; submitted_at: string; flagged: boolean }
-interface Finding { reason: string; model_version: string; confidence: number | null; flagged: boolean; abstained: boolean }
+interface CaseRow { owner: string; status: string; revision: number; version: number; display_name: string; submitted_at: string; flagged: boolean; attention?: number; screening?: boolean }
+interface Reason { code: string; text: string; level: 'quality' | 'strong' | 'moderate' | 'info' }
+interface FindingDetails { reasons?: Reason[]; scores?: Record<string, number | null>; nearDuplicates?: { evidence: string; owner: string; distance: number }[]; cardFound?: boolean; skipped?: string; latencyMs?: number }
+interface Finding { id?: string; reason: string; model_version: string; confidence: number | null; flagged: boolean; abstained: boolean; label?: string | null; details?: FindingDetails | null; heatmap?: boolean }
 interface Evidence { id: string; kind: string; mime: string; size: number; skill: string | null; id_type: string | null; analysis_state: string | null; duplicate_identity: boolean; findings: Finding[] }
 interface Detail {
   application: { owner: string; status: string; revision: number; version: number; reason: string | null; display_name: string; submitted_at: string;
@@ -29,11 +31,11 @@ export function Verification({ api, role }: { api: Api; role: string }) {
   }, [load]);
   if (!['verifier', 'super_admin'].includes(role))
     return <div className="dashboard-page"><EmptyState icon="Lock" title="Verification is limited to reviewers">Your role cannot open evidence or record verification decisions.</EmptyState></div>;
-  if (selected) return <CaseDetail api={api} owner={selected} onBack={() => { setSelected(null); load(); }} />;
+  if (selected) return <CaseDetail key={selected} api={api} owner={selected} onOpen={setSelected} onBack={() => { setSelected(null); load(); }} />;
   return (
     <div className="dashboard-page">
       <div className="dashboard-heading">
-        <div><span className="section-kicker">VERIFICATION WORKSPACE</span><h1>Professional verification requests</h1><p>Flagged cases appear first. AI never approves anyone; you confirm each skill with a reason.</p></div>
+        <div><span className="section-kicker">VERIFICATION WORKSPACE</span><h1>Professional verification requests</h1><p>Cases the document screening marks as suspicious appear first. Screening is advisory: it never approves, rejects or suspends anyone. You confirm each skill with a reason.</p></div>
         <button className="btn btn-outline btn-small" onClick={load}><Icon name="RefreshCw" size={14} /> Refresh</button>
       </div>
       <div className="admin-tabs">
@@ -50,7 +52,9 @@ export function Verification({ api, role }: { api: Api; role: string }) {
               <strong>{c.display_name}</strong>
               <small>Revision {c.revision} · submitted {dateTime(c.submitted_at)}</small>
             </div>
-            {c.flagged && <span className="tag red"><Icon name="AlertTriangle" size={12} /> Flagged by screening</span>}
+            {c.attention === 2 ? <span className="tag red"><Icon name="AlertTriangle" size={12} /> Suspicious: check first</span>
+              : c.attention === 1 || c.flagged ? <span className="tag amber"><Icon name="Eye" size={12} /> Needs inspection</span>
+              : c.screening ? <span className="tag"><Icon name="Clock3" size={12} /> Screening</span> : null}
             <StatusBadge status={c.status} />
             <button className="btn btn-primary btn-small" onClick={() => setSelected(c.owner)}>Review <Icon name="ArrowRight" size={14} /></button>
           </div>
@@ -61,7 +65,7 @@ export function Verification({ api, role }: { api: Api; role: string }) {
   );
 }
 
-function CaseDetail({ api, owner, onBack }: { api: Api; owner: string; onBack: () => void }) {
+function CaseDetail({ api, owner, onBack, onOpen }: { api: Api; owner: string; onBack: () => void; onOpen: (owner: string) => void }) {
   const toast = useToast();
   const [d, setD] = useState<Detail | null>(null);
   const [error, setError] = useState('');
@@ -138,9 +142,13 @@ function CaseDetail({ api, owner, onBack }: { api: Api; owner: string; onBack: (
                   <strong>{e.kind === 'identity' ? `Identity (${e.id_type})` : e.kind === 'photo' ? 'Profile photo' : `${e.kind} · ${e.skill}`}</strong>
                   <small>{e.mime} · {(e.size / 1024).toFixed(0)} KB · screening {e.analysis_state ?? 'not queued'}</small>
                   {e.duplicate_identity && <div className="finding finding-danger">Same identity file appears in another submitted case. Investigate before deciding.</div>}
-                  {e.findings.map((f, i) => (
-                    <div className="finding" key={i}>{f.flagged ? '⚠ ' : ''}{f.reason} · {f.model_version}{f.confidence !== null ? ` · heuristic ${f.confidence}` : ''}{f.abstained ? ' · abstained' : ''} · advisory</div>
-                  ))}
+                  {e.findings.map((f, i) =>
+                    f.label !== undefined && f.details ? (
+                      <ScreeningFinding key={f.id ?? i} finding={f} onOpen={onOpen} />
+                    ) : (
+                      <div className="finding" key={f.id ?? i}>{f.flagged ? '⚠ ' : ''}{f.reason} · {f.model_version}{f.confidence !== null ? ` · heuristic ${f.confidence}` : ''}{f.abstained ? ' · abstained' : ''} · advisory</div>
+                    ),
+                  )}
                   {e.findings.length === 0 && <div className="finding">No automated finding yet. Review the file manually.</div>}
                 </div>
                 <button className="btn btn-outline btn-small" onClick={() => open(e)}><Icon name="Eye" size={14} /> Open</button>
@@ -207,6 +215,88 @@ function CaseDetail({ api, owner, onBack }: { api: Api; owner: string; onBack: (
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+const apiOrigin = (import.meta as unknown as { env: Record<string, string | undefined> }).env.VITE_API_ORIGIN ?? 'http://127.0.0.1:4100';
+const labelTone = new Map([['Suspicious anomaly', 'finding-danger'], ['Needs manual inspection', 'finding-warn'], ['Insufficient quality', 'finding-warn'], ['No obvious anomaly', 'finding-ok']]);
+const labelHelp = new Map(Object.entries({
+  'Suspicious anomaly': 'Strong signs of editing or reuse. Compare the outlined areas and any matching cases yourself before deciding.',
+  'Needs manual inspection': 'A weaker sign. Look closely at the outlined areas in the original file.',
+  'Insufficient quality': 'The photo is too blurred, dark or small to screen. Consider asking for a clearer photo.',
+  'No obvious anomaly': 'No check found an obvious problem. This is not proof that the document is valid: review it yourself.',
+}));
+const scoreNames: [string, string][] = [
+  ['blurVariance', 'Sharpness'], ['brightness', 'Brightness'], ['elaScore', 'ELA contrast'], ['copyMoveMatches', 'Copy-move points'],
+  ['lowNoiseBlocks', 'Noise-free blocks'], ['jpegQualityEstimate', 'JPEG quality'], ['doubleCompression', 'Double compression'],
+];
+
+// AI-01 result for one file. Advisory: it guides where to look; the verifier decides.
+function ScreeningFinding({ finding, onOpen }: { finding: Finding; onOpen: (owner: string) => void }) {
+  const toast = useToast();
+  const [heat, setHeat] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  useEffect(() => () => { if (heat) URL.revokeObjectURL(heat); }, [heat]);
+  const d = finding.details ?? {};
+  const label = finding.label ?? null;
+  async function showHeatmap() {
+    if (!finding.id) return;
+    setLoading(true);
+    try {
+      const res = await fetch(new URL(`/api/v1/auth/verification/findings/${finding.id}/heatmap`, apiOrigin), { credentials: 'include', headers: { 'X-SkillSetu-Request': '1' } });
+      if (!res.ok) throw new Error();
+      setHeat(URL.createObjectURL(await res.blob()));
+    } catch {
+      toast('Could not load the heat map. Try again.');
+    } finally {
+      setLoading(false);
+    }
+  }
+  const scores = new Map(Object.entries(d.scores ?? {}));
+  return (
+    <div className={`finding screening ${label ? labelTone.get(label) ?? '' : ''}`}>
+      <div className="screening-head">
+        <strong>{label ?? (d.skipped === 'pdf' ? 'Not screened (PDF)' : 'Not screened')}</strong>
+        <span className="muted">AI-01 · {finding.model_version} · advisory, not a decision</span>
+      </div>
+      <p className="u-mt-4">{label ? labelHelp.get(label) ?? finding.reason : finding.reason}</p>
+      {d.reasons && d.reasons.filter((r) => r.level !== 'info').length > 0 && (
+        <ul className="screening-reasons">
+          {d.reasons.filter((r) => r.level !== 'info').map((r, i) => <li key={i} className={`level-${r.level}`}>{r.text}</li>)}
+        </ul>
+      )}
+      {d.nearDuplicates && d.nearDuplicates.length > 0 && (
+        <div className="u-mt-8">
+          <strong>Possible same card in other applications</strong>
+          {d.nearDuplicates.map((n) => (
+            <div key={n.evidence} className="row-actions u-wrap u-mt-4">
+              <small>Signature distance {n.distance.toFixed(3)} (lower is more alike)</small>
+              <button className="btn btn-outline btn-small" onClick={() => onOpen(n.owner)}>Open that case <Icon name="ArrowRight" size={13} /></button>
+            </div>
+          ))}
+        </div>
+      )}
+      {d.cardFound === false && <p className="muted u-mt-4">The card edges were not found, so the duplicate check compared the whole photo.</p>}
+      {finding.heatmap && !heat && (
+        <button className="btn btn-outline btn-small u-mt-8" disabled={loading} onClick={showHeatmap}><Icon name="Eye" size={13} /> {loading ? 'Loading heat map…' : 'Show heat map'}</button>
+      )}
+      {heat && (
+        <figure className="heatmap u-mt-8">
+          <img src={heat} alt="Error level analysis heat map of the submitted image. Bright areas re-compress differently; outlined boxes mark areas other checks point at." />
+          <figcaption>Bright areas re-compress differently from the rest. Cyan boxes mark areas the copy-move or noise checks point at. Use it to guide your own look at the original file.</figcaption>
+        </figure>
+      )}
+      {scores.size > 0 && (
+        <details className="u-mt-8">
+          <summary>Check scores</summary>
+          <dl className="kv">
+            {scoreNames.filter(([k]) => scores.get(k) !== undefined && scores.get(k) !== null).map(([k, name]) => (
+              <span key={k}><dt>{name}</dt><dd>{String(scores.get(k))}</dd></span>
+            ))}
+          </dl>
+        </details>
+      )}
     </div>
   );
 }

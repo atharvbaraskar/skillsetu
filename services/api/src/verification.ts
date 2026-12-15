@@ -65,7 +65,7 @@ export function verification(pool:pg.Pool, actor:(req:express.Request)=>Promise<
       WHERE f.id=$1 AND f.heatmap IS NOT NULL AND EXISTS(SELECT 1 FROM onboarding.submitted_evidence se WHERE se.evidence=f.evidence)`,[id]);
     if(!f)throw new OnboardingError(404,'not_found');
     res.set({'Cache-Control':'no-store','Referrer-Policy':'no-referrer','Content-Security-Policy':"sandbox; default-src 'none'",'X-Content-Type-Options':'nosniff'});
-    res.type('image/png').send(await store.get(f.heatmap));
+    res.type('image/jpeg').send(await store.get(f.heatmap));
   });
   router.post('/cases/:owner/decisions',async(req,res)=>{
     const owner=z.uuid().parse(req.params.owner);

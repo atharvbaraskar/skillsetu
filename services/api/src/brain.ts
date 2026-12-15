@@ -60,7 +60,7 @@ const documentResult = z.object({
   software: z.string().max(80).nullable(),
   regions: z.array(z.array(z.number().int()).length(4)).max(10),
   signature: z.object({ version: z.string().regex(/^[a-z0-9-]{1,20}$/), width: z.number().int(), height: z.number().int(), cardFound: z.boolean(), data: z.string().max(40000) }),
-  heatmapPng: z.string().max(4_000_000).nullable(),
+  heatmapJpeg: z.string().max(2_000_000).nullable(),
   methodVersion: z.string().max(40),
   advisory: z.literal(true),
   latencyMs: z.number().nonnegative(),

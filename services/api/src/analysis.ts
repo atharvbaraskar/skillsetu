@@ -120,9 +120,9 @@ export async function analyzeNext(pool: pg.Pool, store: EvidenceStore, ai: Docum
       };
     }
     let heatmap: string | null = null;
-    if (result.heatmapPng) {
+    if (result.heatmapJpeg) {
       heatmap = randomUUID();
-      await store.put(heatmap, Buffer.from(result.heatmapPng, 'base64'));
+      await store.put(heatmap, Buffer.from(result.heatmapJpeg, 'base64'));
     }
     const flagged = label === 'Needs manual inspection' || label === 'Suspicious anomaly';
     const headline = reasons.find((r) => r.level !== 'info') ?? reasons[0];

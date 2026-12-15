@@ -49,7 +49,7 @@ class AnalyzeTests(unittest.TestCase):
         self.assertEqual(out['label'], 'No obvious anomaly')
         self.assertTrue(out['advisory'])
         self.assertIn(out['label'], LABELS)
-        self.assertTrue(out['heatmapPng'])
+        self.assertTrue(out['heatmapJpeg'])
         self.assertTrue(out['signature']['cardFound'])
 
     def test_never_says_genuine_or_fake(self):

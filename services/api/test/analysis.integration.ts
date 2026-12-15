@@ -43,7 +43,7 @@ test('document screening is advisory, private, retried and orders the staff queu
     software: null,
     regions: [],
     signature: { version: 'card-sig-1', width: 192, height: 120, cardFound: true, data: Buffer.from(sig).toString('base64') },
-    heatmapPng: Buffer.from('synthetic-png').toString('base64'),
+    heatmapJpeg: Buffer.from('synthetic-heatmap').toString('base64'),
     methodVersion: 'doc-v1',
     advisory: true,
     latencyMs: 5,
@@ -122,7 +122,7 @@ test('document screening is advisory, private, retried and orders the staff queu
     assert(!sig.sealed.includes(Buffer.from(Buffer.from('card-one').toString('base64'))));
     // The heat map is sealed in private storage under its own key.
     assert(objects.has(f1.heatmap));
-    assert(!objects.get(f1.heatmap)!.includes(Buffer.from('synthetic-png')));
+    assert(!objects.get(f1.heatmap)!.includes(Buffer.from('synthetic-heatmap')));
 
     // Another professional submits the same card: flagged as a near duplicate, nothing decided.
     const second = await application('b');
@@ -179,9 +179,9 @@ test('document screening is advisory, private, retried and orders the staff queu
     assert.equal(shown.advisory, true);
     const heat = await verifier.call('/api/v1/auth/verification/findings/' + shown.id + '/heatmap');
     assert.equal(heat.status, 200);
-    assert.equal(heat.headers.get('content-type'), 'image/png');
+    assert.equal(heat.headers.get('content-type'), 'image/jpeg');
     assert.equal(heat.headers.get('cache-control'), 'no-store');
-    assert.equal(Buffer.from(await heat.arrayBuffer()).toString(), 'synthetic-png');
+    assert.equal(Buffer.from(await heat.arrayBuffer()).toString(), 'synthetic-heatmap');
     assert.equal((await second.call('/api/v1/auth/verification/findings/' + shown.id + '/heatmap')).status, 403);
     assert.equal((await verifier.call('/api/v1/auth/verification/findings/' + randomUUID() + '/heatmap')).status, 404);
 
