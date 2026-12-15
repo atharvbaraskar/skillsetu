@@ -1,6 +1,6 @@
 # Phase F2: microphone on problem boxes, booking chat and help assistant in the web app, docs
 
-**Branch** `pr/phase-f2-voice-chat-web` → **base** `pr/phase-f1-chat-api`. About 900 changed lines.
+**Branch** `pr/phase-f2-voice-chat-web` → **base** `pr/phase-f1-chat-api`. About 770 changed lines.
 
 ## What
 - **`voice-input.tsx`: a 44 px microphone** on the Find problem box, the booking "Describe the problem" box and the help assistant.

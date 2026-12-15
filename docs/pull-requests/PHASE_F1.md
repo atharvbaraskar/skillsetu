@@ -1,6 +1,6 @@
 # Phase F1: booking chat API (migration 020), help assistant API, optional local rewording, staff Read chat
 
-**Branch** `pr/phase-f1-chat-api` → **base** `pr/phase-e2-tracking-web`. About 1,000 changed lines.
+**Branch** `pr/phase-f1-chat-api` → **base** `pr/phase-e2-tracking-web`. About 1,160 changed lines.
 
 ## What
 - **Migration 020**:
