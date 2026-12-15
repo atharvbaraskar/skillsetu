@@ -3,7 +3,7 @@
 **Branch** `pr/phase-d2-video-eval` → **base** `pr/phase-d1-video-ai`. About 660 changed lines, mostly generated result JSON.
 
 ## What
-- **Results** of `python -m app.evaluate_video --set <name>` for tune, tune2, blind (v1) and blind2 (v2), in `services/ai/data/synthetic_videos_*-results.json`. Each blind run carries its UTC run time.
+- **Results** of `python -m app.evaluate_video --set <name>` for tune, tune2, blind (v1) and blind2 (v2), in `services/ai/data/synthetic_videos_*-results.json`. On `feat/phase-d-video`, each blind result was committed straight after its single run: b5569dc for v1, 05614bd for v2.
 - **Blind sets** in `services/ai/data/BLIND_SET.md`: the AI-02 v1 and v2 entries, including why v1 stopped being blind.
 - **`docs/model-cards/AI-02.md`** covers:
   - method, labels and the rubric;
