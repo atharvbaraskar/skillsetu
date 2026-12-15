@@ -137,18 +137,26 @@ export async function detect(db: Db, now: Date, t: Thresholds): Promise<Hit[]> {
          AND coalesce(b.completed_at, b.updated_at) <= $1::timestamptz
        GROUP BY b.id),
      medians AS (SELECT trade, percentile_cont(0.5) WITHIN GROUP (ORDER BY total) AS median, count(*)::int AS samples FROM bills GROUP BY trade)
-     SELECT bills.id, bills.ref, bills.trade, bills.professional, bills.at, bills.total::int AS total, m.median::float AS median, m.samples
+     SELECT bills.professional, count(*)::int AS n, max(bills.at) AS latest,
+       array_agg(bills.ref ORDER BY bills.total::float / m.median DESC) AS refs,
+       array_agg(DISTINCT bills.trade) AS trades,
+       max(bills.total::float / m.median) AS ratio,
+       (array_agg(bills.total ORDER BY bills.total::float / m.median DESC))[1]::int AS total,
+       (array_agg(m.median ORDER BY bills.total::float / m.median DESC))[1]::float AS median,
+       (array_agg(m.samples ORDER BY bills.total::float / m.median DESC))[1]::int AS samples
      FROM bills JOIN medians m USING (trade)
-     WHERE m.samples >= $3::int AND bills.total > m.median * $4::int / 100.0`,
+     WHERE m.samples >= $3::int AND bills.total > m.median * $4::int / 100.0
+     GROUP BY bills.professional`,
     [now, t.fraud_bill_window_days, t.fraud_bill_min_samples, t.fraud_bill_median_percent],
   );
+  // One signal per professional (not per bill), so one pattern is one row in the queue.
   for (const r of bills.rows) {
-    const ratio = Math.round((r.total / r.median) * 100) / 100;
+    const ratio = Math.round(r.ratio * 100) / 100;
     hits.push({
-      rule: 'bill_outlier', subject: r.professional, subjectRole: 'professional', scope: r.id, latest: r.at,
+      rule: 'bill_outlier', subject: r.professional, subjectRole: 'professional', scope: '', latest: r.latest,
       severity: ratio * 100 >= 2 * t.fraud_bill_median_percent ? 'high' : 'medium',
-      summary: `Bill ${r.ref} is ${ratio}× the median ${r.trade} bill over ${t.fraud_bill_window_days} days (threshold ${t.fraud_bill_median_percent} %, ${r.samples} bills).`,
-      evidence: { totalPaise: r.total, medianPaise: Math.round(r.median), ratio, trade: r.trade, samples: r.samples, thresholdPercent: t.fraud_bill_median_percent, bookings: [r.ref] },
+      summary: `${r.n} bill${r.n === 1 ? '' : 's'} above ${t.fraud_bill_median_percent} % of the trade median in ${t.fraud_bill_window_days} days; the highest (${r.refs[0]}) is ${ratio}× the median ${r.trades.join('/')} bill.`,
+      evidence: { count: r.n, totalPaise: r.total, medianPaise: Math.round(r.median), ratio, trade: r.trades.join(', '), samples: r.samples, thresholdPercent: t.fraud_bill_median_percent, bookings: r.refs },
     });
   }
 
@@ -295,15 +303,17 @@ export function fraud({ pool, actor }: { pool: pg.Pool; actor: (req: Request) =>
         [OPEN, view === 'open'],
       ),
       pool.query('SELECT status, count(*)::int AS n FROM marketplace.fraud_signals GROUP BY status'),
-      thresholds(pool),
+      pool.query<{ key: string; value: number; unit: string; min_value: number; max_value: number }>(
+        "SELECT key,value,unit,min_value,max_value FROM marketplace.settings WHERE left(key,6)='fraud_'",
+      ),
     ]);
-    const values = new Map(Object.entries(t));
+    const values = new Map(t.rows.map((r) => [r.key, { value: r.value, unit: r.unit, min: r.min_value, max: r.max_value }]));
     res.json({
       version: FRAUD_VERSION,
       advisory: true,
       signals: signals.rows,
       counts: Object.fromEntries(counts.rows.map((r) => [r.status, r.n])),
-      rules: RULES.map((r) => ({ ...r, settings: r.settings.map((key) => ({ key, value: values.get(key) })) })),
+      rules: RULES.map((r) => ({ ...r, settings: r.settings.map((key) => ({ key, ...(values.get(key) ?? { value: null, unit: null, min: null, max: null }) })) })),
     });
   });
 

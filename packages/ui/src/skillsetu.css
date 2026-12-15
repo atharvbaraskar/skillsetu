@@ -465,3 +465,16 @@ a.btn{text-decoration:none}
 .trust-history{margin:6px 0 10px}.trust-history svg{width:100%;max-width:420px;height:auto;display:block}.trust-history-line{fill:none;stroke:var(--teal);stroke-width:2}.trust-history-dot{fill:#fff;stroke:var(--teal);stroke-width:2}
 .trust-changes{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.trust-changes li{font-size:11px;border-radius:20px;padding:5px 9px;background:#f0f2ed}.trust-changes li.up{background:#e4f2e9;color:#24714e}.trust-changes li.down{background:#fae9e7;color:#96443d}
 .trust-chip{display:inline-flex;align-items:center;gap:5px;color:var(--teal-dark);font-weight:700;min-height:44px}.trust-facts dd{margin-bottom:8px}.trust-panel{margin-bottom:24px}.trust-panel h3{font-family:Manrope,sans-serif;font-size:14px;margin:16px 0 6px}
+/* AI-04 fraud console */
+.status-investigating{background:#e5eefb;color:#3a5e8f}.status-investigating i{background:#5b8fd0}
+.status-escalated{background:#fae9e7;color:#96443d}.status-escalated i{background:#c76d61}
+.status-dismissed{background:#f0f2ed;color:#657069}
+.status-resolved{background:#e4f3e8;color:#24714e}.status-resolved i{background:#35a46f}
+.severity-chip{display:inline-block;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;letter-spacing:.3px;margin-right:4px}
+.severity-chip.severity-high{background:#fae9e7;color:#8d3a33}.severity-chip.severity-medium{background:#fff2d9;color:#6f4e10}.severity-chip.severity-low{background:#eef1ec;color:#56635d}
+.booking-icon.severity-high{background:#fae9e7;color:#a0463e}.booking-icon.severity-medium{background:#fff2d9;color:#8a6212}
+.threshold-list{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px}.threshold{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#52655d}
+.threshold .text-button{min-height:44px;padding:0 6px}
+.evidence-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:12px 0}.evidence-grid div{background:#f5f7f1;border-radius:10px;padding:10px}
+.evidence-grid dt{font-size:10px;color:#647069}.evidence-grid dd{margin:4px 0 0;font-weight:700;font-size:13px}
+.case-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}.trail-heading{font-family:Manrope,sans-serif;font-size:14px;margin:16px 0 6px}

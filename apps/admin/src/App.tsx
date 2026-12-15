@@ -4,14 +4,15 @@ import { createApi, errorText, rupees, dateTime, type Api } from '@skillsetu/ui/
 import { Verification } from './Verification.tsx';
 import { Catalogue } from './Catalogue.tsx';
 import { Support } from './Support.tsx';
+import { Fraud } from './Fraud.tsx';
 
 const apiOrigin = (import.meta as unknown as { env: Record<string, string | undefined> }).env.VITE_API_ORIGIN ?? 'http://127.0.0.1:4100';
 interface Staff { id: string; role: string; display_name: string }
-type Tab = 'overview' | 'verification' | 'bookings' | 'support' | 'reports' | 'professionals' | 'catalogue';
+type Tab = 'overview' | 'verification' | 'bookings' | 'support' | 'reports' | 'fraud' | 'professionals' | 'catalogue';
 interface Overview {
   customers: number; professionals: number; awaiting_review: number; approved: number; rejected: number;
   bookings: number; open_bookings: number; disputes: number; ai_requests: number; ai_corrections: number;
-  open_reports: number; urgent_reports: number;
+  open_reports: number; urgent_reports: number; open_signals: number;
 }
 
 function subscribe(update: () => void) {
@@ -29,6 +30,8 @@ export function App() {
   const [staff, setStaff] = useState<Staff | null>(null);
   const [ready, setReady] = useState(false);
   const [tab, setTab] = useState<Tab>('overview');
+  // A verification case opened from another page (a fraud signal's evidence link).
+  const [focusCase, setFocusCase] = useState<string | null>(null);
   const toast = useToast();
   useEffect(() => {
     api<Staff>('/me').then(setStaff).catch(() => setStaff(null)).finally(() => setReady(true));
@@ -44,6 +47,7 @@ export function App() {
     ['bookings', 'Bookings', 'CalendarDays'],
     ['support', 'Support', 'LifeBuoy'],
     ['reports', 'Reports', 'Siren'],
+    ['fraud', 'Fraud signals', 'ShieldAlert'],
     ['professionals', 'Professionals', 'Users'],
     ['catalogue', 'Catalogue', 'Receipt'],
   ];
@@ -58,7 +62,7 @@ export function App() {
           {staff && (
             <nav className="nav-links" aria-label="Staff menu">
               {nav.map(([id, label, icon]) => (
-                <button key={id} className={tab === id ? 'nav-link active' : 'nav-link'} onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined}>
+                <button key={id} className={tab === id ? 'nav-link active' : 'nav-link'} onClick={() => { setFocusCase(null); setTab(id); }} aria-current={tab === id ? 'page' : undefined}>
                   <Icon name={icon} size={17} />{label}
                 </button>
               ))}
@@ -85,13 +89,15 @@ export function App() {
         ) : tab === 'overview' ? (
           <OverviewPage api={api} go={setTab} />
         ) : tab === 'verification' ? (
-          <Verification api={api} role={staff.role} />
+          <Verification key={focusCase ?? 'queue'} api={api} role={staff.role} initial={focusCase} />
         ) : tab === 'bookings' ? (
           <Bookings api={api} role={staff.role} />
         ) : tab === 'support' ? (
           <Support api={api} role={staff.role} />
         ) : tab === 'reports' ? (
           <Reports api={api} role={staff.role} />
+        ) : tab === 'fraud' ? (
+          <Fraud api={api} role={staff.role} onOpenCase={(owner) => { setFocusCase(owner); setTab('verification'); }} />
         ) : tab === 'catalogue' ? (
           <Catalogue api={api} role={staff.role} />
         ) : (
@@ -178,6 +184,7 @@ function OverviewPage({ api, go }: { api: Api; go: (t: Tab) => void }) {
             <button className="btn btn-primary" onClick={() => go('verification')}><Icon name="ShieldCheck" size={16} /> Open verification queue</button>
             <button className="btn btn-outline" onClick={() => go('bookings')}><Icon name="CalendarDays" size={16} /> Monitor bookings</button>
             <button className="btn btn-outline" onClick={() => go('reports')}><Icon name="Siren" size={16} /> Problem reports</button>
+            <button className="btn btn-outline" onClick={() => go('fraud')}><Icon name="ShieldAlert" size={16} /> Fraud signals ({o.open_signals} open)</button>
           </div>
         </>
       )}

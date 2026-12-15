@@ -17,10 +17,10 @@ interface Detail {
 const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const clock = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
-export function Verification({ api, role }: { api: Api; role: string }) {
+export function Verification({ api, role, initial = null }: { api: Api; role: string; initial?: string | null }) {
   const [view, setView] = useState<'open' | 'history'>('open');
   const [rows, setRows] = useState<CaseRow[] | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(initial);
   const [error, setError] = useState('');
   const load = useCallback(() => {
     setRows(null);
