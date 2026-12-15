@@ -18,3 +18,15 @@ Committed on 2026-12-09 **before it was run even once**. Never tune the lexicon,
 ## Limitation
 
 The same author (Claude, for the team) wrote this set and the `problem-lexicon-v2` word lists, without reopening the older sets. The set is blind to tuning, but it is not independent of the author's vocabulary. A teammate-written set would be stronger evidence.
+
+# synthetic_videos_blind.jsonl: blind AI-02 test set
+
+Generated with `python scripts/make_synthetic_videos.py --set blind` (seed 302) and committed on 2026-12-16 **before any analyser was run on it**. Never tune a `video-v1` threshold on it; it is run once with `python -m app.evaluate_video --set blind`. If anyone looks at its errors to change the method, record that in docs/AI_EVALUATION_REPORT.md and generate a new blind set with a new seed.
+
+- 36 clips (33 drawn clips and 3 re-uploaded copies of good clips: cropped 3–8 %, rescaled to 75–90 %, brightened 5–15 %, re-encoded). The clips are git-ignored; the generator rebuilds them and the manifest holds each file's SHA-256.
+- Ground truth comes from the generation parameters (see the generator's docstring). It measures whether the checks recover known recording problems. It is not a human judgement of real footage and says nothing about skill.
+- The ground-truth rule for the blank-wall clip was fixed on the tuning set before this set was generated (activity counts only in footage that shows the work area).
+
+## Limitation
+
+Drawn scenes are far cleaner than phone footage: no compression from messaging apps, no autofocus hunting, no real hands or tools. Results on this set are an upper bound. Consented real clips are needed before any claim about real uploads.

@@ -573,6 +573,36 @@ export function Application({
                     'प्रत्येक कौशल्यासाठी छोटा MP4 द्या, 24 MB पर्यंत. सुरक्षित सराव साहित्य वापरा.',
                   )}
                 </p>
+                <ul>
+                  <li>
+                    {t(
+                      'Record at least 20 seconds in good light, in one take.',
+                      'अच्छी रोशनी में, एक ही बार में कम से कम 20 सेकंड रिकॉर्ड करें।',
+                      'चांगल्या उजेडात, एकाच वेळी किमान 20 सेकंद रेकॉर्ड करा.',
+                    )}
+                  </li>
+                  <li>
+                    {t(
+                      'Keep the phone steady and the work area in view.',
+                      'फ़ोन स्थिर रखें और काम की जगह दिखती रहे।',
+                      'फोन स्थिर ठेवा आणि कामाची जागा दिसत राहू द्या.',
+                    )}
+                  </li>
+                  <li>
+                    {t(
+                      'Show your hands doing the task, then show the finished result.',
+                      'अपने हाथों से काम करते हुए दिखाएँ, फिर पूरा हुआ काम दिखाएँ।',
+                      'हातांनी काम करताना दाखवा, मग पूर्ण झालेले काम दाखवा.',
+                    )}
+                  </li>
+                  <li>
+                    {t(
+                      'Use your own recording. An automatic check looks only at video quality; a reviewer watches it and decides.',
+                      'अपना ही वीडियो डालें। स्वचालित जाँच केवल वीडियो की गुणवत्ता देखती है; समीक्षक वीडियो देखकर निर्णय लेते हैं।',
+                      'स्वतःचेच रेकॉर्डिंग वापरा. स्वयंचलित तपासणी फक्त व्हिडिओची गुणवत्ता पाहते; परीक्षक व्हिडिओ पाहून निर्णय घेतात.',
+                    )}
+                  </li>
+                </ul>
                 {selected.map((s) => (
                   <div key={s.slug}>
                     <p>{s.instruction}</p>
