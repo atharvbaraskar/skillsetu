@@ -1,0 +1,200 @@
+{"base": 0, "expected": "benign", "file": "000_clean.jpg", "sha256": "917577bc559b315d2dfc530cf3f7f81466cef6d041cf6e010f0adb70818ece71", "synthetic": true, "variant": "clean"}
+{"base": 1, "expected": "benign", "file": "001_clean.jpg", "sha256": "0abd7e6bd9c23422a80ceb033c3215623efff555727043f0088abff15807c1c7", "synthetic": true, "variant": "clean"}
+{"base": 2, "expected": "benign", "file": "002_clean.jpg", "sha256": "61281ff8a8fb5999c486fe9d66da368074408297ec2c253db0734d1dfd303cb3", "synthetic": true, "variant": "clean"}
+{"base": 3, "expected": "benign", "file": "003_clean.jpg", "sha256": "3c982a0cb9a58e053c3bf404125d0ec332e6f5069aa65099c36247fbb9ec28bc", "synthetic": true, "variant": "clean"}
+{"base": 4, "expected": "benign", "file": "004_clean.jpg", "sha256": "6baf2dc1651e3bac8b2b0d9222dbd5402cbc845fd951447c0d63f1daba1e7b75", "synthetic": true, "variant": "clean"}
+{"base": 5, "expected": "benign", "file": "005_clean.jpg", "sha256": "7de5ac2d1dd744e85b231415fb7d84b171fed7826a1248e8b8acb5394962d2a8", "synthetic": true, "variant": "clean"}
+{"base": 6, "expected": "benign", "file": "006_clean.jpg", "sha256": "ce48da053b968354b44bb9f5f0cbe511e4b7c1bf87ea219df42c024594fd2616", "synthetic": true, "variant": "clean"}
+{"base": 7, "expected": "benign", "file": "007_clean.jpg", "sha256": "2f5ba54f78191d44ba6b3b5b1e32f18137cfa7f98c88b5da6cc80632c4f586a6", "synthetic": true, "variant": "clean"}
+{"base": 8, "expected": "benign", "file": "008_clean.jpg", "sha256": "67452f18762c92344a82cf84037eaca55fbd5140c9559bc7748f50508f1c63a4", "synthetic": true, "variant": "clean"}
+{"base": 9, "expected": "benign", "file": "009_clean.jpg", "sha256": "3194207a903bd96a07d58ffc4714903b6e16b9e9a3519afae50d96119942dc4c", "synthetic": true, "variant": "clean"}
+{"base": 10, "expected": "benign", "file": "010_clean.jpg", "sha256": "991da86a454a32248159a83affe6d78f9a1e47048174f4d91fe11d9227c881a4", "synthetic": true, "variant": "clean"}
+{"base": 11, "expected": "benign", "file": "011_clean.jpg", "sha256": "2a1d119429b07cd85b99df8749b47ce201ada7ff8424877ab3e6cd0ecc7dff2d", "synthetic": true, "variant": "clean"}
+{"base": 12, "expected": "benign", "file": "012_clean.jpg", "sha256": "085bc1de8ae7b53329c740196110d96339253651e21955ed5e0d2484f170f7c4", "synthetic": true, "variant": "clean"}
+{"base": 13, "expected": "benign", "file": "013_clean.jpg", "sha256": "44593f74ee93c155db790048295f9adee19bc138b318e9c675ffc346c51cd422", "synthetic": true, "variant": "clean"}
+{"base": 14, "expected": "benign", "file": "014_clean.jpg", "sha256": "426c1f492c0b3401a9e2259d374adcbc1b25b700af6e0db6a609a684324bebe9", "synthetic": true, "variant": "clean"}
+{"base": 15, "expected": "benign", "file": "015_clean.jpg", "sha256": "96457313b5483ef5ccfefd9af3e5495740e10d13bd8f80c9e250e9d97743ed51", "synthetic": true, "variant": "clean"}
+{"base": 16, "expected": "benign", "file": "016_clean.jpg", "sha256": "e9a9449cd9e3a1bc69200d50333415a7f86b6217e3f0518854c711752dbea53a", "synthetic": true, "variant": "clean"}
+{"base": 17, "expected": "benign", "file": "017_clean.jpg", "sha256": "b42c7bb1db7116ab962a6e432eb0dbd92b3f7ef7abcd01f58cf1a0e51b81df75", "synthetic": true, "variant": "clean"}
+{"base": 18, "expected": "benign", "file": "018_clean.jpg", "sha256": "1556573d21fc584384ae4be6b9235d7ffbd844bfe835edb4918cc55243cb18ed", "synthetic": true, "variant": "clean"}
+{"base": 19, "expected": "benign", "file": "019_clean.jpg", "sha256": "371ab05c85ea4b287b63083f20e2ad9f23abbe36dbfa59faca2e8f0e04f887f9", "synthetic": true, "variant": "clean"}
+{"base": 20, "expected": "benign", "file": "020_clean.jpg", "sha256": "0e27c0bb3912b62cf65d6d7379dcab4f31eefba8024645fc8d42b6d93b3664ac", "synthetic": true, "variant": "clean"}
+{"base": 21, "expected": "benign", "file": "021_clean.jpg", "sha256": "91a8579f8defd8a0fd11648aaa48402c08bc7e22a3015a58660d319d1335d1a4", "synthetic": true, "variant": "clean"}
+{"base": 22, "expected": "benign", "file": "022_clean.jpg", "sha256": "7f4e8a58f9246be9eb271dfaebbe7b56f9f66e24a9f7018407b3b5c287d2fe35", "synthetic": true, "variant": "clean"}
+{"base": 23, "expected": "benign", "file": "023_clean.jpg", "sha256": "7cb291b43304a5ae46aee4c5b6193b9983b6c257f20ba817db0b5e17f5eb1c03", "synthetic": true, "variant": "clean"}
+{"base": 24, "expected": "benign", "file": "024_clean.jpg", "sha256": "6caab7b042857edca29d8e45ceccf4ee9a6f1aabf6a05d9da20d990539b94de4", "synthetic": true, "variant": "clean"}
+{"base": 25, "expected": "benign", "file": "025_clean.jpg", "sha256": "ad359ddaed2f5efade62ea6562eabf909a1676068f7c756627b53248a92d7837", "synthetic": true, "variant": "clean"}
+{"base": 26, "expected": "benign", "file": "026_clean.jpg", "sha256": "8de5da303fa0660ec74fdd8a7758f7f125ac3d8055bf1b8481c6ca5baf1df23d", "synthetic": true, "variant": "clean"}
+{"base": 27, "expected": "benign", "file": "027_clean.jpg", "sha256": "93d5dc1b6bc3884eb0fb3862d272089e6c5ad30e918f66778fdde1b082c38c4f", "synthetic": true, "variant": "clean"}
+{"base": 28, "expected": "benign", "file": "028_clean.jpg", "sha256": "b16e2e203a7b0d278638d02dffb56572ef21b735e17ad11f769ac29fd18be274", "synthetic": true, "variant": "clean"}
+{"base": 29, "expected": "benign", "file": "029_clean.jpg", "sha256": "067adc562c0c1f0bcf1418acb523d8ec0f26b1bb00e0851cf7644275954c8a8a", "synthetic": true, "variant": "clean"}
+{"base": 30, "expected": "benign", "file": "030_clean.jpg", "sha256": "bc7b5be34e10095c022360728d43a31928f168588af28c69ec9cd25f0e4eb4b8", "synthetic": true, "variant": "clean"}
+{"base": 31, "expected": "benign", "file": "031_clean.jpg", "sha256": "06e3a3b381f9a220d59256941846d21a77f18975d9decbb89466be7ed13b54b1", "synthetic": true, "variant": "clean"}
+{"base": 32, "expected": "benign", "file": "032_clean.jpg", "sha256": "38fe81b42b6e19938a845dece1202a7459752b1b011b3f94d9442c341ed3b6cc", "synthetic": true, "variant": "clean"}
+{"base": 33, "expected": "benign", "file": "033_clean.jpg", "sha256": "2c26b746e33312336921f9d073e49f4665ec9bab3523a268ce6d4bf76d3a2b37", "synthetic": true, "variant": "clean"}
+{"base": 34, "expected": "benign", "file": "034_clean.jpg", "sha256": "8aee021fffabc395337e7d9b3347ad48fa63c88c32630a3241bac44e24d4ede1", "synthetic": true, "variant": "clean"}
+{"base": 35, "expected": "benign", "file": "035_clean.jpg", "sha256": "5639c10ee00f53c5f8fd746d4335ab3dd1c720e74f9414dea131da105e3b73b9", "synthetic": true, "variant": "clean"}
+{"base": 36, "expected": "benign", "file": "036_clean.jpg", "sha256": "8f462e94ab80bc6a64a6034077caae260c844c06ba1665233b1754ef283077b3", "synthetic": true, "variant": "clean"}
+{"base": 37, "expected": "benign", "file": "037_clean.jpg", "sha256": "9f9ee0b8aada452384aab651b8697505596daab957580f631988a48991b1b4e4", "synthetic": true, "variant": "clean"}
+{"base": 38, "expected": "benign", "file": "038_clean.jpg", "sha256": "50a8117b5ca3058bfe0b0cd064654dddd3f9ff562db0ca03516ea50f98953491", "synthetic": true, "variant": "clean"}
+{"base": 39, "expected": "benign", "file": "039_clean.jpg", "sha256": "4009813f7d776feadb5f700f541df7935ad06eb7990efb36a82267774fed7815", "synthetic": true, "variant": "clean"}
+{"base": 40, "expected": "benign", "file": "040_clean.jpg", "sha256": "c0ebb1190cd2fe343fc7d81a9f34acd14a8a0e32ef8cb7325c9458faca7dd61b", "synthetic": true, "variant": "clean"}
+{"base": 41, "expected": "benign", "file": "041_clean.jpg", "sha256": "8571a18cea8d98f17292afbfdae4b22ec04ffc1022bef6790bf59d83d7f8f32a", "synthetic": true, "variant": "clean"}
+{"base": 42, "expected": "benign", "file": "042_clean.jpg", "sha256": "9293cfd7e5caf724a0c9f9f16559b923f309bdc421ff45b118f4a2297754b3c5", "synthetic": true, "variant": "clean"}
+{"base": 43, "expected": "benign", "file": "043_clean.jpg", "sha256": "1b249240cf32b84060e0025c35270317cd19a823bf2285e1b8fbb3d27fb20bf6", "synthetic": true, "variant": "clean"}
+{"base": 44, "expected": "benign", "file": "044_clean.jpg", "sha256": "6fddd28e9fcfa723fd5bae12ab989faca0b07d9f5a5ffcdf6d651ad52cf0de90", "synthetic": true, "variant": "clean"}
+{"base": 45, "expected": "benign", "file": "045_clean.jpg", "sha256": "6efda53f8ccb6c7731a9c78d71b24a3cab21ffaf1eed72719ee9236e4ebbab46", "synthetic": true, "variant": "clean"}
+{"base": 46, "expected": "benign", "file": "046_clean.jpg", "sha256": "29962b4b0122bb9aa7e4a4e1d6dbac512d3751527160cc72a8e467b8315b61f0", "synthetic": true, "variant": "clean"}
+{"base": 47, "expected": "benign", "file": "047_clean.jpg", "sha256": "7f07c4c1bba0160768fe4c065216b4efa144ec68d122e52de559c7ae7b0229af", "synthetic": true, "variant": "clean"}
+{"base": 48, "expected": "benign", "file": "048_clean.jpg", "sha256": "4f1b24a766f80933a61a2df0fa6d52d798797afaf40e67eec0e29d1a700c7cfb", "synthetic": true, "variant": "clean"}
+{"base": 49, "expected": "benign", "file": "049_clean.jpg", "sha256": "06526acf9d80a24f2cc83f0487377e7c6fbc6685a4af64c3927eca3fecd18923", "synthetic": true, "variant": "clean"}
+{"base": 50, "expected": "benign", "file": "050_clean.jpg", "sha256": "8678f78b158659a946c8d64d4683ace1e92470876ef4f831fa2839b7c708a268", "synthetic": true, "variant": "clean"}
+{"base": 51, "expected": "benign", "file": "051_clean.jpg", "sha256": "4ec5e0903ecb0689c22fca0a0f8af2434330777b10440cd05d43bfcbd995be0e", "synthetic": true, "variant": "clean"}
+{"base": 52, "expected": "benign", "file": "052_clean.jpg", "sha256": "3f9a831080853dd8ce75672e66f9b57cca42e156309a2fde4353ad0a51610b9a", "synthetic": true, "variant": "clean"}
+{"base": 53, "expected": "benign", "file": "053_clean.jpg", "sha256": "1d85f2f8b932d9059c8a8f3d6ed18c74a628c0fccb58983a4f479dafc6276dfd", "synthetic": true, "variant": "clean"}
+{"base": 54, "expected": "benign", "file": "054_clean.jpg", "sha256": "c7654979d07dba54b147d92528c12d162d4691124f17ebc818e1177e851f1b1c", "synthetic": true, "variant": "clean"}
+{"base": 55, "expected": "benign", "file": "055_clean.jpg", "sha256": "f33a13dbeafc5e51c1f4bda59652aace7cd8e0004fa4e16beb5997280428812d", "synthetic": true, "variant": "clean"}
+{"base": 56, "expected": "benign", "file": "056_clean.jpg", "sha256": "083707ae3e03252b1ac7e53dc93722b076abc398bd3ee62f329e92ac24b3e238", "synthetic": true, "variant": "clean"}
+{"base": 57, "expected": "benign", "file": "057_clean.jpg", "sha256": "106b9a3e0810d6c110683209d6f6fa3dab1b847ddbff230a66eb770f39860210", "synthetic": true, "variant": "clean"}
+{"base": 58, "expected": "benign", "file": "058_clean.jpg", "sha256": "e694a731585a9912aba528faef4a27237cf1ccf57266ba1d97f8d4656dabdc3a", "synthetic": true, "variant": "clean"}
+{"base": 59, "expected": "benign", "file": "059_clean.jpg", "sha256": "227bf959f17e0b381685c9090f9146c66ba9160e69a5ee42868dc314f49a1c50", "synthetic": true, "variant": "clean"}
+{"base": 60, "expected": "benign", "file": "060_clean.jpg", "sha256": "d721cb996f209b48439895978079d7969cc01cbd7e8edc1403d00016da8cead1", "synthetic": true, "variant": "clean"}
+{"base": 61, "expected": "benign", "file": "061_clean.jpg", "sha256": "940d3dc00115cce7391dea15840d8a9e9518095d4ae267eeb8fcd4f1a10465cc", "synthetic": true, "variant": "clean"}
+{"base": 62, "expected": "benign", "file": "062_clean.jpg", "sha256": "6c9774d969b7dd3f9b7584eac6f5888acc5a492171d168e3e9c5eae74c9e9f9f", "synthetic": true, "variant": "clean"}
+{"base": 63, "expected": "benign", "file": "063_clean.jpg", "sha256": "413b7a620d04f99c7269c8046a39555720c2f1ff27ece1de51c3524eaa3b33af", "synthetic": true, "variant": "clean"}
+{"base": 64, "expected": "benign", "file": "064_clean.jpg", "sha256": "aad5a4a324a46db059fddbcfe5b46b566a771c57426232fe7da17328a92ae8df", "synthetic": true, "variant": "clean"}
+{"base": 65, "expected": "benign", "file": "065_clean.jpg", "sha256": "e656866877e06e7c1d05d74b5fbed432984a908bea08319a86899458f138797d", "synthetic": true, "variant": "clean"}
+{"base": 66, "expected": "benign", "file": "066_clean.jpg", "sha256": "3a5906eee0f05624bc42672a932c8b3387c0bfc46cf22f8bc76c613e894a07ee", "synthetic": true, "variant": "clean"}
+{"base": 67, "expected": "benign", "file": "067_clean.jpg", "sha256": "231345761d44cfa1e185cb38736a7bb8af27cd5cc031b3b9ba45466c9b3416bf", "synthetic": true, "variant": "clean"}
+{"base": 68, "expected": "benign", "file": "068_clean.jpg", "sha256": "c53a6967483c72a4aa315850b651f2916f28afb94989cbb8812918978b3b91de", "synthetic": true, "variant": "clean"}
+{"base": 69, "expected": "benign", "file": "069_clean.jpg", "sha256": "5decb7d35bb0816e80a1854b2672f00a3d708a7a0be0f0986bb118362eef4ddc", "synthetic": true, "variant": "clean"}
+{"base": 70, "expected": "benign", "file": "070_clean.jpg", "sha256": "d60cdf65663c5a2e8a6cb99d1c1ec18c405b224282aeb15c5bcc651a156d6c20", "synthetic": true, "variant": "clean"}
+{"base": 71, "expected": "benign", "file": "071_clean.jpg", "sha256": "cff65dea9615cd4190ddc1c0b39731511277969215fbad028a9cb45b6609d33e", "synthetic": true, "variant": "clean"}
+{"base": 72, "expected": "benign", "file": "072_clean.jpg", "sha256": "b0de277f94dca1f02971dc526784a83d030d05edd2a88683d38dec8a05676424", "synthetic": true, "variant": "clean"}
+{"base": 73, "expected": "benign", "file": "073_clean.jpg", "sha256": "5c3fbf3d54f0520aebdb9bb285397c12807496b1babb3711d161f0aa26965176", "synthetic": true, "variant": "clean"}
+{"base": 74, "expected": "benign", "file": "074_clean.jpg", "sha256": "1b10e6bc243537df8bf04a9bf64faeb203a3b9a72824437ffad41bb1b8219768", "synthetic": true, "variant": "clean"}
+{"base": 75, "expected": "benign", "file": "075_clean.jpg", "sha256": "bbce89f0d9608cd9feeb483bea6c2f56b2cfa4d95603b173486f00e480435f48", "synthetic": true, "variant": "clean"}
+{"base": 76, "expected": "benign", "file": "076_clean.jpg", "sha256": "fc41becc2f39f4d5d2a2e17323fcdba5ea984108636f4c3037b338247e6d7798", "synthetic": true, "variant": "clean"}
+{"base": 77, "expected": "benign", "file": "077_clean.jpg", "sha256": "cd6e5999abb9e7c528363ef9a481a4dc391381fa3c2c329978d002d3fc756e01", "synthetic": true, "variant": "clean"}
+{"base": 78, "expected": "benign", "file": "078_clean.jpg", "sha256": "96f466570011b307b367708648aa96ba40e276594150638bec2172021cb53853", "synthetic": true, "variant": "clean"}
+{"base": 79, "expected": "benign", "file": "079_clean.jpg", "sha256": "9305ec1db50a9615fd63af44b52f0f61319db96275e3ac0369afc2f982ffea64", "synthetic": true, "variant": "clean"}
+{"base": 16, "expected": "benign", "file": "016_recompressed.jpg", "sha256": "b1785712312271a8235f951df508ea8bf56e25d14fff66b52a0d6cd9d8e3ac5e", "synthetic": true, "variant": "recompressed"}
+{"base": 43, "expected": "benign", "file": "043_recompressed.jpg", "sha256": "0234e83e82d27ab77e07b2fbfa7b1d2754b61f0b58035cde567546b27f1ab5a1", "synthetic": true, "variant": "recompressed"}
+{"base": 7, "expected": "benign", "file": "007_recompressed.jpg", "sha256": "f48dccdd71e432526cefed0084fe87e0716cb41c3eb3b01b244101641e0e6d60", "synthetic": true, "variant": "recompressed"}
+{"base": 20, "expected": "benign", "file": "020_recompressed.jpg", "sha256": "4a07a36fc37aa45ce6bb657adccf359e287d9c810685f3529bcd5733f9ce5979", "synthetic": true, "variant": "recompressed"}
+{"base": 76, "expected": "benign", "file": "076_recompressed.jpg", "sha256": "d88188c8aa50606941e46ce12c24fc701b41b22d41091d6b9e908f2ec876e4f8", "synthetic": true, "variant": "recompressed"}
+{"base": 15, "expected": "benign", "file": "015_recompressed.jpg", "sha256": "5833d735d6774be0299d002fc3df1368e1e4525d3c93dfb684467e13e8586995", "synthetic": true, "variant": "recompressed"}
+{"base": 60, "expected": "benign", "file": "060_recompressed.jpg", "sha256": "2cefbc164f7eba638fe723ca983d67da2dd68d8a44c0505ae19d25e8f7d5a0a4", "synthetic": true, "variant": "recompressed"}
+{"base": 31, "expected": "benign", "file": "031_recompressed.jpg", "sha256": "c908d687100d278d6dac321cfa90c5386e1c4e105d430c4f050049efeff6190c", "synthetic": true, "variant": "recompressed"}
+{"base": 2, "expected": "benign", "file": "002_recompressed.jpg", "sha256": "d1b006223317ad39a3ca360dbbb502b67fc8e6b616095d6539d2c7538ff586d4", "synthetic": true, "variant": "recompressed"}
+{"base": 29, "expected": "benign", "file": "029_recompressed.jpg", "sha256": "262a8427270716df95e467db31718fe9510056dc6180c7686611441ecb3aaeb6", "synthetic": true, "variant": "recompressed"}
+{"base": 45, "expected": "benign", "file": "045_recompressed.jpg", "sha256": "f273f5b38bbe2d28811ef9cc03c38ac1d5175218684cefe3510414f52d954877", "synthetic": true, "variant": "recompressed"}
+{"base": 21, "expected": "benign", "file": "021_recompressed.jpg", "sha256": "c92336243b456abad9bca5816cd7ac89ac8bfc23604566d8d1920904218e9aa8", "synthetic": true, "variant": "recompressed"}
+{"base": 53, "expected": "benign", "file": "053_recompressed.jpg", "sha256": "0921781877f162dc4f24796bee1e8cb6108d147cc861a61e451dd7b67db6cf13", "synthetic": true, "variant": "recompressed"}
+{"base": 51, "expected": "benign", "file": "051_recompressed.jpg", "sha256": "00e3da38b43529aac8e118725e315549a785031b5af83e2fb93ab1f6ad2391ce", "synthetic": true, "variant": "recompressed"}
+{"base": 23, "expected": "benign", "file": "023_recompressed.jpg", "sha256": "1676d52a54b15d0248304153b4d7a4683677d63f71935ad502529af8fd0846b5", "synthetic": true, "variant": "recompressed"}
+{"base": 40, "expected": "benign", "file": "040_recompressed.jpg", "sha256": "eb5eaf41e6b4d3bedc6fa0ff631d76ec3f31f2c80dd51b3765282fd4330695a8", "synthetic": true, "variant": "recompressed"}
+{"base": 74, "expected": "benign", "file": "074_recompressed.jpg", "sha256": "e3485142ef6c9e27680315347de55a7b05a380d40ab49e1580b3386118958275", "synthetic": true, "variant": "recompressed"}
+{"base": 28, "expected": "benign", "file": "028_recompressed.jpg", "sha256": "6adeb8d6e16166f85e0cafcfd987b39b53b86abb88d979b1750e6029eb3f6944", "synthetic": true, "variant": "recompressed"}
+{"base": 5, "expected": "benign", "file": "005_recompressed.jpg", "sha256": "ba59c0b110460727aea40f5afe1abcaa66448f8ba042035bdc4a52a9173f74c3", "synthetic": true, "variant": "recompressed"}
+{"base": 67, "expected": "benign", "file": "067_recompressed.jpg", "sha256": "3cd5e124413e15c7c38fed9e3d7de522d629011f2a4c6634d0d5acef35b43304", "synthetic": true, "variant": "recompressed"}
+{"base": 12, "expected": "quality", "file": "012_blurred.jpg", "sha256": "e98747f785007b8583366f3994a393c0e3fb46482ed8f322d446dc59aa06d67f", "synthetic": true, "variant": "blurred"}
+{"base": 19, "expected": "quality", "file": "019_blurred.jpg", "sha256": "0f9995f680baa2cb02e0f4b60147835e056d07a2b4060e42d9bb471e039eb9fe", "synthetic": true, "variant": "blurred"}
+{"base": 5, "expected": "quality", "file": "005_blurred.jpg", "sha256": "f72c004c2f95d4b3b6ef4bdb33aaa9a4ea23f75c9a2f8f1b36674a9a92b65eff", "synthetic": true, "variant": "blurred"}
+{"base": 50, "expected": "quality", "file": "050_blurred.jpg", "sha256": "4c524196fcd3d78f02bcc079d78a89fb4b5487155c3c73f9a928c348b2931c4d", "synthetic": true, "variant": "blurred"}
+{"base": 28, "expected": "quality", "file": "028_blurred.jpg", "sha256": "3789d03b4c119178bbf704877cd20e24b387cf7632e45b42c001acc0009604ae", "synthetic": true, "variant": "blurred"}
+{"base": 67, "expected": "quality", "file": "067_blurred.jpg", "sha256": "a3c0d0aa55dbf9464e2f53f9a6e9ebf710311e6866adf4d0324239b0d1b7e2d3", "synthetic": true, "variant": "blurred"}
+{"base": 57, "expected": "quality", "file": "057_blurred.jpg", "sha256": "aea6f16c13927df66c33002b02833d533ac0e78bf9741ceb3b6b3e4519290c56", "synthetic": true, "variant": "blurred"}
+{"base": 37, "expected": "quality", "file": "037_blurred.jpg", "sha256": "353f4c9da6149c2a4994ee077ea1987498e76586912795d57c5d6ce5f58c9367", "synthetic": true, "variant": "blurred"}
+{"base": 48, "expected": "quality", "file": "048_blurred.jpg", "sha256": "b42698bb8b5aa0bbf8bdd8bdb2378a83a32868a9893fbafc03796898b77ef67f", "synthetic": true, "variant": "blurred"}
+{"base": 75, "expected": "quality", "file": "075_blurred.jpg", "sha256": "c8101cefcf19ab82455c15893aba2553c53a09b183a2ce4fb1f6dd93b999c818", "synthetic": true, "variant": "blurred"}
+{"base": 41, "expected": "quality", "file": "041_blurred.jpg", "sha256": "eaf2235c5a08d5b5e5e1a5554643f45651d45f07b87f0cdbae75cccac6f0afbf", "synthetic": true, "variant": "blurred"}
+{"base": 29, "expected": "quality", "file": "029_blurred.jpg", "sha256": "1a2bc1f333b60ded5fa728530721a41f9688f0caacffc4dff45f7337a5ff6aff", "synthetic": true, "variant": "blurred"}
+{"base": 42, "expected": "quality", "file": "042_blurred.jpg", "sha256": "a474bda2ce3258f0e5d49e83ed5f9d0c4de4940bff40a57435d65519f0735f4b", "synthetic": true, "variant": "blurred"}
+{"base": 49, "expected": "quality", "file": "049_blurred.jpg", "sha256": "ca011510f72e8542cffa8b24d97864464704c7d9735f4d194a97f198037a2f2f", "synthetic": true, "variant": "blurred"}
+{"base": 0, "expected": "quality", "file": "000_blurred.jpg", "sha256": "8cf902818c66f62b656e5d53dc97a98a019bf79943938690f81b374888b9fb94", "synthetic": true, "variant": "blurred"}
+{"base": 58, "expected": "quality", "file": "058_blurred.jpg", "sha256": "46f3f201b03f2e219fe61eb9f4e77620bad07ac070a25fa11f902c32a6a622d1", "synthetic": true, "variant": "blurred"}
+{"base": 54, "expected": "quality", "file": "054_blurred.jpg", "sha256": "4748f2f2a72b57780a2b2b357be1519a1a1ef8358bd7c6390c6eba5fb72d4b0e", "synthetic": true, "variant": "blurred"}
+{"base": 25, "expected": "quality", "file": "025_blurred.jpg", "sha256": "9b4e4338d1743317c65ec59c2ceccafbf07d0ffc42ea057774531c1df60acb4f", "synthetic": true, "variant": "blurred"}
+{"base": 34, "expected": "quality", "file": "034_blurred.jpg", "sha256": "f0261f1e46f6004982a64e7d66c513ece4e219f1f5d5d2f0ec4e1b4eb3096877", "synthetic": true, "variant": "blurred"}
+{"base": 47, "expected": "quality", "file": "047_blurred.jpg", "sha256": "dfa1decfc454cb43d1b07cc6c15c25e328876e6a9e8c93c9b3619b11bc0fa23b", "synthetic": true, "variant": "blurred"}
+{"base": 36, "expected": "quality", "file": "036_lowlight.jpg", "sha256": "6c52bb62183d632b6aa460e280ddb8ce61d517933c954a9560c0155ce74284ea", "synthetic": true, "variant": "lowlight"}
+{"base": 59, "expected": "quality", "file": "059_lowlight.jpg", "sha256": "b8a81eec0df722e04e3a9450ad330aa77ee28a3bfb3cf2ae1053147e9d8a1ae5", "synthetic": true, "variant": "lowlight"}
+{"base": 56, "expected": "quality", "file": "056_lowlight.jpg", "sha256": "41bc6ab65d1e4355436e7550b04aebb1cbf400642bd61e76f4a4cc086a641beb", "synthetic": true, "variant": "lowlight"}
+{"base": 55, "expected": "quality", "file": "055_lowlight.jpg", "sha256": "8090b2c64db52d3e5cebe535ada03b59cf6465c388ef30d778b1ee2fda55b89a", "synthetic": true, "variant": "lowlight"}
+{"base": 9, "expected": "quality", "file": "009_lowlight.jpg", "sha256": "002443d01f420c759d5fa9fdd75707308e1ac6b178f41b3ebd91cf88d4472e60", "synthetic": true, "variant": "lowlight"}
+{"base": 11, "expected": "quality", "file": "011_lowlight.jpg", "sha256": "d93b4060841b7eb31a641bc4f7e90c6795d640c5f04eb4023f58fccfeedf83e8", "synthetic": true, "variant": "lowlight"}
+{"base": 23, "expected": "quality", "file": "023_lowlight.jpg", "sha256": "ab0e3270d49ede58d8d4bf79641dfbe7b7277851beb012982ffd013079ff8f03", "synthetic": true, "variant": "lowlight"}
+{"base": 42, "expected": "quality", "file": "042_lowlight.jpg", "sha256": "cbe604b20d04bef1a15d7d8ac51d11c32b1c3c0785858163ef7f8b21c38f51c6", "synthetic": true, "variant": "lowlight"}
+{"base": 62, "expected": "quality", "file": "062_lowlight.jpg", "sha256": "3092ddc5b8290d39d9301eb3b5409e9a4e069f8842375fe549775e648901dc68", "synthetic": true, "variant": "lowlight"}
+{"base": 65, "expected": "quality", "file": "065_lowlight.jpg", "sha256": "10c5d8c5c431ac4ffdced1a44d81eda5e3dabe70b3f83117eb39f57268cc254d", "synthetic": true, "variant": "lowlight"}
+{"base": 38, "expected": "quality", "file": "038_lowlight.jpg", "sha256": "01010045c9ab601f1b3942ed6e0ab53811578f068def681c38186264feac2ceb", "synthetic": true, "variant": "lowlight"}
+{"base": 76, "expected": "quality", "file": "076_lowlight.jpg", "sha256": "e5b8e18ae173448e65c795d0dcc0e4da48781b84e4bdd6ca1e3ad3bb797b95ce", "synthetic": true, "variant": "lowlight"}
+{"base": 8, "expected": "quality", "file": "008_lowlight.jpg", "sha256": "c3ea1c48e023247cab766d2c89b9aa34c09069c6cbf52ce932e938470d7151b2", "synthetic": true, "variant": "lowlight"}
+{"base": 45, "expected": "quality", "file": "045_lowlight.jpg", "sha256": "2cc086b82d8f2fd67fd065b9383e8baaaff7f0723bd7c7beb1834e2f7e2fbeb8", "synthetic": true, "variant": "lowlight"}
+{"base": 31, "expected": "quality", "file": "031_lowlight.jpg", "sha256": "e7e7ad0f9a4b796a9fa436e5a4f51e255abfdc72280ab6c7dffa1203dba9dbf5", "synthetic": true, "variant": "lowlight"}
+{"base": 18, "expected": "quality", "file": "018_lowlight.jpg", "sha256": "89944f49334ba53a374e75621c060c1a7cd76b948fb07c47521eee1bbc94faff", "synthetic": true, "variant": "lowlight"}
+{"base": 3, "expected": "quality", "file": "003_lowlight.jpg", "sha256": "3b71818162778c53fb0c28fe5293a5b03d9a3fb6fb87d8c071633d3cbf49286b", "synthetic": true, "variant": "lowlight"}
+{"base": 24, "expected": "quality", "file": "024_lowlight.jpg", "sha256": "66cae4bce342ad4fccad0af2ef87f383116e8383eaae44174c41ad104670cb35", "synthetic": true, "variant": "lowlight"}
+{"base": 39, "expected": "quality", "file": "039_lowlight.jpg", "sha256": "dfb9fa488b4ced155a76207c119b1ef4ace5515024f8d95616efa085cf908d28", "synthetic": true, "variant": "lowlight"}
+{"base": 34, "expected": "quality", "file": "034_lowlight.jpg", "sha256": "6cdfb523a2cf1b4885249cd228a516d553e267f92c6787747cb2f775e7298cf7", "synthetic": true, "variant": "lowlight"}
+{"base": 58, "expected": "tampered", "file": "058_copymove.jpg", "sha256": "7ff5e7359e0e0a4d5e022ce87e0a779ad974db4a7e9857c866a3d9ba63f386cb", "synthetic": true, "variant": "copy_move"}
+{"base": 10, "expected": "tampered", "file": "010_copymove.jpg", "sha256": "7c407a341c4530a09b05b7869a03c2e8587b74b100ecee38742ddbe3389d9920", "synthetic": true, "variant": "copy_move"}
+{"base": 40, "expected": "tampered", "file": "040_copymove.jpg", "sha256": "f3f8e85d25c9649273f22f22a9ea676460ad340b6fabc7cda307535aa9e9b794", "synthetic": true, "variant": "copy_move"}
+{"base": 26, "expected": "tampered", "file": "026_copymove.jpg", "sha256": "ed3e6e62628c78f59a52b1044bed7baca092c3535b9aec08a604601337c302e4", "synthetic": true, "variant": "copy_move"}
+{"base": 62, "expected": "tampered", "file": "062_copymove.jpg", "sha256": "510bc8fad87b333d50c4f71889eea22663e9228dc7e0c7d8ae56996bd3bfb068", "synthetic": true, "variant": "copy_move"}
+{"base": 75, "expected": "tampered", "file": "075_copymove.jpg", "sha256": "34b751e52f7ad8835b8572d7430eedf844ef481d0006bc897887f020706b16a9", "synthetic": true, "variant": "copy_move"}
+{"base": 25, "expected": "tampered", "file": "025_copymove.jpg", "sha256": "2c3fff98ebc5fe4c9263aff21b867c5053e012918c3d7ee569b13402ff75f900", "synthetic": true, "variant": "copy_move"}
+{"base": 38, "expected": "tampered", "file": "038_copymove.jpg", "sha256": "cb979b9d04d33cd750ba8be7ad15218403e2fe14a82856e29e82d698c4e24275", "synthetic": true, "variant": "copy_move"}
+{"base": 34, "expected": "tampered", "file": "034_copymove.jpg", "sha256": "d154fb5da8c8116414a61adcdb5fa6395181530b21f348d6545a19ad09a8f5a9", "synthetic": true, "variant": "copy_move"}
+{"base": 24, "expected": "tampered", "file": "024_copymove.jpg", "sha256": "4385e05604b1e747bdc06e4adc20010d24edb80ed84dabc5908314521ba95cf8", "synthetic": true, "variant": "copy_move"}
+{"base": 72, "expected": "tampered", "file": "072_copymove.jpg", "sha256": "034cacbcd78cf9f095ae7d48117eb061e7299ac6fedf33db6edeeb21ebf8d786", "synthetic": true, "variant": "copy_move"}
+{"base": 13, "expected": "tampered", "file": "013_copymove.jpg", "sha256": "45cb460425c849d83144d72a8fe1e6f46f1695815015495eb9255b1270ec61fb", "synthetic": true, "variant": "copy_move"}
+{"base": 0, "expected": "tampered", "file": "000_copymove.jpg", "sha256": "58358d81a3dcc5dff1ce094dd75847191c66ed526c5b696350296e5de6f5020e", "synthetic": true, "variant": "copy_move"}
+{"base": 67, "expected": "tampered", "file": "067_copymove.jpg", "sha256": "82b9024bc116ba3960074ed896daf2add81c90a2454f695d5f32e65d563b74a5", "synthetic": true, "variant": "copy_move"}
+{"base": 16, "expected": "tampered", "file": "016_copymove.jpg", "sha256": "a06e47e5727c7ba9c7ec6c3aa53e2e0cbc6c8c94190a4686d304f3f32742d604", "synthetic": true, "variant": "copy_move"}
+{"base": 9, "expected": "tampered", "file": "009_copymove.jpg", "sha256": "169282fb9835ae0aaa1829a356d5cf20b6b30217af305c820bff83568c3e3d66", "synthetic": true, "variant": "copy_move"}
+{"base": 44, "expected": "tampered", "file": "044_copymove.jpg", "sha256": "c8c89e5d9977b7d97b66dacd4df732e0b1a94c11da3f887438f94262122870df", "synthetic": true, "variant": "copy_move"}
+{"base": 51, "expected": "tampered", "file": "051_copymove.jpg", "sha256": "f7b28bf09a4fb3f637a5d191f34bf700b8a43ac70e23c8229984249e0fabe44c", "synthetic": true, "variant": "copy_move"}
+{"base": 36, "expected": "tampered", "file": "036_copymove.jpg", "sha256": "9567f87d39a9562192a7d32a071e4dd3227ce6afb40d6556ff07f965f9ba1cc7", "synthetic": true, "variant": "copy_move"}
+{"base": 69, "expected": "tampered", "file": "069_copymove.jpg", "sha256": "6765e45ac0be5a916e93caeebc8b8cf3a70a5d3373411f393567e7e9ccb75f4d", "synthetic": true, "variant": "copy_move"}
+{"base": 11, "expected": "tampered", "file": "011_pasted.jpg", "sha256": "d60f162f2dbdce321c1870762a557bac8c5195c9b0d595c5b7c6183c2d13b22c", "synthetic": true, "variant": "pasted_text"}
+{"base": 37, "expected": "tampered", "file": "037_pasted.jpg", "sha256": "cbfad6dfc46f37a3ccf46560e6f8e7de062443418edebaea73ae70cea7c8ecc3", "synthetic": true, "variant": "pasted_text"}
+{"base": 30, "expected": "tampered", "file": "030_pasted.jpg", "sha256": "811617540a763c39b7685eaafd6f11d84994b353fb014b953ea31c34b11acd77", "synthetic": true, "variant": "pasted_text"}
+{"base": 40, "expected": "tampered", "file": "040_pasted.jpg", "sha256": "12064d204be1ba21bda4375d693eebe89dc8f2e9e8706fac68c538aaee546ee3", "synthetic": true, "variant": "pasted_text"}
+{"base": 43, "expected": "tampered", "file": "043_pasted.jpg", "sha256": "4f8cdb223d5cfbfb863b61ed897d006983e05c9de647020ccd5bf4e299e85cf2", "synthetic": true, "variant": "pasted_text"}
+{"base": 52, "expected": "tampered", "file": "052_pasted.jpg", "sha256": "abc6c7cdba338656b85441ac0c43d56ad3d8bbb0d4c9a93ca6e967358ed2efb0", "synthetic": true, "variant": "pasted_text"}
+{"base": 23, "expected": "tampered", "file": "023_pasted.jpg", "sha256": "b74b6d45b73345d00f9d20c5cc3dd016dcddaac2f9d7053e3f760258dca0be1a", "synthetic": true, "variant": "pasted_text"}
+{"base": 78, "expected": "tampered", "file": "078_pasted.jpg", "sha256": "6ec02b3015aa5c5f8c0bb1fb3320a8b31b869be165cc3d9caf5665cc7021ed27", "synthetic": true, "variant": "pasted_text"}
+{"base": 48, "expected": "tampered", "file": "048_pasted.jpg", "sha256": "9efd2be5930dd66e20fdcd0e6dab57d436427c2e1e992c97f667a43234541270", "synthetic": true, "variant": "pasted_text"}
+{"base": 76, "expected": "tampered", "file": "076_pasted.jpg", "sha256": "9f8d73bae190eaf0a442582aa95c0701348096fb4ba57b8c417d3d583dc653bc", "synthetic": true, "variant": "pasted_text"}
+{"base": 22, "expected": "tampered", "file": "022_pasted.jpg", "sha256": "a1d2cdc7762c7b5db02dcc1394e45ee10cd3e7b2fb97d986df6d97c4cd6fbf96", "synthetic": true, "variant": "pasted_text"}
+{"base": 45, "expected": "tampered", "file": "045_pasted.jpg", "sha256": "9452b66a4653dfae381177cbb490a1f513098cadafdba92215ba68f732addc5b", "synthetic": true, "variant": "pasted_text"}
+{"base": 17, "expected": "tampered", "file": "017_pasted.jpg", "sha256": "a09752d29b1d7303c272eab7cb4d00a27c0d042902c1211d0a48d07719f1c820", "synthetic": true, "variant": "pasted_text"}
+{"base": 57, "expected": "tampered", "file": "057_pasted.jpg", "sha256": "17cabb0c0377a6ec0adf14673eeac42f7ef552fe734bb25e8d32e58afd531bda", "synthetic": true, "variant": "pasted_text"}
+{"base": 21, "expected": "tampered", "file": "021_pasted.jpg", "sha256": "3271a13967656efec6c1c774123fc17d0de09a88c2556c5bb726fea80190aa67", "synthetic": true, "variant": "pasted_text"}
+{"base": 34, "expected": "tampered", "file": "034_pasted.jpg", "sha256": "5f01b53ac9911b760a9ff6e4c33ec3093c8ab51677993100b2e50d0dbe993d5c", "synthetic": true, "variant": "pasted_text"}
+{"base": 42, "expected": "tampered", "file": "042_pasted.jpg", "sha256": "c38728c6a5db72f309142fe54f944e4449116e34555ff4768b0f27b39a01ea2e", "synthetic": true, "variant": "pasted_text"}
+{"base": 27, "expected": "tampered", "file": "027_pasted.jpg", "sha256": "4b95ec71e4d912fe816526850cb26c84791047786c9e71063116f478c89bea5f", "synthetic": true, "variant": "pasted_text"}
+{"base": 62, "expected": "tampered", "file": "062_pasted.jpg", "sha256": "c21dcc836fc4580a2fd31ca8b575467cf07f6886df48ce47ec2de27906c1149c", "synthetic": true, "variant": "pasted_text"}
+{"base": 8, "expected": "tampered", "file": "008_pasted.jpg", "sha256": "2c595e5051d96367542f613750dc17192a4503127d5c5caf78ac7ff922cbe69f", "synthetic": true, "variant": "pasted_text"}
+{"base": 3, "duplicate_of": "003_clean.jpg", "expected": "duplicate", "file": "003_duplicate.jpg", "sha256": "559231325d802f358340c724c2e1c6b9433a1c4ade9c0974ccfde6e6965c97d2", "synthetic": true, "variant": "duplicate"}
+{"base": 1, "duplicate_of": "001_clean.jpg", "expected": "duplicate", "file": "001_duplicate.jpg", "sha256": "686bbbc0551ba450bce44d0a988b2022f5fec0ef2093901ba2e13d8a92ba87d1", "synthetic": true, "variant": "duplicate"}
+{"base": 41, "duplicate_of": "041_clean.jpg", "expected": "duplicate", "file": "041_duplicate.jpg", "sha256": "114cc36620cd1ba0eabfc47a5420ce227c114b3d492bfa4260f740f6483d673e", "synthetic": true, "variant": "duplicate"}
+{"base": 9, "duplicate_of": "009_clean.jpg", "expected": "duplicate", "file": "009_duplicate.jpg", "sha256": "70731e73a9ea0a9448616cb9d3b30a6f4855fbf95bdf85937c15eaa5708a4626", "synthetic": true, "variant": "duplicate"}
+{"base": 28, "duplicate_of": "028_clean.jpg", "expected": "duplicate", "file": "028_duplicate.jpg", "sha256": "f22ae90fe57e6bfd1ccbe8ca77c1cde94c7db4487a8cfa5b585ff358927b4b77", "synthetic": true, "variant": "duplicate"}
+{"base": 44, "duplicate_of": "044_clean.jpg", "expected": "duplicate", "file": "044_duplicate.jpg", "sha256": "526b0148277ecddebf3482b1e674746a265d7921ae1d30d690c8bad8b8ff18c1", "synthetic": true, "variant": "duplicate"}
+{"base": 2, "duplicate_of": "002_clean.jpg", "expected": "duplicate", "file": "002_duplicate.jpg", "sha256": "0417c388f8c9292bf03b3ce9910ec231136a9c88fa1576cbe02b2a1b00e92620", "synthetic": true, "variant": "duplicate"}
+{"base": 26, "duplicate_of": "026_clean.jpg", "expected": "duplicate", "file": "026_duplicate.jpg", "sha256": "b5fce83069057a03849d2e0111202530fdf45d13d4f40c3c83981717a256e6c7", "synthetic": true, "variant": "duplicate"}
+{"base": 74, "duplicate_of": "074_clean.jpg", "expected": "duplicate", "file": "074_duplicate.jpg", "sha256": "2236dad019546a6528c1b51132ea2d80e9620bef5db16c4a128a08f5e6c0f508", "synthetic": true, "variant": "duplicate"}
+{"base": 60, "duplicate_of": "060_clean.jpg", "expected": "duplicate", "file": "060_duplicate.jpg", "sha256": "d5c95592abe792d040f1e5c65284750974a546402166d6f7fedcd7bec18e4842", "synthetic": true, "variant": "duplicate"}
+{"base": 25, "duplicate_of": "025_clean.jpg", "expected": "duplicate", "file": "025_duplicate.jpg", "sha256": "933358a37df435f18df04f9073d09ad47f7b5eb330525565c7fe76e15dbea671", "synthetic": true, "variant": "duplicate"}
+{"base": 20, "duplicate_of": "020_clean.jpg", "expected": "duplicate", "file": "020_duplicate.jpg", "sha256": "8d19dc28adbe727a3fac6e3219cd76b8c3eefe9dcb90f3850c53bdf5412d2cd8", "synthetic": true, "variant": "duplicate"}
+{"base": 73, "duplicate_of": "073_clean.jpg", "expected": "duplicate", "file": "073_duplicate.jpg", "sha256": "49d436910ee08a43b58d9ba816b535d2dacc76082d864ab4c19a64c93817a1ac", "synthetic": true, "variant": "duplicate"}
+{"base": 32, "duplicate_of": "032_clean.jpg", "expected": "duplicate", "file": "032_duplicate.jpg", "sha256": "c48462ea3b795642f180a8117f8e5566138e064de0da5fab43a3677ac6b4800b", "synthetic": true, "variant": "duplicate"}
+{"base": 13, "duplicate_of": "013_clean.jpg", "expected": "duplicate", "file": "013_duplicate.jpg", "sha256": "689a51ad341b47a6ae6ed924803b4d9e7f426565acecca6489ed1696780876ee", "synthetic": true, "variant": "duplicate"}
+{"base": 6, "duplicate_of": "006_clean.jpg", "expected": "duplicate", "file": "006_duplicate.jpg", "sha256": "173827b00e57959c86abf79aa57d91a02c317d5a6f0f8cd039e369e689246802", "synthetic": true, "variant": "duplicate"}
+{"base": 72, "duplicate_of": "072_clean.jpg", "expected": "duplicate", "file": "072_duplicate.jpg", "sha256": "05f91a2f3cf12c83cfd77a6580c8bea0d962977681680c704fa4e692021498b8", "synthetic": true, "variant": "duplicate"}
+{"base": 17, "duplicate_of": "017_clean.jpg", "expected": "duplicate", "file": "017_duplicate.jpg", "sha256": "97c6d044d4a57a3d70a43b2cc9a7d8a806dad0e5711a64f378114474b1e42718", "synthetic": true, "variant": "duplicate"}
+{"base": 62, "duplicate_of": "062_clean.jpg", "expected": "duplicate", "file": "062_duplicate.jpg", "sha256": "89ad127b3f14b45221604056469623c0ebccf540552989b029951d356482a5c3", "synthetic": true, "variant": "duplicate"}
+{"base": 65, "duplicate_of": "065_clean.jpg", "expected": "duplicate", "file": "065_duplicate.jpg", "sha256": "fe21075e3114b7d1dee4ec73b25ce5523d3b614e01d676efc749a80ee50ebdf3", "synthetic": true, "variant": "duplicate"}
