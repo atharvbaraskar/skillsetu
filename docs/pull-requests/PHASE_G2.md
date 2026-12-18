@@ -1,6 +1,6 @@
 # Phase G2: pay online, receipts and payouts in the web app and staff console, e2e, docs
 
-**Branch** `pr/phase-g2-payments-web` → **base** `pr/phase-g1-payments-api`. About 710 changed lines.
+**Branch** `pr/phase-g2-payments-web` → **base** `pr/phase-g1-payments-api`. About 780 changed lines.
 
 ## What
 - **`apps/web/app/payments.tsx`:**
