@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { EmptyState, Icon, Modal, Skeleton, StatCard, StatusBadge, useConfirm, useToast, type IconName } from '@skillsetu/ui/kit';
-import { createApi, errorText, rupees, dateTime, type Api } from '@skillsetu/ui/api';
+import { createApi, downloadFile, errorText, rupees, dateTime, type Api } from '@skillsetu/ui/api';
 import { Verification } from './Verification.tsx';
 import { Catalogue } from './Catalogue.tsx';
 import { Support } from './Support.tsx';
 import { Fraud } from './Fraud.tsx';
+import { Payouts } from './Payouts.tsx';
 
 const apiOrigin = (import.meta as unknown as { env: Record<string, string | undefined> }).env.VITE_API_ORIGIN ?? 'http://127.0.0.1:4100';
 interface Staff { id: string; role: string; display_name: string }
-type Tab = 'overview' | 'verification' | 'bookings' | 'support' | 'reports' | 'fraud' | 'professionals' | 'catalogue';
+type Tab = 'overview' | 'verification' | 'bookings' | 'support' | 'reports' | 'fraud' | 'payouts' | 'professionals' | 'catalogue';
 interface Overview {
   customers: number; professionals: number; awaiting_review: number; approved: number; rejected: number;
   bookings: number; open_bookings: number; disputes: number; ai_requests: number; ai_corrections: number;
@@ -48,6 +49,7 @@ export function App() {
     ['support', 'Support', 'LifeBuoy'],
     ['reports', 'Reports', 'Siren'],
     ['fraud', 'Fraud signals', 'ShieldAlert'],
+    ['payouts', 'Payouts', 'Wallet'],
     ['professionals', 'Professionals', 'Users'],
     ['catalogue', 'Catalogue', 'Receipt'],
   ];
@@ -98,6 +100,8 @@ export function App() {
           <Reports api={api} role={staff.role} />
         ) : tab === 'fraud' ? (
           <Fraud api={api} role={staff.role} onOpenCase={(owner) => { setFocusCase(owner); setTab('verification'); }} />
+        ) : tab === 'payouts' ? (
+          <Payouts api={api} role={staff.role} />
         ) : tab === 'catalogue' ? (
           <Catalogue api={api} role={staff.role} />
         ) : (
@@ -260,6 +264,11 @@ function Bookings({ api, role }: { api: Api; role: string }) {
             </div>
             <StatusBadge status={b.status} />
             <strong>{rupees(b.totalPaise)}</strong>
+            {b.paymentStatus === 'Paid' && ['Closed', 'Cancelled'].includes(b.status) && ['super_admin', 'support', 'finance'].includes(role) && (
+              <button className="btn btn-outline btn-small" aria-label={`Download receipt for ${b.ref}`} onClick={() => downloadFile(apiOrigin, `/market/bookings/${b.id}/receipt.pdf`, `SkillSetu-receipt-${b.ref}.pdf`).catch((e: unknown) => toast(errorText(e)))}>
+                <Icon name="Download" size={16} /> Receipt
+              </button>
+            )}
             {b.status === 'Disputed' && ['super_admin', 'support'].includes(role) && (
               <>
                 <button className="btn btn-secondary btn-small" onClick={() => void readChat(b)}><Icon name="MessageCircle" size={16} /> Read chat</button>

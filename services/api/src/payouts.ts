@@ -95,6 +95,7 @@ export function payouts({ pool, actor }: { pool: pg.Pool; actor: (req: Request) 
         );
         if (r.rowCount) {
           await db.query('UPDATE marketplace.earnings_ledger SET payout=$1 WHERE id = ANY($2::bigint[])', [r.rows[0].id, owed.map((o) => o.id)]);
+          await db.query("INSERT INTO identity_v3.auth_audit(account_id,event) VALUES($1,'payout_prepared')", [a.id]);
           return r.rows[0].id as string;
         }
       }
@@ -107,11 +108,14 @@ export function payouts({ pool, actor }: { pool: pg.Pool; actor: (req: Request) 
     const a = await finance(req);
     const d = z.strictObject({ reference: z.string().trim().min(3).max(100), reason: z.string().trim().min(5).max(300) }).parse(req.body);
     const id = uuid.parse(req.params.id);
-    const r = await pool.query(
-      "UPDATE marketplace.payouts SET status='Paid',decided_by=$2,decided_at=now(),reference=$3,reason=$4 WHERE id=$1 AND status='Pending' RETURNING id",
-      [id, a.id, d.reference, d.reason],
-    );
-    if (!r.rowCount) fail(409, 'payout_state');
+    await transaction(pool, async (db) => {
+      const r = await db.query(
+        "UPDATE marketplace.payouts SET status='Paid',decided_by=$2,decided_at=now(),reference=$3,reason=$4 WHERE id=$1 AND status='Pending' RETURNING id",
+        [id, a.id, d.reference, d.reason],
+      );
+      if (!r.rowCount) fail(409, 'payout_state');
+      await db.query("INSERT INTO identity_v3.auth_audit(account_id,event) VALUES($1,'payout_marked_paid')", [a.id]);
+    });
     res.json(view((await pool.query(`${PAYOUTS} WHERE p.id=$1`, [id])).rows[0]));
   });
 
@@ -127,6 +131,7 @@ export function payouts({ pool, actor }: { pool: pg.Pool; actor: (req: Request) 
       if (!r.rowCount) fail(409, 'payout_state');
       // The jobs become owed again and can go into a new payout.
       await db.query('UPDATE marketplace.earnings_ledger SET payout=NULL WHERE payout=$1', [id]);
+      await db.query("INSERT INTO identity_v3.auth_audit(account_id,event) VALUES($1,'payout_cancelled')", [a.id]);
     });
     res.json(view((await pool.query(`${PAYOUTS} WHERE p.id=$1`, [id])).rows[0]));
   });

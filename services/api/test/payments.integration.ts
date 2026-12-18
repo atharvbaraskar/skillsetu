@@ -206,6 +206,8 @@ test('Razorpay test-mode payments, receipts, earnings ledger and payouts', async
     assert.match(pdf.disposition!, new RegExp(r1.body.number));
     assert.equal((await finance.call(`/bookings/${c.id}/receipt.pdf`)).status, 200);
     assert.equal((await support.call(`/bookings/${c.id}/receipt`)).body.payment.method, 'cash');
+    // Leave no Completed booking behind: later suites sweep the shared database with a fake clock.
+    assert.equal((await customer.call(`/bookings/${unpaid.id}/pay`, { method: 'cash' })).status, 200);
 
     // 9. Payouts: only finance; owed = online jobs; prepare, mark paid with a reference and reason; cancel frees the jobs.
     assert.equal((await support.call('/staff/payouts')).status, 403);
@@ -216,7 +218,7 @@ test('Razorpay test-mode payments, receipts, earnings ledger and payouts', async
     assert.deepEqual([prepared.status, prepared.body.status, prepared.body.amountPaise, prepared.body.jobs], [201, 'Pending', total - 1000 + 24900, 2]);
     assert.equal((await finance.call('/staff/payouts', { professional: pro.id })).body.error, 'payout_pending');
     const mine = await pro.call('/pro/payouts');
-    assert.deepEqual([mine.body.owedPaise, mine.body.cashPaise, mine.body.payouts[0].status, mine.body.payouts[0].reference], [total - 1000 + 24900, 24900, 'Pending', null]);
+    assert.deepEqual([mine.body.owedPaise, mine.body.cashPaise, mine.body.payouts[0].status, mine.body.payouts[0].reference], [total - 1000 + 24900, 2 * 24900, 'Pending', null]);
     assert.equal((await finance.call(`/staff/payouts/${prepared.body.id}/paid`, { reference: 'UTR123' })).status, 400, 'a reason is required');
     const paid = await finance.call(`/staff/payouts/${prepared.body.id}/paid`, { reference: 'SYNTHETIC-UTR-001', reason: 'Bank transfer recorded (synthetic test)' });
     assert.deepEqual([paid.body.status, paid.body.reference, paid.body.decidedBy], ['Paid', 'SYNTHETIC-UTR-001', 'Synthetic finance']);
@@ -230,6 +232,8 @@ test('Razorpay test-mode payments, receipts, earnings ledger and payouts', async
     const cancelled = await finance.call(`/staff/payouts/${second.body.id}/cancel`, { reason: 'Wrong bank details (synthetic)' });
     assert.equal(cancelled.body.status, 'Cancelled');
     assert.equal((await pro.call('/pro/payouts')).body.owedPaise, 24900, 'cancelled payout jobs are owed again');
+    const audit = await admin.query("SELECT event FROM auth_audit WHERE account_id=$1 AND event LIKE 'payout_%' ORDER BY id", [finance.id]);
+    assert.deepEqual(audit.rows.map((r) => r.event), ['payout_prepared', 'payout_marked_paid', 'payout_prepared', 'payout_cancelled']);
 
     // 10. Without test keys nothing online is offered and the demo button works as before.
     const offline = await identity({ pool, key: randomBytes(32), webOrigin, staffOrigin, secure: false, delivery: { async send() {} }, brain: { async classify() { return null; } } });

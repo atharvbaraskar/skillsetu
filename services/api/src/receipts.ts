@@ -43,8 +43,26 @@ const METHOD = new Map([
 
 /** Splits text into Latin and Devanagari runs, so each run gets a font that has its letters. */
 function runs(text: string) {
-  return text.split(/([\u0900-\u097F\u1CD0-\u1CFF\uA8E0-\uA8FF]+(?:[\s\u0900-\u097F\u1CD0-\u1CFF\uA8E0-\uA8FF]*[\u0900-\u097F\u1CD0-\u1CFF\uA8E0-\uA8FF])?)/u).filter(Boolean);
+  const out: string[] = [];
+  let run = '';
+  let deva: boolean | null = null;
+  for (const ch of text) {
+    // Whitespace stays with the run it follows; any other character decides the script.
+    const d = /\s/.test(ch) ? deva : isDevanagari(ch);
+    if (run && d !== deva) {
+      out.push(run);
+      run = '';
+    }
+    deva = d;
+    run += ch;
+  }
+  if (run) out.push(run);
+  return out;
 }
+const isDevanagari = (ch: string) => {
+  const c = ch.codePointAt(0) ?? 0;
+  return (c >= 0x0900 && c <= 0x097f) || (c >= 0x1cd0 && c <= 0x1cff) || (c >= 0xa8e0 && c <= 0xa8ff);
+};
 const devanagari = (s: string) => /[\u0900-\u097F]/u.test(s);
 
 /** Renders the receipt as a PDF (A4). Mixed English, Hindi and Marathi text is supported. */
