@@ -1,5 +1,20 @@
 # SkillSetu 2.0 project state
 
+## 18 December 2026: Phase G, payments, receipts and payouts (feat/phase-g-payments)
+
+| Area | State |
+|---|---|
+| Online payments (FR-28) | Razorpay **test mode** only. The server creates the order and decides the amount: approved and included bill lines plus the platform fee for a finished job, or the visit charge after a late cancellation. Extra work still pending gives 409 `items_pending`. Checkout runs in the browser. The server then checks the checkout signature (HMAC-SHA256 with timing-safe compare), fetches the payment from Razorpay, checks order, amount and INR, captures it if only authorised, and closes the booking. A signed webhook (`POST /api/v1/webhooks/razorpay`, mounted outside the session routes because Razorpay cannot send our headers) settles the same way. Settlement is idempotent: row lock on the payment, unique event id, a duplicate event answers `duplicate`, a second payment for a closed booking is recorded and flagged for refund. The browser is never trusted to say a payment succeeded. The API refuses to start with a non-test key (`test_keys_only`). Customers' phone and e-mail are not prefilled into Checkout. |
+| Payment choices | "I paid cash" stays. "Pay with UPI (demo)" is shown only while no test keys are set; with keys, "Pay online (test mode)" replaces it and the API refuses `upi-simulated` (409 `use_online_payment`). `GET /market/payments/config` tells the page which to show. Checkout's script loads only when someone chooses to pay online. |
+| Receipts (FR-29) | `GET /bookings/:id/receipt` and `/receipt.pdf` for the customer, the professional, and finance, support or super admin staff (others 404). Only for a paid, closed job or a paid cancellation charge (else 409 `no_receipt`). Numbered once (`SSR-YYYY-NNNNNN`) with an immutable snapshot: the approved and included lines only, the platform fee line ("none in the pilot" when 0), the total, the method and the Razorpay payment id. The PDF (pdfkit, Noto Sans and Noto Sans Devanagari, OFL) renders Hindi and Marathi labels, says "test mode, no real money moved" when relevant, and states it is not a tax invoice (no GST registration). Buttons: customer bookings, professional job history, staff bookings. |
+| Platform fee | `bookings.platform_fee_paise` is fixed from the `platform_fee_paise` setting when a booking is made (database trigger), so a later change never alters an existing bill. It is 0 in the pilot. It is kept apart from advisory estimates and from the professional's earnings. |
+| Earnings ledger (FR-30) | Migration 021 `earnings_ledger`: one row per paid job (and per paid cancellation charge), written by a database trigger when the booking closes, so every path (online, cash, demo, auto-confirm, dispute resolution) is covered. UNIQUE(booking, kind) makes it idempotent. Settlement is `online`, `cash`, `simulated` or `unpaid`. The 130 existing closed bookings were backfilled (cash 120, simulated 9, unpaid 1). |
+| Payouts (FR-31) | Migration 021 `payouts`. Only `online` money is owed to a professional (cash is already with them; the demo button collected nothing). Staff console **Payouts** tab (finance and super admin; others 403): owed per professional, **Prepare payout** (one pending payout per professional), **Mark paid** with a transfer reference and a reason, **Cancel** with a reason and a confirmation (its jobs become owed again). Each decision keeps who and when and writes `payout_prepared`, `payout_marked_paid` or `payout_cancelled` to `auth_audit`. The professional's Earnings page shows owed, paid out, cash collected, demo UPI and recent payouts. **No real money moves.** |
+| Dev database | Migration 021 applied; 299 bookings and 121 accounts kept. |
+| Open | The live test-mode check with the team's own Razorpay **test** keys has not been run: no keys are in `.env` yet. A webhook cannot reach 127.0.0.1 without a tunnel (an external service, needs approval); checkout verification alone closes the booking. The strict CSP must allow `checkout.razorpay.com` and its frames (Phase I). Refunds are recorded as a booking event for support, not automated. The staff console has no menu at 390 px (it existed before this phase; Phase H/I). |
+
+Next phase: H (staff management, physical verification, catalogue and localities, analytics, audit-log viewer, role enforcement).
+
 ## 16 December 2026: Phase F, voice input, booking chat and help assistant (feat/phase-f-voice-chat)
 
 | Area | State |
@@ -12,7 +27,7 @@
 | Dev database | Migration 020 applied (291 bookings and 120 accounts kept). |
 | Open | Contact masking is best effort: numbers written in words ("nine eight seven…") or split by letters are not caught. A long run of digits separated by spaces (for example a date followed by a time) can be over-masked. The chat polls; Phase E's in-process event hub could push messages later. Translation waits for a machine with more memory (a Phase J decision). Booking history event names are shown in English on every page language; this predates Phase F and is listed for Phase I. Before/after photos were not part of the Phase F work order and remain open. |
 
-Next phase: G (Razorpay test mode, PDF receipts and payouts). It needs Razorpay **test** keys in `.env`.
+Phase G followed (Razorpay test mode, PDF receipts and payouts).
 
 ## 16 December 2026: Phase E, earnings, job history and live tracking (feat/phase-e-earnings-tracking)
 

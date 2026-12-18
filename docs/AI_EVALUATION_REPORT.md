@@ -260,3 +260,7 @@ No precision or recall is claimed: there is no labelled location data, real or s
 **Help assistant `help-faq-v1`.** It is a set of keyword rules, not a model. Each of 10 topics has fixed answers in three languages. Keywords match whole words, or a word start where marked, so "pain" does not match "painter" and "आग" (fire) does not match "आगे" (ahead). Refusal rules (medical, legal) are checked first, then safety, then the best-scoring topic. Checked on **22 constructed questions** written alongside the rules (`services/api/test/chat-help.test.ts`): 22/22 go where intended. This is a regression check, not an evaluation: there is no held-out or real-user question set, so no accuracy figure is reported. Optional rewording through the local Ollama model is tested only against a stand-in server (`services/ai/tests/test_help.py`, 5/5). A rewording is kept only if it passes the API's faithfulness check (same numbers, no links, length 0.5–1.6×, same script, no new medical or legal words). It was not run against a real model because Ollama is not installed here.
 
 **Chat translation.** Not built. No free, offline model covering Marathi fits within the free memory. Evidence and the conditions for adding it are in docs/TRANSLATION_FEASIBILITY.md.
+
+## Phase G, 18 December 2026: no AI change
+
+Payments, receipts and payouts use no AI method. No model, rule set, threshold or test set changed, and no frozen set was opened. The AI service was only started for the browser regression runs.
