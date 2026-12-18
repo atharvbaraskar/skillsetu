@@ -4,7 +4,8 @@ import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import type { HealthResponse } from '@skillsetu/contracts';
 
-export function createApp(pool?: pg.Pool, auth?: express.Router) {
+/** `webhooks` are server-to-server callbacks (Razorpay); they skip the browser origin check and verify their own signature. */
+export function createApp(pool?: pg.Pool, auth?: express.Router, webhooks?: express.Router) {
   const app = express();
   app.disable('x-powered-by');
   app.use(helmet());
@@ -41,6 +42,7 @@ export function createApp(pool?: pg.Pool, auth?: express.Router) {
       res.status(503).json({ status: 'unavailable' });
     }
   });
+  if (webhooks) app.use('/api/v1/webhooks', webhooks);
   if (auth) app.use('/api/v1/auth', auth);
   app.use((_req, res) => res.status(404).json({ error: 'not_found' }));
   return app;

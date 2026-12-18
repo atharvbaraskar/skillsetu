@@ -44,9 +44,11 @@ export interface MarketOptions {
   emailProvider?: 'local-mailbox' | 'smtp';
   /** Clock for time rules; tests pass a fake one. */
   clock?: () => number;
+  /** With Razorpay test mode on, the demo "UPI (simulated)" button is retired (cash stays). */
+  onlinePayments?: boolean;
 }
 
-export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvider = 'local-mailbox', clock = Date.now }: MarketOptions) {
+export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvider = 'local-mailbox', clock = Date.now, onlinePayments = false }: MarketOptions) {
   const router = express.Router();
   const optional = async (req: Request) => {
     try {
@@ -323,8 +325,9 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
     return rows.map((b) => {
       const items = (b.items ?? []) as { approval: string; quantity: number; unitPaise: number }[];
       // A cancelled booking owes nothing unless the customer cancelled after the professional set out (§7.4).
+      // The platform fee (a snapshot taken at booking, ₹0 in the pilot) is added to the approved lines.
       const total = b.status === 'Cancelled' ? (b.cancel_charge_paise ?? 0)
-        : items.filter((i) => ['Included', 'Approved'].includes(i.approval)).reduce((n, i) => n + i.quantity * i.unitPaise, 0);
+        : items.filter((i) => ['Included', 'Approved'].includes(i.approval)).reduce((n, i) => n + i.quantity * i.unitPaise, 0) + (b.platform_fee_paise ?? 0);
       // The professional sees the customer's review once it is published (§7.7).
       const reviewPublished = !!b.review && (b.customer_rated || now >= new Date(b.review.createdAt).getTime() + 48 * 3600000);
       const addressVisible = viewer !== 'professional' || !['Requested', 'Declined', 'Unassigned', 'Cancelled'].includes(b.status);
@@ -352,6 +355,7 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
         pendingItems: items.filter((i) => i.approval === 'Pending').length,
         paymentStatus: b.payment_status,
         paymentMethod: b.payment_method,
+        platformFeePaise: b.status === 'Cancelled' ? 0 : (b.platform_fee_paise ?? 0),
         matchScore: b.match_score,
         note: b.note,
         createdAt: b.created_at,
@@ -637,6 +641,7 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
   router.post('/bookings/:id/pay', async (req, res) => {
     const a = await as(req, ['customer']);
     const { method } = z.strictObject({ method: z.enum(['cash', 'upi-simulated']) }).parse(req.body);
+    if (method === 'upi-simulated' && onlinePayments) fail(409, 'use_online_payment');
     const id = uuid.parse(req.params.id);
     const pending = await pool.query("SELECT 1 FROM marketplace.bill_items WHERE booking=$1 AND approval='Pending'", [id]);
     if (pending.rowCount) fail(409, 'items_pending');

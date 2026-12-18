@@ -22,6 +22,9 @@ import { tracking } from './tracking.ts';
 import { earnings } from './earnings.ts';
 import { chat } from './chat.ts';
 import { helpBot } from './help-bot.ts';
+import { payments, type PaymentProvider } from './payments.ts';
+import { receipts } from './receipts.ts';
+import { payouts } from './payouts.ts';
 import { fraud } from './fraud.ts';
 import type { Brain } from './brain.ts';
 
@@ -56,6 +59,8 @@ export interface IdentityConfig {
   demoTools?: boolean;
   /** Optional local-model rewording for the help assistant (HELP_REPHRASE=on). */
   helpRephrase?: (text: string, locale: 'en' | 'hi' | 'mr') => Promise<string | null>;
+  /** Razorpay in test mode (Phase G); absent without test keys, and then the demo UPI button stays. */
+  payments?: PaymentProvider;
   /** Milliseconds between simulated travel points; tests pass a small value. */
   simulateStepMs?: number;
 }
@@ -175,8 +180,11 @@ export async function identity(config: IdentityConfig) {
   router.use('/market', tracking({ pool, actor, demoTools: config.demoTools, simulateStepMs: config.simulateStepMs }));
   router.use('/market', chat({ pool, actor }));
   router.use('/market', helpBot({ pool, rephrase: config.helpRephrase }));
+  router.use('/market', payments({ pool, actor, provider: config.payments }));
+  router.use('/market', receipts({ pool, actor }));
+  router.use('/market', payouts({ pool, actor }));
   if (config.brain)
-    router.use('/market', marketplace({ pool, key, brain: config.brain, actor, peekMailbox: config.peekMailbox, emailProvider: config.emailProvider ?? 'local-mailbox', clock: config.clock }));
+    router.use('/market', marketplace({ pool, key, brain: config.brain, actor, peekMailbox: config.peekMailbox, emailProvider: config.emailProvider ?? 'local-mailbox', clock: config.clock, onlinePayments: !!config.payments }));
   router.post('/register', async (req, res) => {
     if (staff(req)) throw new HttpError(403, 'role_denied');
     const data = z
