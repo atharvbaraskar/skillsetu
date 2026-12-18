@@ -5,6 +5,7 @@ import { EmptyState, ErrorState, Icon, Skeleton, StatCard, StatusBadge, useToast
 import { errorText } from '@skillsetu/ui/api';
 import { day, rupees, type Lang } from '@skillsetu/ui/format';
 import { useSession } from './session';
+import { ReceiptDownload } from './payments';
 
 // Professional earnings (closed bookings by week or month) and job history with reviews received.
 
@@ -55,7 +56,7 @@ const cell = (v: string | number) => {
 };
 const serviceName = (j: Job, lang: Lang) => (j.service ? (lang === 'hi' ? j.service.hi : lang === 'mr' ? j.service.mr : j.service.en) : j.trade);
 const paidBy = (m: string | null, t: (en: string, hi: string, mr: string) => string) =>
-  m === 'cash' ? t('Cash', 'नकद', 'रोख') : m === 'upi-simulated' ? t('UPI (simulated)', 'UPI (नकली)', 'UPI (बनावट)') : t('Not paid yet', 'अभी भुगतान नहीं', 'अजून पैसे नाहीत');
+  m === 'cash' ? t('Cash', 'नकद', 'रोख') : m === 'razorpay' ? t('Online (test mode)', 'ऑनलाइन (टेस्ट मोड)', 'ऑनलाइन (टेस्ट मोड)') : m === 'upi-simulated' ? t('UPI (simulated)', 'UPI (नकली)', 'UPI (बनावट)') : t('Not paid yet', 'अभी भुगतान नहीं', 'अजून पैसे नाहीत');
 
 export function EarningsView() {
   const { api, t, locale } = useSession();
@@ -178,15 +179,87 @@ export function EarningsView() {
           )}
           <p className="fine-print">
             {t(
-              'Closed jobs only: the visit charge and approved extra work, counted on the day the job closed (India time). Pending or declined extra work is not counted. The pilot charges no commission and moves no real money; payouts come in a later phase.',
-              'केवल बंद काम: विज़िट शुल्क और स्वीकृत अतिरिक्त काम, काम बंद होने के दिन (भारत समय) गिना जाता है। लंबित या अस्वीकृत अतिरिक्त काम नहीं गिना जाता। पायलट में कोई कमीशन नहीं और असली पैसा नहीं चलता; भुगतान अगले चरण में आएगा।',
-              'फक्त बंद कामे: भेट शुल्क आणि मंजूर अतिरिक्त काम, काम बंद झाल्याच्या दिवशी (भारत वेळ) मोजले जाते. प्रलंबित किंवा नाकारलेले अतिरिक्त काम मोजले जात नाही. पायलटमध्ये कमिशन नाही आणि खरे पैसे फिरत नाहीत; देयके पुढील टप्प्यात येतील.',
+              'Closed jobs only: the visit charge and approved extra work, counted on the day the job closed (India time). Pending or declined extra work is not counted. The pilot charges no commission and moves no real money.',
+              'केवल बंद काम: विज़िट शुल्क और स्वीकृत अतिरिक्त काम, काम बंद होने के दिन (भारत समय) गिना जाता है। लंबित या अस्वीकृत अतिरिक्त काम नहीं गिना जाता। पायलट में कोई कमीशन नहीं और असली पैसा नहीं चलता।',
+              'फक्त बंद कामे: भेट शुल्क आणि मंजूर अतिरिक्त काम, काम बंद झाल्याच्या दिवशी (भारत वेळ) मोजले जाते. प्रलंबित किंवा नाकारलेले अतिरिक्त काम मोजले जात नाही. पायलटमध्ये कमिशन नाही आणि खरे पैसे फिरत नाहीत.',
             )}
             {data.disputedJobs > 0 && ' ' + t(`${data.disputedJobs} disputed jobs are not counted until support resolves them.`, `${data.disputedJobs} विवादित काम सहायता के निपटारे तक नहीं गिने जाते।`, `${data.disputedJobs} वादग्रस्त कामे सहाय्य निकाल देईपर्यंत मोजली जात नाहीत.`)}
           </p>
         </section>
       )}
+      <PayoutsPanel />
     </>
+  );
+}
+
+interface Payouts {
+  owedPaise: number;
+  owedJobs: number;
+  paidOutPaise: number;
+  cashPaise: number;
+  simulatedPaise: number;
+  payouts: { id: string; ref: string; status: 'Pending' | 'Paid' | 'Cancelled'; amountPaise: number; jobs: number; createdAt: string; decidedAt: string | null; reference: string | null }[];
+}
+
+/** What SkillSetu owes from online (test-mode) payments, and the payouts finance recorded. */
+function PayoutsPanel() {
+  const { api, t, locale } = useSession();
+  const [data, setData] = useState<Payouts | null>(null);
+  const [error, setError] = useState('');
+  const load = useCallback(async () => {
+    setError('');
+    try {
+      setData(await api<Payouts>('/market/pro/payouts'));
+    } catch (e) {
+      setError(errorText(e));
+    }
+  }, [api]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+  const payoutStatus = (s: string) => (s === 'Paid' ? t('Paid', 'भुगतान हुआ', 'पैसे दिले') : s === 'Pending' ? t('Being prepared', 'तैयार हो रहा है', 'तयार होत आहे') : t('Cancelled', 'रद्द', 'रद्द'));
+  return (
+    <section className="earn-panel u-mt-16" aria-labelledby="payout-title">
+      <div className="panel-heading"><h2 id="payout-title">{t('Payouts', 'भुगतान (पेआउट)', 'पेआउट')}</h2></div>
+      {error ? (
+        <ErrorState title={t('Payouts could not load', 'पेआउट लोड नहीं हुए', 'पेआउट लोड झाले नाहीत')} retryLabel={t('Try again', 'फिर कोशिश करें', 'पुन्हा प्रयत्न करा')} onRetry={() => void load()}>{error}</ErrorState>
+      ) : !data ? (
+        <Skeleton lines={3} />
+      ) : (
+        <>
+          <div className="stats-grid">
+            <StatCard icon="Clock3" label={t('Owed to you', 'आपको देय', 'तुम्हाला देणे')} value={rupees(data.owedPaise)} note={t(`${data.owedJobs} jobs paid online`, `${data.owedJobs} काम ऑनलाइन भुगतान`, `${data.owedJobs} कामे ऑनलाइन दिलेली`)} />
+            <StatCard icon="BadgeCheck" label={t('Paid out', 'भुगतान किया गया', 'दिलेले')} value={rupees(data.paidOutPaise)} note={t('Recorded by SkillSetu finance', 'SkillSetu फ़ाइनेंस ने दर्ज किया', 'SkillSetu फायनान्सने नोंदवले')} />
+            <StatCard icon="Wallet" label={t('Cash you collected', 'आपके पास नकद', 'तुम्ही घेतलेली रोख')} value={rupees(data.cashPaise)} note={t('Already with you, not owed', 'पहले से आपके पास, देय नहीं', 'आधीच तुमच्याकडे, देणे नाही')} />
+            <StatCard icon="Smartphone" label={t('Demo UPI', 'डेमो UPI', 'डेमो UPI')} value={rupees(data.simulatedPaise)} note={t('Nothing was collected', 'कुछ जमा नहीं हुआ', 'काहीही जमा झाले नाही')} />
+          </div>
+          {data.payouts.length === 0 ? (
+            <p className="muted">{t('No payouts yet. When customers pay online, SkillSetu finance prepares a payout and records the transfer here.', 'अभी कोई पेआउट नहीं। ग्राहक ऑनलाइन भुगतान करें तो SkillSetu फ़ाइनेंस पेआउट तैयार कर यहाँ दर्ज करेगा।', 'अजून पेआउट नाहीत. ग्राहकांनी ऑनलाइन पैसे दिल्यावर SkillSetu फायनान्स पेआउट तयार करून इथे नोंदवेल.')}</p>
+          ) : (
+            <div className="table-scroll">
+              <table className="bill-table">
+                <thead><tr><th scope="col">{t('Payout', 'पेआउट', 'पेआउट')}</th><th scope="col">{t('Jobs', 'काम', 'कामे')}</th><th scope="col">{t('Status', 'स्थिति', 'स्थिती')}</th><th scope="col">{t('Amount', 'राशि', 'रक्कम')}</th></tr></thead>
+                <tbody>
+                  {data.payouts.map((p) => (
+                    <tr key={p.id}>
+                      <th scope="row">{p.ref}<br /><small className="muted">{day(p.decidedAt ?? p.createdAt, locale)}{p.reference ? ` · ${t('Ref', 'संदर्भ', 'संदर्भ')} ${p.reference}` : ''}</small></th>
+                      <td>{p.jobs}</td>
+                      <td><StatusBadge status={p.status === 'Paid' ? 'Closed' : p.status === 'Pending' ? 'Requested' : 'Cancelled'} label={payoutStatus(p.status)} lang={locale} /></td>
+                      <td>{rupees(p.amountPaise)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <p className="fine-print">{t(
+            'Pilot: online payments run in Razorpay test mode and no real money moves. A payout here records a transfer made outside SkillSetu.',
+            'पायलट: ऑनलाइन भुगतान Razorpay टेस्ट मोड में है और असली पैसा नहीं चलता। यहाँ का पेआउट SkillSetu के बाहर किए गए ट्रांसफ़र का रिकॉर्ड है।',
+            'पायलट: ऑनलाइन पेमेंट Razorpay टेस्ट मोडमध्ये आहे आणि खरे पैसे फिरत नाहीत. इथला पेआउट SkillSetu बाहेर केलेल्या ट्रान्सफरची नोंद आहे.',
+          )}</p>
+        </>
+      )}
+    </section>
   );
 }
 
@@ -248,7 +321,10 @@ export function JobHistory() {
                 <p className="fine-print">{t('No published review for this job.', 'इस काम की कोई प्रकाशित समीक्षा नहीं।', 'या कामाचा प्रकाशित अभिप्राय नाही.')}</p>
               )}
             </div>
-            <div className="booking-actions"><strong>{rupees(j.totalPaise)}</strong></div>
+            <div className="booking-actions">
+              <strong>{rupees(j.totalPaise)}</strong>
+              {j.paymentMethod && ['Closed', 'Cancelled'].includes(j.status) && <ReceiptDownload bookingId={j.id} bookingRef={j.ref} />}
+            </div>
           </article>
         ))}
       </div>

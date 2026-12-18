@@ -308,3 +308,32 @@ Commands run from the repository root in Git Bash on the 8 GB laptop.
 - rewording with a real Ollama model (not installed);
 - the full stack browser suite (only the specs above);
 - the AI Docker image (built in CI).
+
+## Phase G: payments, receipts and payouts, 18 December 2026 (feat/phase-g-payments)
+
+Commands run from the repository root in Git Bash on the 8 GB laptop.
+
+| Check | Command | Result |
+|---|---|---|
+| Types | `NODE_OPTIONS=--max-old-space-size=1536 npm run typecheck` | pass |
+| Lint | `npm run lint` | pass, 0 warnings |
+| Unit (JS) | `npm test` | 9/9 root + 19/19 API |
+| Integration (disposable PostGIS 16, all thirteen in one database) | `node node_modules/tsx/dist/cli.mjs --test --test-concurrency=1 services/api/test/*.integration.ts` | 13/13. **payments** (against a local stand-in for Razorpay's API; no keys, no internet): a live key is refused; config offers online and retires the demo button; `upi-simulated` refused (`use_online_payment`); the platform fee is a booking-time snapshot (₹10 kept after the setting returns to 0) and is in the total; order refused while extra work is pending, for another customer (404), for the professional (403) and with a client amount (400); a second tap reuses the open order; wrong signature 400, amount mismatch 409, an authorised payment is captured once and closes the booking with method `razorpay`; re-verify answers `already_settled`; ledger row = bill minus fee, fee separate, `online`; webhook bad signature 400, repeat event `duplicate`, wrong amount `amount_mismatch`, webhook-only settlement closes a booking, unknown order, `payment.failed` marks the order Failed; no payer contact stored; cash still works (`cash` ledger row); receipts: outsider 404, unpaid 409, number format, approved lines only (declined line absent, Devanagari label kept), fee, total and payment id, same number for both sides, PDF starts `%PDF-` with the number in the file name, finance and support can read; payouts: support and customer 403, owed = online jobs only, prepare, second prepare `payout_pending`, reason required (400), mark paid with reference, decided twice `payout_state`, nothing owed afterwards, cancel returns jobs to owed; audit rows `payout_prepared`, `payout_marked_paid`, `payout_prepared`, `payout_cancelled`; without keys the config shows the demo button; rollback keeps receipts and revokes access, re-apply does not duplicate ledger rows. |
+| Browser (stack) | `npx playwright test -c playwright.stack.config.ts tests/e2e/payments.spec.ts` | 2/2 (run without keys: demo path). Pay with UPI (demo), toast, Closed; receipt download named `SkillSetu-receipt-<ref>.pdf` starting `%PDF-`; receipt JSON number format; Hindi label; axe clean at 390 px on bookings and professional Earnings (Payouts panel); receipt in Job history; staff Payouts page with "No real money moves", owed and payouts sections, axe clean at 1366 px; staff receipt download from Bookings → Closed; 390 px screenshots. |
+| Regression (stack) | same, with `policies`, `tracking`, `booking-flow`, `a11y-signed-in`, `fraud` | 10/10 |
+| Builds | `npm run build --workspace @skillsetu/api`, web `next build`, admin `vite build` | pass |
+| Receipt rendering | sample PDFs rendered to PNG (PyMuPDF, scratch only) and inspected | Latin, ₹ and Devanagari (Hindi and Marathi conjuncts) render; one page |
+| Dev database | `scripts/run-api-host.ps1 -Migrate` | 021 applied; 299 bookings and 121 accounts kept; 130 ledger rows backfilled (cash 120, simulated 9, unpaid 1) |
+
+**Failures found and fixed:**
+- `fontkit` has no default export under tsx: imported as a namespace.
+- Noto Sans Devanagari has no Latin letters: text is split into script runs and each run uses Noto Sans or Noto Sans Devanagari.
+- Lint rejected the script-run regular expression (combined characters in a class, unsafe regex): replaced with a per-character loop.
+- The full integration run failed in `policies`: the payments test left a Completed booking that the policies test's fake clock later auto-confirmed. The payments test now closes it.
+- Two first-draft e2e assertions were wrong (the bill collapses once closed; the staff menu is hidden at 390 px): the spec checks the toast and resizes after navigating.
+
+**Not run in this phase:**
+- a real Razorpay test-mode payment (no test keys in `.env` yet) and a real webhook (needs a public URL);
+- the online branch of `payments.spec.ts` (it runs only when test keys are set; Checkout is stubbed and dismissed there);
+- AI unit tests (no AI code changed);
+- the full stack browser suite (only the specs above).

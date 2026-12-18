@@ -19,6 +19,8 @@ export interface Booking {
   slotStart: string;
   estimatePaise: number;
   totalPaise: number;
+  /** SkillSetu's own fee, fixed when the booking was made (zero in the pilot). */
+  platformFeePaise?: number;
   pendingItems: number;
   paymentStatus: string;
   paymentMethod: string | null;
@@ -115,6 +117,14 @@ export function BillTable({ booking, onDecide }: { booking: Booking; onDecide?: 
             <td className={i.approval === 'Declined' ? 'bill-declined' : undefined}>{rupees(i.quantity * i.unitPaise)}</td>
           </tr>
         ))}
+        {(booking.platformFeePaise ?? 0) > 0 && booking.status !== 'Cancelled' && (
+          <tr>
+            <td>{t('SkillSetu platform fee', 'SkillSetu प्लेटफ़ॉर्म शुल्क', 'SkillSetu प्लॅटफॉर्म शुल्क')}<br /><small className="muted">{t('Fixed when you booked', 'बुकिंग के समय तय', 'बुकिंगवेळी ठरले')}</small></td>
+            <td>1</td>
+            <td />
+            <td>{rupees(booking.platformFeePaise ?? 0)}</td>
+          </tr>
+        )}
       </tbody>
       <tfoot>
         <tr>
@@ -122,7 +132,9 @@ export function BillTable({ booking, onDecide }: { booking: Booking; onDecide?: 
             {paid
               ? booking.paymentMethod === 'upi-simulated'
                 ? t('Total (paid, simulated UPI: no money moved)', 'कुल (भुगतान हुआ, नकली UPI: कोई पैसा नहीं गया)', 'एकूण (पैसे दिले, नकली UPI: पैसे गेले नाहीत)')
-                : t('Total (paid in cash)', 'कुल (नकद भुगतान)', 'एकूण (रोख दिले)')
+                : booking.paymentMethod === 'razorpay'
+                  ? t('Total (paid online, Razorpay test mode: no real money moved)', 'कुल (ऑनलाइन भुगतान, Razorpay टेस्ट मोड: असली पैसा नहीं गया)', 'एकूण (ऑनलाइन दिले, Razorpay टेस्ट मोड: खरे पैसे गेले नाहीत)')
+                  : t('Total (paid in cash)', 'कुल (नकद भुगतान)', 'एकूण (रोख दिले)')
               : t('Total, payable after the job', 'कुल, काम के बाद देय', 'एकूण, कामानंतर द्यायचे')}
           </td>
           <td>{rupees(booking.totalPaise)}</td>

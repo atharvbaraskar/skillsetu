@@ -82,6 +82,18 @@ const messages = new Map<string, [string, string, string]>([
   ['version_conflict', ['This page is out of date. Refresh and try again.', 'यह पेज पुराना है। रीफ़्रेश करके फिर कोशिश करें।', 'हे पान जुने आहे. रिफ्रेश करून पुन्हा प्रयत्न करा.']],
   ['decision_conflict', ['Someone else updated this case. Refresh and try again.', 'किसी और ने यह मामला अपडेट किया। रीफ़्रेश करके फिर कोशिश करें।', 'दुसऱ्या कोणी हे प्रकरण अद्ययावत केले. रिफ्रेश करून पुन्हा प्रयत्न करा.']],
   ['invalid_decision', ['Every skill needs an outcome and a reason.', 'हर कौशल के लिए परिणाम और कारण चाहिए।', 'प्रत्येक कौशल्यासाठी निकाल आणि कारण हवे.']],
+  ['nothing_to_pay', ['Nothing is due on this booking now.', 'इस बुकिंग पर अभी कुछ देय नहीं है।', 'या बुकिंगवर आत्ता काहीही देय नाही.']],
+  ['online_payment_off', ['Online payment is not set up here. Pay in cash to the professional.', 'यहाँ ऑनलाइन भुगतान चालू नहीं है। पेशेवर को नकद दें।', 'येथे ऑनलाइन पेमेंट सुरू नाही. व्यावसायिकाला रोख द्या.']],
+  ['use_online_payment', ['Use “Pay online” or pay in cash.', '“ऑनलाइन भुगतान” चुनें या नकद दें।', '“ऑनलाइन पैसे द्या” निवडा किंवा रोख द्या.']],
+  ['payment_signature', ['We could not confirm this payment. If money left your account, it will be confirmed shortly or returned.', 'यह भुगतान पक्का नहीं हो सका। अगर पैसा कटा है तो जल्द पक्का होगा या लौटेगा।', 'हे पेमेंट पक्के करता आले नाही. पैसे कापले असल्यास लवकरच पक्के होतील किंवा परत मिळतील.']],
+  ['payment_mismatch', ['The payment did not match this bill. Nothing was recorded; contact support if money left your account.', 'भुगतान इस बिल से मेल नहीं खाया। कुछ दर्ज नहीं हुआ; पैसा कटा हो तो सपोर्ट से संपर्क करें।', 'पेमेंट या बिलाशी जुळले नाही. काहीही नोंदवले नाही; पैसे कापले असल्यास सपोर्टशी संपर्क करा.']],
+  ['payment_not_captured', ['The payment is not complete yet. Check again in a minute.', 'भुगतान अभी पूरा नहीं हुआ। एक मिनट बाद फिर देखें।', 'पेमेंट अजून पूर्ण झाले नाही. एका मिनिटाने पुन्हा पहा.']],
+  ['payment_provider_error', ['The payment service had a problem. Try again, or pay in cash.', 'भुगतान सेवा में समस्या आई। फिर कोशिश करें या नकद दें।', 'पेमेंट सेवेत अडचण आली. पुन्हा प्रयत्न करा किंवा रोख द्या.']],
+  ['payment_provider_unavailable', ['The payment service is not reachable right now. Try again, or pay in cash.', 'भुगतान सेवा अभी उपलब्ध नहीं है। फिर कोशिश करें या नकद दें।', 'पेमेंट सेवा आत्ता उपलब्ध नाही. पुन्हा प्रयत्न करा किंवा रोख द्या.']],
+  ['no_receipt', ['A receipt is ready once the booking is paid.', 'बुकिंग का भुगतान होने पर रसीद मिलती है।', 'बुकिंगचे पैसे दिल्यावर पावती मिळते.']],
+  ['payout_pending', ['This professional already has a payout waiting. Mark it paid or cancel it first.', 'इस पेशेवर का एक भुगतान पहले से बाकी है।', 'या व्यावसायिकाचे एक पेमेंट आधीच बाकी आहे.']],
+  ['nothing_owed', ['Nothing is owed to this professional from online payments.', 'ऑनलाइन भुगतानों से इस पेशेवर का कुछ बकाया नहीं।', 'ऑनलाइन पेमेंटमधून या व्यावसायिकाचे काही देणे नाही.']],
+  ['payout_state', ['This payout was already decided. Refresh the list.', 'इस भुगतान पर पहले ही निर्णय हो चुका है।', 'या पेमेंटवर आधीच निर्णय झाला आहे.']],
   ['unavailable', ['The service is temporarily unavailable. Try again shortly.', 'सेवा अभी उपलब्ध नहीं है। थोड़ी देर में फिर कोशिश करें।', 'सेवा तात्पुरती उपलब्ध नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.']],
   ['code_expired', ['This code has expired or was replaced by a newer one. Tap “Resend code” to get a fresh code.', 'यह कोड पुराना हो गया या नए कोड से बदल गया। नया कोड पाने के लिए “कोड फिर भेजें” दबाएँ।', 'हा कोड जुना झाला किंवा नव्या कोडने बदलला. नवा कोड मिळवण्यासाठी “कोड पुन्हा पाठवा” दाबा.']],
   ['code_wrong', ['That code is not right. Check the latest message and type all 6 digits.', 'यह कोड सही नहीं है। नया संदेश देखें और सभी 6 अंक लिखें।', 'हा कोड बरोबर नाही. नवीन संदेश पहा आणि सर्व 6 अंक लिहा.']],
@@ -101,6 +113,28 @@ export function errorText(error: unknown) {
     return words ? pick(words) : `${pick(fallback)} (${error.reason})`;
   }
   return pick(fallback);
+}
+/** Downloads a file from the API (a receipt PDF). Plain links cannot be used: the API checks the
+ * page's origin on every request, so the file is fetched with the session cookie and saved from a blob. */
+export async function downloadFile(origin: string, path: string, filename: string) {
+  let response: Response;
+  try {
+    response = await fetch(origin.replace(/\/$/, '') + '/api/v1/auth' + path, { credentials: 'include' });
+  } catch {
+    throw new ApiError(0, 'network');
+  }
+  if (!response.ok) {
+    const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+    throw new ApiError(response.status, payload?.error ?? 'request_failed');
+  }
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 export { rupees } from './format.ts';
 /** English date and time for the staff console; the web app uses when(iso, locale). */
