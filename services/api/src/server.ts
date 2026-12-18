@@ -7,6 +7,7 @@ import { settle } from './policies.ts';
 import { defaultLimits, identity } from './identity.ts';
 import { localDelivery, peekLocalMailbox, routedDelivery, smtpDelivery } from './provider.ts';
 import { brainClient, documentClient, helpRephraser, videoClient } from './brain.ts';
+import { razorpayProvider, razorpayWebhook } from './payments.ts';
 import { analysisTick } from './analysis.ts';
 import { refreshDueTrust } from './trust.ts';
 import { fraudTick } from './fraud.ts';
@@ -36,14 +37,20 @@ const env = z
     DEMO_TOOLS: z.enum(['on', 'off']).default('off'),
     // Help assistant rewording through the AI service's optional local Ollama model. Off by default.
     HELP_REPHRASE: z.enum(['on', 'off']).default('off'),
+    // Razorpay TEST MODE (Phase G). All three or none; live keys (rzp_live_) are refused.
+    RAZORPAY_KEY_ID: z.string().regex(/^rzp_test_[A-Za-z0-9]{6,40}$/, 'test_keys_only').optional(),
+    RAZORPAY_KEY_SECRET: z.string().min(8).max(200).optional(),
+    RAZORPAY_WEBHOOK_SECRET: z.string().min(8).max(200).optional(),
     RATE_LIMIT_ANON_PER_MINUTE: z.coerce.number().int().min(10).max(100000).default(defaultLimits.anonymousPerMinute),
     RATE_LIMIT_ACCOUNT_PER_MINUTE: z.coerce.number().int().min(10).max(100000).default(defaultLimits.accountPerMinute),
     RATE_LIMIT_IP_CEILING_PER_MINUTE: z.coerce.number().int().min(10).max(1000000).default(defaultLimits.ipCeilingPerMinute),
   })
   .refine((e) => e.OTP_PROVIDER !== 'smtp' || (Boolean(e.SMTP_HOST) && Boolean(e.MAIL_FROM)), { message: 'smtp_settings' })
+  .refine((e) => [e.RAZORPAY_KEY_ID, e.RAZORPAY_KEY_SECRET, e.RAZORPAY_WEBHOOK_SECRET].filter(Boolean).length % 3 === 0, { message: 'razorpay_settings' })
   .safeParse(Object.fromEntries(Object.entries(process.env).filter(([, v]) => v !== ''))); // empty compose values count as unset
 if (!env.success) {
-  console.error('Invalid API configuration');
+  // Names only: never print a value (it may be a secret).
+  console.error('Invalid API configuration: ' + [...new Set(env.error.issues.map((i) => String(i.path[0] ?? i.message)))].join(', '));
   process.exit(1);
 }
 const c = env.data;
@@ -66,6 +73,10 @@ pool.on('error', () =>
 );
 const evidenceKey = Buffer.from(c.EVIDENCE_KEY, 'hex');
 const evidence = evidenceStore(evidenceKey, c.EVIDENCE_STORE_PASSWORD, c.EVIDENCE_ENDPOINT);
+const razorpay = c.RAZORPAY_KEY_ID
+  ? razorpayProvider({ keyId: c.RAZORPAY_KEY_ID, keySecret: c.RAZORPAY_KEY_SECRET!, webhookSecret: c.RAZORPAY_WEBHOOK_SECRET! })
+  : undefined;
+console.info(JSON.stringify({ event: 'payments', online: razorpay ? 'razorpay-test' : 'off' }));
 const auth = await identity({
   pool,
   key: Buffer.from(c.AUTH_KEY, 'hex'),
@@ -79,13 +90,14 @@ const auth = await identity({
   secure: false,
   demoTools: c.DEMO_TOOLS === 'on' && process.env.NODE_ENV !== 'production',
   helpRephrase: c.HELP_REPHRASE === 'on' ? helpRephraser(c.AI_ORIGIN) : undefined,
+  payments: razorpay,
   limits: {
     anonymousPerMinute: c.RATE_LIMIT_ANON_PER_MINUTE,
     accountPerMinute: c.RATE_LIMIT_ACCOUNT_PER_MINUTE,
     ipCeilingPerMinute: c.RATE_LIMIT_IP_CEILING_PER_MINUTE,
   },
 });
-const server = createApp(pool, auth).listen(c.PORT, c.HOST, () =>
+const server = createApp(pool, auth, razorpay ? razorpayWebhook({ pool, provider: razorpay }) : undefined).listen(c.PORT, c.HOST, () =>
   console.log(JSON.stringify({ event: 'api_started', port: c.PORT })),
 );
 const timer = setInterval(async () => {

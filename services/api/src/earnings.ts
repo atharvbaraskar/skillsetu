@@ -7,7 +7,7 @@ import { OnboardingError as ApiError } from './onboarding.ts';
 // Professional earnings and job history (Phase E). Earnings come from closed bookings only:
 // the visit charge plus approved extra work, grouped by the week (Monday start) or month in
 // which the job closed, in India time. The pilot charges no commission and moves no real
-// money; payouts are Phase G.
+// money; payouts and the earnings ledger are in payouts.ts (Phase G).
 
 type Actor = { id: string; role: string; display_name: string };
 const fail = (status: number, reason: string): never => {
