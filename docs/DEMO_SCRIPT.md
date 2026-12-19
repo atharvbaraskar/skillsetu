@@ -164,3 +164,15 @@ API, web, admin and AI running as in section 1b. **No real money moves at any st
 4. **With Razorpay test keys** (set `RAZORPAY_KEY_ID=rzp_test_…`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` in `.env`, restart the API). The demo button is gone; tap **Pay online (test mode)**. Razorpay Checkout opens in test mode; pay with a Razorpay test card or test UPI ID from Razorpay's documentation. The server checks the signature and the payment before the booking closes; the history says "Paid online (Razorpay test mode, no real money moved)". Close Checkout instead and a toast says nothing was charged.
 5. **Finance.** In the staff console open **Payouts**: the professional now appears under **Owed to professionals**. **Prepare payout**, then **Mark paid** with a reference such as `TEST-UTR-001` and a reason. Cancel a second payout with a reason to show its jobs return to "owed". Every decision shows who and when. **Bookings → Closed → Receipt** downloads the same PDF for staff.
 6. **Honesty points.** Test mode only (live keys are refused). The browser cannot mark a payment as paid. Payout "Mark paid" records a transfer made outside SkillSetu. Webhooks need a public URL, so on a laptop the checkout verification alone settles the payment.
+
+## Phase H walkthrough: staff roles, people, physical checks, analytics and audit (about 7 minutes)
+
+API, web and admin running as in section 1b. Sign in to the staff console as the demo super admin.
+
+1. **Roles.** The menu shows every page for a super admin. Explain that a verifier sees only Overview, Verification, Fraud signals and Professionals, and that the API refuses the rest (the permission-matrix test checks 300 route and role pairs).
+2. **Physical check.** Open **Catalogue**: Electrical shows "Physical check: required". Open **Verification**, open an electrician's case and point to the **Physical verification** panel. **Approve** is disabled with an explanation. Schedule a visit, then **Record outcome** as Passed with notes; Approve becomes available. (A plumbing-only case needs no visit.)
+3. **People.** Open **Customers**, search for a test customer, open the record: masked contacts, a Synthetic tag, bookings, history. Write a reason and **Suspend…**: the confirmation says the person is signed out, which bookings are cancelled and that they can appeal within 14 days. Then **Reactivate…** with a reason.
+4. **Audit log.** Open **Audit log**, choose Area: Accounts, type part of the reason, **Apply filters**: both decisions with who, when and why.
+5. **Analytics.** Open **Analytics**: the notice says almost all bookings come from demo, test or scenario accounts. Point to acceptance, completion, AI correction rate, verification turnaround, fraud by type and **Show as table**.
+6. **Catalogue.** Show the **Skills** and **Pune localities** lists; editing a locality to retired removes it from new choices without touching existing bookings.
+7. **Honesty points.** Nothing is suspended automatically; every decision has a reason and is in the audit log. Analytics counts only real rows and labels synthetic data.
