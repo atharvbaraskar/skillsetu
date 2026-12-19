@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { EmptyState, Icon, Skeleton, StatusBadge, useToast } from '@skillsetu/ui/kit';
 import { dateTime, errorText, type Api } from '@skillsetu/ui/api';
+import { PhysicalCheck, type PhysicalState } from './Physical.tsx';
 import { VideoReview, VideoSummary, type VideoDetails } from './VideoReview.tsx';
 
 interface CaseRow { owner: string; status: string; revision: number; version: number; display_name: string; submitted_at: string; flagged: boolean; attention?: number; screening?: boolean }
@@ -74,6 +75,8 @@ function CaseDetail({ api, owner, onBack, onOpen }: { api: Api; owner: string; o
   const [outcomes, setOutcomes] = useState<Record<string, { outcome: string; reason: string }>>({});
   const [busy, setBusy] = useState(false);
   const [video, setVideo] = useState<string | null>(null);
+  const [physical, setPhysical] = useState<PhysicalState | null>(null);
+  const blocked = !!physical?.required && !physical.passed;
   const load = useCallback(() => {
     api<Detail>('/verification/cases/' + owner)
       .then((r) => {
@@ -163,6 +166,7 @@ function CaseDetail({ api, owner, onBack, onOpen }: { api: Api; owner: string; o
             ))}
             {d.evidence.length === 0 && <p className="muted">No files are attached to this revision (seeded demo cases have none). Do not approve real applicants without evidence.</p>}
           </div>
+          <PhysicalCheck api={api} owner={owner} onState={setPhysical} />
           <div className="table-panel">
             <div className="panel-heading"><h2>Decision</h2></div>
             {d.skills.map((s) => (
@@ -188,12 +192,13 @@ function CaseDetail({ api, owner, onBack, onOpen }: { api: Api; owner: string; o
                   {status === 'Submitted' && <button className="btn btn-primary" disabled={busy} onClick={() => decide('Start')}><Icon name="Eye" size={15} /> Start review</button>}
                   {status === 'UnderReview' && (
                     <>
-                      <button className="btn btn-primary" disabled={busy} onClick={() => decide('Approve')}><Icon name="CheckCircle2" size={15} /> Approve</button>
+                      <button className="btn btn-primary" disabled={busy || blocked} aria-describedby={blocked ? 'approve-blocked' : undefined} onClick={() => decide('Approve')}><Icon name="CheckCircle2" size={15} /> Approve</button>
                       <button className="btn btn-outline" disabled={busy} onClick={() => decide('RequestInformation')}><Icon name="Info" size={15} /> Request information</button>
                       <button className="btn btn-quiet" disabled={busy} onClick={() => decide('Reject')}><Icon name="XCircle" size={15} /> Reject</button>
                     </>
                   )}
                 </div>
+                {status === 'UnderReview' && blocked && <p className="fine-print" id="approve-blocked">Approval is blocked until a passed physical check is recorded above ({physical?.trades.join(', ')}). You can still request information or reject.</p>}
               </>
             ) : (
               <p className="muted u-mt-12">This case is {status}. {d.application.reason}</p>

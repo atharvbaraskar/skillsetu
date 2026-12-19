@@ -337,3 +337,30 @@ Commands run from the repository root in Git Bash on the 8 GB laptop.
 - the online branch of `payments.spec.ts` (it runs only when test keys are set; Checkout is stubbed and dismissed there);
 - AI unit tests (no AI code changed);
 - the full stack browser suite (only the specs above).
+
+## Phase H: staff roles, people, physical verification, catalogue, analytics and audit, 19 December 2026 (feat/phase-h-staff)
+
+Commands run from the repository root in Git Bash on the 8 GB laptop.
+
+| Check | Command | Result |
+|---|---|---|
+| Types | `NODE_OPTIONS=--max-old-space-size=1536 npm run typecheck` | pass |
+| Lint | `npm run lint` | pass, 0 warnings |
+| Unit (JS) | `npm test` | 9/9 root + 19/19 API |
+| Integration (disposable PostGIS 16, all fifteen in one database) | `node node_modules/tsx/dist/cli.mjs --test --test-concurrency=1 services/api/test/*.integration.ts` | 15/15. **permissions**: every staff route the routers serve has a row (the test reads the Express route tables); 50 routes × 6 roles = 300 checks: a role without the permission gets 403 (the shared receipt route answers 404 so it never reveals a booking), a role with it never gets 403 or 500; `/staff/permissions` returns the same matrix; the verifier, finance and support permission lists match §7.11. **staff-ops**: search by name and booking reference, masked e-mail and phone, synthetic flag; verifiers read professionals but not customers and cannot suspend; a reason is required; suspending a professional ends 1 session, withdraws 1 offer and re-offers 1 accepted job, both bookings get "Professional no longer available" and the customer a `pro_unavailable` notice; suspending twice `account_state`; the right password gives 403 `account_suspended`, a wrong one does not; reactivation lets the person sign in; history lists both decisions with effects; suspending a customer cancels the not-started booking, leaves work in progress, and the professional gets `support_cancelled`; an electrical skill cannot be approved without a visit (409 `physical_check_required`), visits outside the window are refused, a second open visit `visit_open`, notes under 5 characters refused, a failed visit does not unlock approval, a passed visit does, recording twice `visit_state`; a plumbing-only case needs no visit; physical-check flag, locality outside Pune refused, duplicate locality refused, retired locality and skill leave the public catalogue; analytics counts match the database, finance gets money but not AI, verification or fraud; audit log has every decision above, area, person, text and date filters work, sign-ins only on request; rollback keeps rows and removes the guard, re-apply restores it and keeps the flags. **identity**: updated for the new `/staff/permissions` answer. |
+| Browser (stack) | `npx playwright test -c playwright.stack.config.ts tests/e2e/staff-console.spec.ts` | 1/1. Super-admin menu has all 12 pages; customer search with Synthetic tag and masked e-mail; suspend with reason and confirmation (toast "1 sessions ended"), the customer's session returns 401, reactivate; audit log filtered by area and text shows both; analytics with the synthetic notice and a 31-row table; Catalogue physical check (Electrical required), skills, localities and the locality edit dialog; a case's Physical verification panel; axe clean on each page and dialog at 1366 px; at 390 px the menu is visible, nothing scrolls sideways; screenshots. |
+| Regression (stack) | same, with `fraud`, `payments`, `policies`, `booking-flow`, `catalogue` | 11/11 in one run (`video-review` see below) |
+| Builds | `npm run build --workspace @skillsetu/api`, web `next build`, admin `vite build` | pass |
+| Dev database | `scripts/run-api-host.ps1 -Migrate` | 022 applied; 307 bookings and 122 accounts kept; electrical marked for physical checks; the audit view returned 332 rows |
+
+**Failures found and fixed:**
+- The receipts code from Phase G had an inferred-type cycle that the API-only typecheck reported (`receipts.ts` line 52); annotated.
+- The permission test first expected 403 on the shared receipt route; it answers 404 by design (no booking existence leak). The test now says so.
+- The Phase 1 identity test expected the old two-field permission answer; updated.
+- Lint flagged the skill-code pattern (nested repetition); rewritten like the service code check.
+- axe `label-content-name-mismatch` on the physical-check buttons: the visible text is now part of the accessible name.
+- Reading the 390 px screenshot showed that the scenario accounts on `synthetic.skillsetu.invalid` were not counted as synthetic (the notice said 152 of 245); every `.invalid` domain now counts (244 of 245). The duplicate-video rule had no label.
+
+**Not run or not passing in this phase:**
+- `video-review.spec.ts` could not sign in during the regression runs: repeated staff sign-ins by the specs reached the login limit (12 per account in 15 minutes), as designed. It is re-run after the window; see the session log.
+- AI unit tests (no AI code changed); the full stack browser suite (only the specs above).

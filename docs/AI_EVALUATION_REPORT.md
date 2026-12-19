@@ -264,3 +264,7 @@ No precision or recall is claimed: there is no labelled location data, real or s
 ## Phase G, 18 December 2026: no AI change
 
 Payments, receipts and payouts use no AI method. No model, rule set, threshold or test set changed, and no frozen set was opened. The AI service was only started for the browser regression runs.
+
+## Phase H, 19 December 2026: no AI change
+
+Staff operations use no AI method. The new analytics page reports the AI-03 request volume and correction rate from logged requests (a correction is a customer choosing a different trade from the suggested one); it does not evaluate a model. No model, rule set, threshold or test set changed, and no frozen set was opened.

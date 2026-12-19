@@ -1,5 +1,22 @@
 # SkillSetu 2.0 project state
 
+## 19 December 2026: Phase H, staff roles, people, physical verification, catalogue, analytics and audit (feat/phase-h-staff)
+
+| Area | State |
+|---|---|
+| Roles on the API | `services/api/src/permissions.ts` is the one permission matrix (blueprint §7.11): super_admin everything; verifier verification, physical checks, professionals (read), fraud; support bookings, disputes, dispute chats, reports, tickets, fraud, customers and professionals with suspension, receipts; finance bookings (read), receipts, payouts, money analytics. Every staff route takes its roles from it; `GET /staff/permissions` returns the role's permissions and the matrix, and the console builds its menu from that. **Changed:** verifiers no longer read the bookings list, which the matrix never gave them. `permissions.integration.ts` checks every staff route for every role (300 route × role checks) and fails if a staff route has no row. |
+| People | Customers and Professionals pages: search by name, e-mail, the last phone digits or a booking reference; masked contact details; "Synthetic" marked for demo, test and scenario accounts. The record shows status history, the last 30 bookings, verification decisions, physical visits, reports and fraud signals. |
+| Suspension | Support or super admin only, with a reason (5–500 characters) and a confirmation that says what will happen. Sessions end at once; a suspended person who signs in with the right password is told the account is suspended and how to appeal within 14 days (anyone else sees the ordinary error). A professional goes offline, open offers are withdrawn and accepted jobs go to the next best match, and customers get "Your professional is no longer available". A customer's bookings that have not started are cancelled with no charge, and professionals are told. Work in progress is left for support. Reactivation needs a reason. Everything is kept in `identity_v3.account_actions` (migration 022) with the effects. Nothing is automatic. |
+| Physical verification (FR-14/15) | A trade can require a physical check (Catalogue; electrical is the pilot default). The case page has a Physical verification panel: schedule (time from 7 days ago to 60 days ahead, a short place description), record Passed or Failed with notes and the staff member, or cancel with a reason; one open visit per revision. Approval is blocked until a passed visit is recorded for this revision: the button is disabled with an explanation, and a database trigger on skill confirmation enforces the same rule for the running application (409 `physical_check_required`). The applicant sees the time, place and result (not the notes) in en/hi/mr. |
+| Catalogue | Super admin adds or edits skills (name, safe demonstration, offered or retired) and Pune localities (name, centre inside the Pune area, served or retired), and switches the physical-check rule per trade. Nothing is deleted: retired skills and areas disappear from new choices, while existing claims, bookings and profiles keep working. Every change needs a reason and is in the catalogue history. |
+| Analytics | `GET /staff/analytics` (7, 30 or 90 days, India time), counted from the database only: bookings per day, offer acceptance, completion and cancellation rates, AI requests per day and the correction rate, verification turnaround (median and 90th percentile from submission to the first approve or reject), physical checks, fraud signals by rule, and money by payment method with payouts. Finance sees bookings and money; only the super admin sees AI, verification and fraud. The page states how many bookings come from demo, test or synthetic-scenario accounts (in the dev database 244 of 245 in the last 30 days), shows "—" for an empty rate and an empty state when nothing happened, and has a table view for each chart. |
+| Audit log | One read-only view (`marketplace.audit_log`, migration 022) over account events and suspensions, verification decisions, physical visits, catalogue and settings changes, fraud actions, payouts, dispute resolutions and dispute-chat reads, with who, when and why. Super admin only. Filters by area, person, text and date range; sign-ins only when asked for. |
+| Staff console on phones | The staff menu is now its own row under the top bar, scrolling sideways at 390 px instead of disappearing (the gap noted in Phase G). |
+| Dev database | Migration 022 applied; 307 bookings and 122 accounts kept. |
+| Open | Appeals go through the ordinary support route; there is no separate appeal form. Staff accounts themselves are still provisioned by script, not from the console. Seeded demo approvals have no real turnaround (0 h), and the analytics page says the data is synthetic. |
+
+Next phase: I (tests, security hardening, performance, PWA, AI-outage test, real upload path, translated booking history).
+
 ## 18 December 2026: Phase G, payments, receipts and payouts (feat/phase-g-payments)
 
 | Area | State |
@@ -13,7 +30,7 @@
 | Dev database | Migration 021 applied; 299 bookings and 121 accounts kept. |
 | Open | The live test-mode check with the team's own Razorpay **test** keys has not been run: no keys are in `.env` yet. A webhook cannot reach 127.0.0.1 without a tunnel (an external service, needs approval); checkout verification alone closes the booking. The strict CSP must allow `checkout.razorpay.com` and its frames (Phase I). Refunds are recorded as a booking event for support, not automated. The staff console has no menu at 390 px (it existed before this phase; Phase H/I). |
 
-Next phase: H (staff management, physical verification, catalogue and localities, analytics, audit-log viewer, role enforcement).
+Phase H followed (staff roles, people, physical verification, catalogue, analytics and audit).
 
 ## 16 December 2026: Phase F, voice input, booking chat and help assistant (feat/phase-f-voice-chat)
 
