@@ -6,10 +6,13 @@ import { Catalogue } from './Catalogue.tsx';
 import { Support } from './Support.tsx';
 import { Fraud } from './Fraud.tsx';
 import { Payouts } from './Payouts.tsx';
+import { People } from './People.tsx';
+import { Analytics } from './Analytics.tsx';
+import { Audit } from './Audit.tsx';
 
 const apiOrigin = (import.meta as unknown as { env: Record<string, string | undefined> }).env.VITE_API_ORIGIN ?? 'http://127.0.0.1:4100';
 interface Staff { id: string; role: string; display_name: string }
-type Tab = 'overview' | 'verification' | 'bookings' | 'support' | 'reports' | 'fraud' | 'payouts' | 'professionals' | 'catalogue';
+type Tab = 'overview' | 'verification' | 'bookings' | 'support' | 'reports' | 'fraud' | 'payouts' | 'customers' | 'professionals' | 'analytics' | 'audit' | 'catalogue';
 interface Overview {
   customers: number; professionals: number; awaiting_review: number; approved: number; rejected: number;
   bookings: number; open_bookings: number; disputes: number; ai_requests: number; ai_corrections: number;
@@ -34,25 +37,36 @@ export function App() {
   // A verification case opened from another page (a fraud signal's evidence link).
   const [focusCase, setFocusCase] = useState<string | null>(null);
   const toast = useToast();
+  // What this role may do comes from the API (the same matrix it enforces); the menu only mirrors it.
+  const [perms, setPerms] = useState<Set<string>>(new Set());
   useEffect(() => {
     api<Staff>('/me').then(setStaff).catch(() => setStaff(null)).finally(() => setReady(true));
   }, [api]);
+  useEffect(() => {
+    if (!staff) return;
+    api<{ permissions: string[] }>('/staff/permissions').then((r) => setPerms(new Set(r.permissions))).catch(() => setPerms(new Set()));
+  }, [api, staff]);
+  const may = (p: string) => perms.has(p);
   async function signOut() {
     await api('/logout', { body: {} }).catch(() => undefined);
     setStaff(null);
     toast('Signed out of the staff console.');
   }
-  const nav: [Tab, string, IconName][] = [
-    ['overview', 'Overview', 'LayoutDashboard'],
-    ['verification', 'Verification', 'ShieldCheck'],
-    ['bookings', 'Bookings', 'CalendarDays'],
-    ['support', 'Support', 'LifeBuoy'],
-    ['reports', 'Reports', 'Siren'],
-    ['fraud', 'Fraud signals', 'ShieldAlert'],
-    ['payouts', 'Payouts', 'Wallet'],
-    ['professionals', 'Professionals', 'Users'],
-    ['catalogue', 'Catalogue', 'Receipt'],
+  const nav: [Tab, string, IconName, string[]][] = [
+    ['overview', 'Overview', 'LayoutDashboard', ['overview.read']],
+    ['verification', 'Verification', 'ShieldCheck', ['verification.review']],
+    ['bookings', 'Bookings', 'CalendarDays', ['bookings.read']],
+    ['support', 'Support', 'LifeBuoy', ['tickets.manage']],
+    ['reports', 'Reports', 'Siren', ['reports.manage']],
+    ['fraud', 'Fraud signals', 'ShieldAlert', ['fraud.read']],
+    ['customers', 'Customers', 'UserRound', ['customers.read']],
+    ['professionals', 'Professionals', 'Users', ['professionals.read']],
+    ['payouts', 'Payouts', 'Wallet', ['payouts.manage']],
+    ['analytics', 'Analytics', 'BarChart3', ['analytics.money', 'analytics.operations']],
+    ['catalogue', 'Catalogue', 'Receipt', ['catalogue.manage']],
+    ['audit', 'Audit log', 'ClipboardList', ['audit.read']],
   ];
+  const visible = nav.filter(([, , , needs]) => needs.some(may));
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -61,15 +75,6 @@ export function App() {
             <img src="/brand/skillsetu-mark.png" alt="" className="brand-logo" width={75} height={40} />
             <span className="brand-text">skill<span className="brand-accent">setu</span><small>Staff console · not linked from the public site</small></span>
           </span>
-          {staff && (
-            <nav className="nav-links" aria-label="Staff menu">
-              {nav.map(([id, label, icon]) => (
-                <button key={id} className={tab === id ? 'nav-link active' : 'nav-link'} onClick={() => { setFocusCase(null); setTab(id); }} aria-current={tab === id ? 'page' : undefined}>
-                  <Icon name={icon} size={17} />{label}
-                </button>
-              ))}
-            </nav>
-          )}
           <div className="nav-actions">
             {staff && (
               <div className="user-menu">
@@ -80,6 +85,15 @@ export function App() {
             )}
           </div>
         </div>
+        {staff && (
+          <nav className="staff-nav" aria-label="Staff menu">
+            {visible.map(([id, label, icon]) => (
+              <button key={id} className={tab === id ? 'nav-link active' : 'nav-link'} onClick={() => { setFocusCase(null); setTab(id); }} aria-current={tab === id ? 'page' : undefined}>
+                <Icon name={icon} size={17} />{label}
+              </button>
+            ))}
+          </nav>
+        )}
       </header>
       <main id="main">
         {!online ? (
@@ -88,8 +102,10 @@ export function App() {
           <div className="dashboard-page"><Skeleton /></div>
         ) : !staff ? (
           <Login api={api} onSignedIn={setStaff} />
+        ) : !visible.some(([id]) => id === tab) ? (
+          <div className="dashboard-page"><EmptyState icon="Lock" title="Not part of your role">Your staff role ({staff.role.replace('_', ' ')}) cannot open this page. Choose another page from the menu.</EmptyState></div>
         ) : tab === 'overview' ? (
-          <OverviewPage api={api} go={setTab} />
+          <OverviewPage api={api} go={setTab} may={may} />
         ) : tab === 'verification' ? (
           <Verification key={focusCase ?? 'queue'} api={api} role={staff.role} initial={focusCase} />
         ) : tab === 'bookings' ? (
@@ -102,10 +118,16 @@ export function App() {
           <Fraud api={api} role={staff.role} onOpenCase={(owner) => { setFocusCase(owner); setTab('verification'); }} />
         ) : tab === 'payouts' ? (
           <Payouts api={api} role={staff.role} />
-        ) : tab === 'catalogue' ? (
-          <Catalogue api={api} role={staff.role} />
+        ) : tab === 'customers' ? (
+          <People key="customers" api={api} kind="customer" canSuspend={may('accounts.suspend')} />
+        ) : tab === 'professionals' ? (
+          <People key="professionals" api={api} kind="professional" canSuspend={may('accounts.suspend')} />
+        ) : tab === 'analytics' ? (
+          <Analytics api={api} />
+        ) : tab === 'audit' ? (
+          <Audit api={api} />
         ) : (
-          <Professionals api={api} />
+          <Catalogue api={api} role={staff.role} />
         )}
       </main>
     </div>
@@ -152,7 +174,7 @@ function Login({ api, onSignedIn }: { api: Api; onSignedIn: (s: Staff) => void }
   );
 }
 
-function OverviewPage({ api, go }: { api: Api; go: (t: Tab) => void }) {
+function OverviewPage({ api, go, may }: { api: Api; go: (t: Tab) => void; may: (p: string) => boolean }) {
   const [o, setO] = useState<Overview | null>(null);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -185,10 +207,11 @@ function OverviewPage({ api, go }: { api: Api; go: (t: Tab) => void }) {
             <StatCard icon="Activity" label="Correction rate" value={o.ai_requests ? Math.round((o.ai_corrections / o.ai_requests) * 100) + '%' : '—'} note="Signal for AI-03 quality" />
           </div>
           <div className="row-actions">
-            <button className="btn btn-primary" onClick={() => go('verification')}><Icon name="ShieldCheck" size={16} /> Open verification queue</button>
-            <button className="btn btn-outline" onClick={() => go('bookings')}><Icon name="CalendarDays" size={16} /> Monitor bookings</button>
-            <button className="btn btn-outline" onClick={() => go('reports')}><Icon name="Siren" size={16} /> Problem reports</button>
-            <button className="btn btn-outline" onClick={() => go('fraud')}><Icon name="ShieldAlert" size={16} /> Fraud signals ({o.open_signals} open)</button>
+            {may('verification.review') && <button className="btn btn-primary" onClick={() => go('verification')}><Icon name="ShieldCheck" size={16} /> Open verification queue</button>}
+            {may('bookings.read') && <button className="btn btn-outline" onClick={() => go('bookings')}><Icon name="CalendarDays" size={16} /> Monitor bookings</button>}
+            {may('reports.manage') && <button className="btn btn-outline" onClick={() => go('reports')}><Icon name="Siren" size={16} /> Problem reports</button>}
+            {may('fraud.read') && <button className="btn btn-outline" onClick={() => go('fraud')}><Icon name="ShieldAlert" size={16} /> Fraud signals ({o.open_signals} open)</button>}
+            {may('payouts.manage') && <button className="btn btn-outline" onClick={() => go('payouts')}><Icon name="Wallet" size={16} /> Payouts</button>}
           </div>
         </>
       )}
@@ -378,30 +401,3 @@ function Reports({ api, role }: { api: Api; role: string }) {
   );
 }
 
-interface ProRow { id: string; display_name: string; status: string; skills: string[] | null; locality: string | null; available: boolean | null; trust: { value: number; label: string; isNew: boolean } }
-function Professionals({ api }: { api: Api }) {
-  const [rows, setRows] = useState<ProRow[] | null>(null);
-  const [error, setError] = useState('');
-  useEffect(() => {
-    api<{ professionals: ProRow[] }>('/market/staff/professionals').then((r) => setRows(r.professionals)).catch((e) => setError(errorText(e)));
-  }, [api]);
-  return (
-    <div className="dashboard-page">
-      <div className="dashboard-heading"><div><span className="section-kicker">DIRECTORY</span><h1>Professionals</h1><p>Confirmed skills come only from recorded reviewer decisions.</p></div></div>
-      {error && <div className="form-error" role="alert">{error}</div>}
-      <div className="table-panel">
-        <div className="panel-heading"><h2>Professional directory</h2><span className="muted">{rows?.length ?? 0} profiles</span></div>
-        {!rows && !error && <Skeleton />}
-        {rows?.map((w, i) => (
-          <div className="admin-row" key={w.id}>
-            <div className={`worker-avatar small-avatar ${['mint', 'blue', 'peach', 'lavender', 'sand', 'rose'][i % 6]}`}>{w.display_name.split(' ').map((x) => x[0]).join('').slice(0, 2)}</div>
-            <div className="admin-row-main"><strong>{w.display_name}</strong><small>{w.skills?.join(' · ') || 'No confirmed skills'} · {w.locality ?? 'No service area yet'}</small></div>
-            {w.trust.isNew ? <span className="new-badge">New</span> : <span className="rating"><Icon name="Star" size={14} fill="currentColor" />{w.trust.value.toFixed(1)}</span>}
-            <span className={`availability ${w.available ? 'online' : 'offline'}`}><i />{w.available ? 'Available' : 'Offline'}</span>
-            <StatusBadge status={w.status} />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}

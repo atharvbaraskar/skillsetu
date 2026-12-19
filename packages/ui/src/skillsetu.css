@@ -561,3 +561,25 @@ a.btn{text-decoration:none}
 .assistant-links .btn{min-height:44px}
 .booking-actions .chat-button{min-height:44px}
 @media(max-width:760px){.find-form.has-mic{grid-template-columns:auto 1fr}.find-form.has-mic textarea{grid-column:1/-1}.chat-msg{max-width:92%}.help-assistant{padding:16px}}
+/* Phase H: staff console menu row, people search, horizontal bars, audit filters */
+.staff-nav{display:flex;gap:2px;overflow-x:auto;padding:4px 24px 6px;border-top:1px solid #e3e8e2;background:#fff;scrollbar-width:thin}
+.staff-nav .nav-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 11px;border:0;background:none;border-radius:10px;font-size:13px;font-weight:600;color:#3d4d47;white-space:nowrap}
+.staff-nav .nav-link.active{background:#e6f4f1;color:#0b5e57}
+.staff-nav .nav-link:hover{background:#f1f5f2}
+.people-search{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.people-search input[type=search]{flex:1 1 260px;min-height:44px;padding:0 12px;border:1px solid #cfd8d1;border-radius:10px}
+.people-search .filter-pills{margin:0}
+.synthetic-chip{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;background:#fff4dc;color:#7a5200;font-size:11px;font-weight:700;vertical-align:middle}
+.person-detail h3{margin:18px 0 6px;font-size:15px}
+.radio-row{display:flex;gap:9px;align-items:flex-start;min-height:44px;padding:6px 0;font-size:13px}
+.radio-row input{width:18px;height:18px;accent-color:var(--teal);margin-top:2px}
+.hbar-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.hbar-list li{display:grid;grid-template-columns:minmax(150px,220px) 1fr auto;gap:10px;align-items:center;font-size:13px}
+.hbar-track{height:10px;background:#eef1ec;border-radius:999px;overflow:hidden}
+.hbar-fill{display:block;height:100%;background:#0d9488;border-radius:999px}
+.hbar-value{font-weight:700;min-width:70px;text-align:right}
+.audit-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+.audit-filters .field input,.audit-filters .field select{min-height:44px}
+.audit-table td{vertical-align:top;font-size:12.5px}
+.locality-admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:16px}
+@media(max-width:760px){.staff-nav{padding:4px 12px 6px}.hbar-list li{grid-template-columns:1fr auto}.hbar-track{grid-column:1/-1;order:3}}

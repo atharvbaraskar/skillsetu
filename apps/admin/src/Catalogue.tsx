@@ -4,15 +4,17 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { EmptyState, ErrorState, Icon, Modal, Skeleton, useToast } from '@skillsetu/ui/kit';
 import { errorText, rupees, dateTime, type Api } from '@skillsetu/ui/api';
+import { LocalitiesSection, LocalityForm, PhysicalForm, SkillForm, SkillsSection, type Locality, type Skill } from './CatalogueMore.tsx';
 
 interface Service {
   slug: string; trade: string; name: { en: string; hi: string; mr: string }; priceKind: 'fixed' | 'from';
   labourPaise: number; minLabourPaise: number; typicalMinutes: number; active: boolean; sort: number;
 }
-interface Trade { trade: string; visitMinPaise: number; visitMaxPaise: number; services: Service[] }
+interface Trade { trade: string; visitMinPaise: number; visitMaxPaise: number; physicalCheck: boolean; services: Service[] }
 interface Setting { key: string; value: number; unit: string }
 interface Audit { id: string; entity: string; entity_key: string; reason: string; changed_at: string; changed_by: string }
 
+const auditEntity = new Map([['trade_fee', 'Visit band'], ['service', 'Price card'], ['skill', 'Skill'], ['locality', 'Locality'], ['physical_check', 'Physical check']]);
 const toRupees = (paise: number) => String(Math.round(paise) / 100);
 const toPaise = (rupeesText: string) => Math.round(Number(rupeesText) * 100);
 const settingLabel = new Map([
@@ -41,16 +43,21 @@ export function Catalogue({ api, role }: { api: Api; role: string }) {
   const [editing, setEditing] = useState<{ trade: string; service?: Service } | null>(null);
   const [band, setBand] = useState<Trade | null>(null);
   const [setting, setSetting] = useState<Setting | null>(null);
+  const [skills, setSkills] = useState<Skill[]>([]);
+  const [localities, setLocalities] = useState<Locality[]>([]);
+  const [physical, setPhysical] = useState<Trade | null>(null);
+  const [skill, setSkill] = useState<Skill | 'new' | null>(null);
+  const [locality, setLocality] = useState<Locality | 'new' | null>(null);
   const allowed = role === 'super_admin';
   const load = useCallback(() => {
     setError('');
     return Promise.all([
-      api<{ trades: Trade[] }>('/market/staff/catalogue'),
+      api<{ trades: Trade[]; skills: Skill[]; localities: Locality[] }>('/market/staff/catalogue'),
       api<{ settings: Setting[] }>('/market/settings'),
       api<{ audit: Audit[] }>('/market/staff/catalogue/audit'),
       api<{ trades: { slug: string; name: string }[] }>('/market/catalog'),
     ])
-      .then(([c, s, a, n]) => { setTrades(c.trades); setSettings(s.settings); setAudit(a.audit); setNames(new Map(n.trades.map((x) => [x.slug, x.name]))); })
+      .then(([c, s, a, n]) => { setTrades(c.trades); setSkills(c.skills); setLocalities(c.localities); setSettings(s.settings); setAudit(a.audit); setNames(new Map(n.trades.map((x) => [x.slug, x.name]))); })
       .catch((e) => setError(errorText(e)));
   }, [api]);
   useEffect(() => {
@@ -58,12 +65,12 @@ export function Catalogue({ api, role }: { api: Api; role: string }) {
   }, [allowed, load]);
   const saved = (message: string) => {
     toast(message);
-    setEditing(null); setBand(null); setSetting(null);
+    setEditing(null); setBand(null); setSetting(null); setPhysical(null); setSkill(null); setLocality(null);
     void load();
   };
   return (
     <div className="dashboard-page">
-      <div className="dashboard-heading"><div><span className="section-kicker">CATALOGUE AND RULES</span><h1>Services, prices and rules</h1><p>Visit-charge bands, price cards and the numbers behind booking rules. Prices are indicative pilot prices, shown to customers as such. Every change needs a reason and is recorded.</p></div></div>
+      <div className="dashboard-heading"><div><span className="section-kicker">CATALOGUE AND RULES</span><h1>Services, prices and rules</h1><p>Visit-charge bands, price cards, physical checks, skills, Pune localities and the numbers behind booking rules. Prices are indicative pilot prices, shown to customers as such. Every change needs a reason and is recorded.</p></div></div>
       {!allowed ? (
         <EmptyState icon="Lock" title="Super admin role required">Only a super admin can change prices and rules.</EmptyState>
       ) : error ? (
@@ -79,6 +86,7 @@ export function Catalogue({ api, role }: { api: Api; role: string }) {
                 <div className="row-actions">
                   <span className="muted">Visit charge {rupees(t.visitMinPaise)}–{rupees(t.visitMaxPaise)}</span>
                   <button className="btn btn-outline btn-small" onClick={() => setBand(t)}>Edit band</button>
+                  <button className="btn btn-outline btn-small" onClick={() => setPhysical(t)} aria-label={`Physical check for ${names.get(t.trade) ?? t.trade}: ${t.physicalCheck ? 'required' : 'not required'}`}><Icon name="MapPin" size={14} /> Physical check: {t.physicalCheck ? 'required' : 'off'}</button>
                   <button className="btn btn-primary btn-small" onClick={() => setEditing({ trade: t.trade })}><Icon name="Plus" size={14} /> Add job</button>
                 </div>
               </div>
@@ -94,6 +102,8 @@ export function Catalogue({ api, role }: { api: Api; role: string }) {
               ))}
             </section>
           ))}
+          <SkillsSection skills={skills} names={names} onEdit={setSkill} onAdd={() => setSkill('new')} />
+          <LocalitiesSection localities={localities} onEdit={setLocality} onAdd={() => setLocality('new')} />
           <section className="table-panel u-mt-24" aria-labelledby="rules-heading">
             <div className="panel-heading"><h2 id="rules-heading">Rule settings</h2></div>
             {settings.map((s) => (
@@ -109,7 +119,7 @@ export function Catalogue({ api, role }: { api: Api; role: string }) {
             {audit.length === 0 && <p className="muted">No changes yet.</p>}
             {audit.map((a) => (
               <div className="admin-row" key={a.id}>
-                <div className="admin-row-main"><strong>{a.entity === 'trade_fee' ? 'Visit band' : 'Price card'} · {a.entity_key}</strong><small>{dateTime(a.changed_at)} · {a.changed_by} · “{a.reason}”</small></div>
+                <div className="admin-row-main"><strong>{auditEntity.get(a.entity) ?? a.entity} · {a.entity_key}</strong><small>{dateTime(a.changed_at)} · {a.changed_by} · “{a.reason}”</small></div>
               </div>
             ))}
           </section>
@@ -118,6 +128,9 @@ export function Catalogue({ api, role }: { api: Api; role: string }) {
       {editing && <ServiceForm api={api} trade={editing.trade} service={editing.service} onClose={() => setEditing(null)} onSaved={saved} />}
       {band && <BandForm api={api} trade={band} onClose={() => setBand(null)} onSaved={saved} />}
       {setting && <SettingForm api={api} setting={setting} onClose={() => setSetting(null)} onSaved={saved} />}
+      {physical && <PhysicalForm api={api} trade={physical.trade} name={names.get(physical.trade) ?? physical.trade} required={physical.physicalCheck} onClose={() => setPhysical(null)} onSaved={saved} />}
+      {skill && <SkillForm api={api} skill={skill === 'new' ? undefined : skill} trades={[...names].map(([slug, name]) => ({ slug, name }))} onClose={() => setSkill(null)} onSaved={saved} />}
+      {locality && <LocalityForm api={api} locality={locality === 'new' ? undefined : locality} onClose={() => setLocality(null)} onSaved={saved} />}
     </div>
   );
 }

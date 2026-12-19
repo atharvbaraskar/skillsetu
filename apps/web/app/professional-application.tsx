@@ -36,6 +36,7 @@ type Data = {
   };
   skills: Skill[];
   evidence: Evidence[];
+  visits?: { scheduledFor: string; place: string; status: 'Scheduled' | 'Completed' | 'Cancelled'; outcome: 'Passed' | 'Failed' | null }[];
 };
 const toggle = (list: string[], v: string) =>
   list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
@@ -319,6 +320,20 @@ export function Application({
         <strong>{application.status}</strong>
       </p>
       {application.reason && <p>{application.reason}</p>}
+      {(data.visits ?? []).map((v, i) => {
+        const when = new Date(v.scheduledFor).toLocaleString(locale + '-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' });
+        return (
+          <p key={i} className="fine-print">
+            {v.status === 'Scheduled'
+              ? t(`Physical verification visit: ${when}, ${v.place}. A SkillSetu verifier will watch you show the work safely.`, `भौतिक सत्यापन विज़िट: ${when}, ${v.place}। SkillSetu सत्यापनकर्ता आपको काम सुरक्षित रूप से करते हुए देखेंगे।`, `प्रत्यक्ष पडताळणी भेट: ${when}, ${v.place}. SkillSetu पडताळणीकर्ता तुम्हाला काम सुरक्षितपणे करताना पाहतील.`)
+              : v.status === 'Cancelled'
+                ? t(`The visit on ${when} was cancelled. A new time will be arranged.`, `${when} की विज़िट रद्द हुई। नया समय तय किया जाएगा।`, `${when} ची भेट रद्द झाली. नवीन वेळ ठरवली जाईल.`)
+                : v.outcome === 'Passed'
+                  ? t(`Physical verification on ${when}: passed.`, `${when} का भौतिक सत्यापन: सफल।`, `${when} ची प्रत्यक्ष पडताळणी: यशस्वी.`)
+                  : t(`Physical verification on ${when}: not passed. The verifier will explain the next step.`, `${when} का भौतिक सत्यापन: सफल नहीं। सत्यापनकर्ता अगला कदम बताएँगे।`, `${when} ची प्रत्यक्ष पडताळणी: यशस्वी नाही. पडताळणीकर्ता पुढची पायरी सांगतील.`)}
+          </p>
+        );
+      })}
       {!editing ? (
         <p>
           {t(
