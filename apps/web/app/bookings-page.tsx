@@ -12,6 +12,7 @@ import { LiveMap } from './live-tracking';
 import { ChatButton, hasChat, useChatUnread } from './booking-chat';
 import { PolicyNotices, ReviewModal, ReworkModal } from './booking-policy';
 import { PayOnlineButton, ReceiptButton, usePaymentConfig } from './payments';
+import { eventText } from './booking-events';
 
 const filters = ['All', 'Requested', 'Accepted', 'InProgress', 'Completed', 'Closed', 'Cancelled'];
 
@@ -138,7 +139,7 @@ export function CustomerBookings() {
                       {b.status === 'Completed' && <button className="btn btn-quiet btn-small" onClick={() => setDispute(b)}><Icon name="ShieldAlert" size={14} /> {t('Raise a dispute', 'विवाद दर्ज करें', 'तक्रार नोंदवा')}</button>}
                     </div>
                   )}
-                  {b.events.length > 0 && <p className="fine-print">{t('History', 'इतिहास', 'इतिहास')}: {b.events.map((e) => e.event).join(' → ')}</p>}
+                  {b.events.length > 0 && <p className="fine-print">{t('History', 'इतिहास', 'इतिहास')}: {b.events.map((e) => eventText(e.event, t)).join(' → ')}</p>}
                 </div>
               )}
               {b.review && <p className="fine-print"><Icon name="Star" size={12} fill="currentColor" /> {t('You rated', 'आपकी रेटिंग', 'तुमचे रेटिंग')} {b.review.rating}/5 {b.review.comment && `— “${b.review.comment}”`}</p>}
