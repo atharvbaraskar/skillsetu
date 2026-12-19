@@ -1,4 +1,6 @@
 import {verification} from './verification.ts';
+import { staffOps } from './staff-ops.ts';
+import { matrix, permissionsOf, STAFF_ROLES } from './permissions.ts';
 import { onboarding, OnboardingError } from './onboarding.ts';
 import type { EvidenceStore } from './evidence.ts';
 import express from 'express';
@@ -37,7 +39,7 @@ const code = z.string().regex(/^\d{6}$/);
 const publicRole = z.enum(['customer', 'professional']);
 const purpose = z.enum(['email', 'phone', 'reset']);
 const name = z.string().trim().min(1).max(100);
-const staffRoles = ['super_admin', 'verifier', 'finance', 'support'];
+const staffRoles: string[] = [...STAFF_ROLES];
 export interface IdentityConfig {
   /** Clock for marketplace time rules; tests pass a fake one. Defaults to Date.now. */
   clock?: () => number;
@@ -183,6 +185,7 @@ export async function identity(config: IdentityConfig) {
   router.use('/market', payments({ pool, actor, provider: config.payments }));
   router.use('/market', receipts({ pool, actor }));
   router.use('/market', payouts({ pool, actor }));
+  router.use('/market', staffOps({ pool, actor, clock: config.clock }));
   if (config.brain)
     router.use('/market', marketplace({ pool, key, brain: config.brain, actor, peekMailbox: config.peekMailbox, emailProvider: config.emailProvider ?? 'local-mailbox', clock: config.clock, onlinePayments: !!config.payments }));
   router.post('/register', async (req, res) => {
@@ -354,6 +357,9 @@ export async function identity(config: IdentityConfig) {
         d.email,
       ]);
       const valid = await verifyPassword(d.password, a?.password_hash ?? dummy);
+      // A suspended customer or professional who knows their password is told so, with how to
+      // appeal; anyone else gets the same answer as a wrong password.
+      if (a && valid && !a.enabled && !staff(req) && !staffRoles.includes(a.role)) return 'suspended' as const;
       if (
         !a ||
         !valid ||
@@ -379,6 +385,7 @@ export async function identity(config: IdentityConfig) {
       );
       return true;
     });
+    if (ok === 'suspended') throw new HttpError(403, 'account_suspended');
     if (!ok) deny();
     res
       .cookie(cookie(req), token, {
@@ -406,16 +413,7 @@ export async function identity(config: IdentityConfig) {
   router.get('/staff/permissions', async (req, res) => {
     const a = await actor(req);
     if (!staffRoles.includes(a.role)) throw new HttpError(403, 'role_denied');
-    const permissions = {
-      verifier: ['verification'],
-      finance: ['finance'],
-      support: ['support'],
-      super_admin: ['verification', 'finance', 'support', 'staff'],
-    };
-    res.json({
-      role: a.role,
-      permissions: permissions[a.role as keyof typeof permissions],
-    });
+    res.json({ role: a.role, permissions: permissionsOf(a.role), matrix: matrix() });
   });
   router.use(
     (

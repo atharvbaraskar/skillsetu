@@ -9,6 +9,7 @@ import express from 'express';
 import type { Request } from 'express';
 import type pg from 'pg';
 import { z } from 'zod';
+import { rolesWith } from './permissions.ts';
 import { transaction } from './database.ts';
 import { OnboardingError as ApiError } from './onboarding.ts';
 
@@ -329,7 +330,7 @@ export async function fraudTick(db: Db, at?: Date) {
 }
 
 // ---------- staff console ----------
-const VIEW = ['super_admin', 'support', 'verifier'];
+const VIEW = rolesWith('fraud.read');
 type Action = 'note' | 'investigate' | 'escalate' | 'dismiss' | 'resolve';
 const MOVES = new Map<Action, { from: string[]; to: string | null }>([
   ['note', { from: ['Open', 'Investigating', 'Escalated', 'Dismissed', 'Resolved'], to: null }],
@@ -407,7 +408,7 @@ export function fraud({ pool, actor }: { pool: pg.Pool; actor: (req: Request) =>
       bookings: bookings.rows,
       accounts: accounts.rows,
       actions: actions.rows,
-      canOpenCase: ['super_admin', 'verifier'].includes(a.role),
+      canOpenCase: rolesWith('verification.review').includes(a.role),
       advisory: true,
     });
   });
@@ -436,7 +437,7 @@ export function fraud({ pool, actor }: { pool: pg.Pool; actor: (req: Request) =>
 
   // Runs the rules now (the job also runs on a schedule). super_admin only.
   router.post('/staff/fraud/run', async (req, res) => {
-    await staff(req, ['super_admin']);
+    await staff(req, rolesWith('fraud.run'));
     res.json(await fraudTick(pool));
   });
   return router;

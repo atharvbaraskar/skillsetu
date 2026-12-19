@@ -6,6 +6,7 @@ import express from 'express';
 import type { Request } from 'express';
 import type pg from 'pg';
 import { z } from 'zod';
+import { can, type Permission } from './permissions.ts';
 import { transaction } from './database.ts';
 import { OnboardingError as ApiError } from './onboarding.ts';
 
@@ -41,20 +42,22 @@ export async function visitFeeAllowed(pool: pg.Pool | pg.PoolClient, owner: stri
 
 export function catalogue({ pool, actor }: { pool: pg.Pool; actor: (req: Request) => Promise<Actor> }) {
   const router = express.Router();
-  const admin = async (req: Request) => {
+  const allowed = (permission: Permission) => async (req: Request) => {
     const a = await actor(req);
-    if (a.role !== 'super_admin') fail(403, 'role_denied');
+    if (!can(a.role, permission)) fail(403, 'role_denied');
     return a;
   };
+  const admin = allowed('catalogue.manage');
+  const settingsEditor = allowed('settings.edit');
   async function read(includeInactive: boolean) {
     const [fees, services, settings] = await Promise.all([
-      pool.query('SELECT trade,visit_min_paise,visit_max_paise,updated_at FROM marketplace.trade_fees ORDER BY trade'),
+      pool.query('SELECT trade,visit_min_paise,visit_max_paise,physical_check,updated_at FROM marketplace.trade_fees ORDER BY trade'),
       pool.query<ServiceRow>(`SELECT * FROM marketplace.services ${includeInactive ? '' : 'WHERE active'} ORDER BY trade,sort,name_en`),
       pool.query("SELECT value FROM marketplace.settings WHERE key='platform_fee_paise'"),
     ]);
     return {
       trades: fees.rows.map((f) => ({
-        trade: f.trade, visitMinPaise: f.visit_min_paise, visitMaxPaise: f.visit_max_paise, updatedAt: f.updated_at,
+        trade: f.trade, visitMinPaise: f.visit_min_paise, visitMaxPaise: f.visit_max_paise, physicalCheck: f.physical_check, updatedAt: f.updated_at,
         services: services.rows.filter((s) => s.trade === f.trade).map(service),
       })),
       platformFeePaise: settings.rows[0]?.value ?? 0,
@@ -76,7 +79,107 @@ export function catalogue({ pool, actor }: { pool: pg.Pool; actor: (req: Request
   // ---------- staff (super_admin) ----------
   router.get('/staff/catalogue', async (req, res) => {
     await admin(req);
-    res.json(await read(true));
+    const [base, skills, localities] = await Promise.all([
+      read(true),
+      pool.query('SELECT slug,trade,service,label,instruction,active FROM onboarding.skills ORDER BY trade,label'),
+      pool.query(
+        `SELECT l.slug,l.name,l.city,l.lat,l.lng,l.active,
+           (SELECT count(*) FROM marketplace.pro_profiles p WHERE p.locality=l.slug)::int AS professionals,
+           (SELECT count(*) FROM marketplace.bookings b WHERE b.locality=l.slug)::int AS bookings
+         FROM marketplace.localities l ORDER BY l.name`),
+    ]);
+    res.json({ ...base, skills: skills.rows, localities: localities.rows });
+  });
+
+  // Physical verification before a skill in this trade can be confirmed (FR-14/15).
+  router.patch('/staff/catalogue/trades/:trade/physical-check', async (req, res) => {
+    const a = await admin(req);
+    const trade = tradeSlug.parse(req.params.trade);
+    const d = z.strictObject({ required: z.boolean(), reason }).parse(req.body);
+    await transaction(pool, async (db) => {
+      const { rows: [old] } = await db.query('SELECT physical_check FROM marketplace.trade_fees WHERE trade=$1 FOR UPDATE', [trade]);
+      if (!old) fail(404, 'unknown_trade');
+      await db.query('UPDATE marketplace.trade_fees SET physical_check=$2 WHERE trade=$1', [trade, d.required]);
+      await db.query(
+        `INSERT INTO marketplace.catalogue_audit(entity,entity_key,old_value,new_value,changed_by,reason) VALUES('physical_check',$1,$2,$3,$4,$5)`,
+        [trade, { required: old.physical_check }, { required: d.required }, a.id, d.reason],
+      );
+    });
+    res.json({ trade, physicalCheck: d.required });
+  });
+
+  // Skills a professional can apply for. Retired, never deleted: claims and approvals keep them.
+  const skillSlug = z.string().regex(/^[a-z0-9-]{3,40}$/).refine((v) => !v.startsWith('-') && !v.endsWith('-') && !v.includes('--'));
+  const skillText = { label: z.string().trim().min(2).max(60), instruction: z.string().trim().min(10).max(300) };
+  router.post('/staff/catalogue/skills', async (req, res) => {
+    const a = await admin(req);
+    const d = z.strictObject({ slug: skillSlug, trade: tradeSlug, service: z.string().trim().min(2).max(60), ...skillText, reason }).parse(req.body);
+    const created = await transaction(pool, async (db) => {
+      const { rows: [t] } = await db.query('SELECT 1 FROM identity_v3.service_categories WHERE slug=$1', [d.trade]);
+      if (!t) fail(400, 'unknown_trade');
+      const { rows: [k] } = await db.query(
+        'INSERT INTO onboarding.skills(slug,trade,service,label,instruction) VALUES($1,$2,$3,$4,$5) ON CONFLICT (slug) DO NOTHING RETURNING slug,trade,service,label,instruction,active',
+        [d.slug, d.trade, d.service, d.label, d.instruction],
+      );
+      if (!k) fail(409, 'skill_exists');
+      await db.query(`INSERT INTO marketplace.catalogue_audit(entity,entity_key,old_value,new_value,changed_by,reason) VALUES('skill',$1,NULL,$2,$3,$4)`, [d.slug, k, a.id, d.reason]);
+      return k;
+    });
+    res.status(201).json(created);
+  });
+  router.patch('/staff/catalogue/skills/:slug', async (req, res) => {
+    const a = await admin(req);
+    const slug = skillSlug.parse(req.params.slug);
+    const d = z.strictObject({ ...skillText, active: z.boolean(), reason }).parse(req.body);
+    const updated = await transaction(pool, async (db) => {
+      const { rows: [old] } = await db.query('SELECT slug,trade,service,label,instruction,active FROM onboarding.skills WHERE slug=$1 FOR UPDATE', [slug]);
+      if (!old) fail(404, 'unknown_skill');
+      const { rows: [k] } = await db.query(
+        'UPDATE onboarding.skills SET label=$2,instruction=$3,active=$4 WHERE slug=$1 RETURNING slug,trade,service,label,instruction,active',
+        [slug, d.label, d.instruction, d.active],
+      );
+      await db.query(`INSERT INTO marketplace.catalogue_audit(entity,entity_key,old_value,new_value,changed_by,reason) VALUES('skill',$1,$2,$3,$4,$5)`, [slug, old, k, a.id, d.reason]);
+      return k;
+    });
+    res.json(updated);
+  });
+
+  // Pune localities. Centres must fall inside the Pune metropolitan area; retired areas keep their history.
+  const localitySlug = z.string().regex(/^[a-z][a-z-]{1,39}$/);
+  const place = {
+    name: z.string().trim().min(2).max(60),
+    lat: z.number().min(18.3).max(18.85),
+    lng: z.number().min(73.6).max(74.15),
+  };
+  router.post('/staff/catalogue/localities', async (req, res) => {
+    const a = await admin(req);
+    const d = z.strictObject({ slug: localitySlug, ...place, reason }).parse(req.body);
+    const created = await transaction(pool, async (db) => {
+      const { rows: [l] } = await db.query(
+        'INSERT INTO marketplace.localities(slug,name,lat,lng) VALUES($1,$2,$3,$4) ON CONFLICT (slug) DO NOTHING RETURNING slug,name,city,lat,lng,active',
+        [d.slug, d.name, d.lat, d.lng],
+      );
+      if (!l) fail(409, 'locality_exists');
+      await db.query(`INSERT INTO marketplace.catalogue_audit(entity,entity_key,old_value,new_value,changed_by,reason) VALUES('locality',$1,NULL,$2,$3,$4)`, [d.slug, l, a.id, d.reason]);
+      return l;
+    });
+    res.status(201).json(created);
+  });
+  router.patch('/staff/catalogue/localities/:slug', async (req, res) => {
+    const a = await admin(req);
+    const slug = localitySlug.parse(req.params.slug);
+    const d = z.strictObject({ ...place, active: z.boolean(), reason }).parse(req.body);
+    const updated = await transaction(pool, async (db) => {
+      const { rows: [old] } = await db.query('SELECT slug,name,city,lat,lng,active FROM marketplace.localities WHERE slug=$1 FOR UPDATE', [slug]);
+      if (!old) fail(404, 'unknown_locality');
+      const { rows: [l] } = await db.query(
+        'UPDATE marketplace.localities SET name=$2,lat=$3,lng=$4,active=$5 WHERE slug=$1 RETURNING slug,name,city,lat,lng,active',
+        [slug, d.name, d.lat, d.lng, d.active],
+      );
+      await db.query(`INSERT INTO marketplace.catalogue_audit(entity,entity_key,old_value,new_value,changed_by,reason) VALUES('locality',$1,$2,$3,$4,$5)`, [slug, old, l, a.id, d.reason]);
+      return l;
+    });
+    res.json(updated);
   });
   router.get('/staff/catalogue/audit', async (req, res) => {
     await admin(req);
@@ -164,7 +267,7 @@ export function catalogue({ pool, actor }: { pool: pg.Pool; actor: (req: Request
     res.json(updated);
   });
   router.patch('/staff/settings/:key', async (req, res) => {
-    const a = await admin(req);
+    const a = await settingsEditor(req);
     const key = z.string().regex(/^[a-z][a-z0-9_]{2,60}$/).parse(req.params.key);
     const d = z.strictObject({ value: z.number().int().min(0).max(100000000), reason }).parse(req.body);
     const out = await transaction(pool, async (db) => {

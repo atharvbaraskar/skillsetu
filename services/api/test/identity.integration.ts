@@ -7,6 +7,7 @@ import { TOTP, Secret } from 'otpauth';
 import pg from 'pg';
 import { createApp } from '../src/app.ts';
 import { identity } from '../src/identity.ts';
+import { matrix, permissionsOf } from '../src/permissions.ts';
 
 test('isolated PostGIS identity lifecycle, authorization and reversible migration', async () => {
   assert.equal(process.env.PGDATABASE, 'skillsetu_phase3_test');
@@ -203,7 +204,7 @@ test('isolated PostGIS identity lifecycle, authorization and reversible migratio
         await (
           await req('/staff/permissions', undefined, staffOrigin, staffCookie)
         ).json(),
-        { role: 'finance', permissions: ['finance'] },
+        { role: 'finance', permissions: permissionsOf('finance'), matrix: matrix() },
       );
       assert.equal(
         (await req('/login', { ...creds, totp }, staffOrigin)).status,
