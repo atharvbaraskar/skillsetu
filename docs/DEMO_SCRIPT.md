@@ -176,3 +176,13 @@ API, web and admin running as in section 1b. Sign in to the staff console as the
 5. **Analytics.** Open **Analytics**: the notice says almost all bookings come from demo, test or scenario accounts. Point to acceptance, completion, AI correction rate, verification turnaround, fraud by type and **Show as table**.
 6. **Catalogue.** Show the **Skills** and **Pune localities** lists; editing a locality to retired removes it from new choices without touching existing bookings.
 7. **Honesty points.** Nothing is suspended automatically; every decision has a reason and is in the audit log. Analytics counts only real rows and labels synthetic data.
+
+## Phase I walkthrough: security, speed and offline (about 5 minutes)
+
+1. **Headers.** In the browser's developer tools, open any page's response headers: Content-Security-Policy, X-Frame-Options DENY, Permissions-Policy. The staff console's policy allows scripts only from itself.
+2. **Speed.** Show `node scripts/perf.mjs` output (TEST_REPORT): at 10 concurrent connections, matching and the bookings list answer with p97.5 under 115 ms. Explain the rate-limit counter fix in one sentence.
+3. **Install.** In Chrome, use "Install SkillSetu" from the address bar; it opens in its own window with shortcuts to Find and My bookings.
+4. **Offline.** In developer tools set Network to Offline and open My bookings: the SkillSetu offline page in three languages with **Try again**. Nothing personal was stored on the device.
+5. **AI down.** Stop the AI service and describe a problem on Find: "Automatic suggestion is unavailable right now", choose the trade by hand, and matching still works.
+6. **Booking history in Marathi.** Switch a customer's bookings page to मराठी: the history line is translated.
+7. **Uploads.** Show `scripts/upload-check.ts` output: the antivirus test file is caught, files are encrypted at rest, and the screening findings arrive after submission.

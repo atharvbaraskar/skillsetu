@@ -6,8 +6,7 @@
 import {expect, test, type BrowserContext, type Page} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {existsSync} from 'node:fs';
-import {execFileSync} from 'node:child_process';
-import {customer, demoLogin} from './helpers';
+import {customer, demoLogin, staffSignIn} from './helpers';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const STAFF_URL = process.env.E2E_STAFF_URL ?? 'http://127.0.0.1:5174';
@@ -106,17 +105,7 @@ test('staff console: every page', async ({browser}) => {
   const page = await context.newPage();
   const res = await page.goto(STAFF_URL);
   expect(res?.headers()['content-security-policy']).toContain("script-src 'self'");
-  let code = '';
-  for (let i = 0; i < 3 && !code; i++) {
-    const out = execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'scripts/demo-staff-code.ps1'], {encoding: 'utf8'});
-    const m = out.match(/^(\d{6})\s+\(valid for about (\d+)/m);
-    if (m && Number(m[2]) >= 8) code = m[1]!;
-    else await page.waitForTimeout(9000);
-  }
-  await page.getByLabel('Email address').fill('admin.demo@skillsetu.local');
-  await page.getByLabel('Password').fill('DemoAdminPass2026!');
-  await page.getByLabel('Authenticator code').fill(code);
-  await page.getByRole('button', {name: 'Sign in'}).click();
+  await staffSignIn(page);
   const menu = page.getByRole('navigation', {name: 'Staff menu'});
   await expect(menu).toBeVisible();
   const problems: string[] = [];

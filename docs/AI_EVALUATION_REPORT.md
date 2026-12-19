@@ -268,3 +268,11 @@ Payments, receipts and payouts use no AI method. No model, rule set, threshold o
 ## Phase H, 19 December 2026: no AI change
 
 Staff operations use no AI method. The new analytics page reports the AI-03 request volume and correction rate from logged requests (a correction is a customer choosing a different trade from the suggested one); it does not evaluate a model. No model, rule set, threshold or test set changed, and no frozen set was opened.
+
+## Phase I, 19 December 2026: dependency upgrade recheck and outage behaviour
+
+**Pillow 12.0.0 → 13.0.0** (security advisories). AI-01's error-level analysis re-encodes JPEG, so a new Pillow could shift its scores. Before pinning, the AI-01 **tuning** set was re-run (`cd services/ai && python -m app.evaluate_documents --set tune`): precision 0.944, recall 0.850, F1 0.895, accuracy 0.94, identical to the recorded figures. The blind set was not opened. AI unit tests: 58/58.
+
+**AI outage.** `services/api/test/ai-outage.integration.ts` points the real AI clients at a refused port and at a server that never answers (budget 600 ms). Problem interpretation returns the manual trade list within the budget; matching and the help assistant keep working; document and video screening fail fast so their jobs retry later. Nothing is decided without the AI, and nothing waits on it to book. `tests/e2e/ai-outage.spec.ts` checked the Find page with the AI service stopped.
+
+**End-to-end screening on real uploads.** `scripts/upload-check.ts` uploaded a synthetic tuning-set ID card and a demo-set video through the virus scanner and encrypted storage. After submission the API's worker produced advisory findings from AI-01 (`doc-v1`) and AI-02 (`video-v2`) in 33 s. No model, threshold or test set changed.

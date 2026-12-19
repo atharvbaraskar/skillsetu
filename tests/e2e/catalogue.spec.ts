@@ -1,11 +1,10 @@
 import {expect, test} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {existsSync} from 'node:fs';
-import {execFileSync} from 'node:child_process';
+import {staffSignIn} from './helpers';
 
 // Phase Q2: price card on a service page (en/hi/mr, 1366 and 390 px, axe) and the staff
 // catalogue editor. The staff part only opens and cancels forms; it changes no data.
-const STAFF_URL = process.env.E2E_STAFF_URL ?? 'http://127.0.0.1:5174';
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const words = {
   en: {heading: 'Price card', job: 'Tap replacement', visit: 'Visit and inspection charge', fee: 'Platform fee ₹0'},
@@ -35,18 +34,7 @@ test('service page shows the price card in three languages at desktop and phone 
 test('staff catalogue editor lists bands, price cards and rules; forms need a reason', async ({browser}, info) => {
   test.skip(!existsSync('.env'), 'needs the local demo staff seed');
   const staff = await (await browser.newContext({viewport: {width: 1366, height: 900}})).newPage();
-  await staff.goto(STAFF_URL);
-  let code = '';
-  for (let i = 0; i < 3 && !code; i++) {
-    const out = execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'scripts/demo-staff-code.ps1'], {encoding: 'utf8'});
-    const m = out.match(/^(\d{6})\s+\(valid for about (\d+)/m);
-    if (m && Number(m[2]) >= 8) code = m[1]!;
-    else await staff.waitForTimeout(9000);
-  }
-  await staff.getByLabel('Email address').fill('admin.demo@skillsetu.local');
-  await staff.getByLabel('Password').fill('DemoAdminPass2026!');
-  await staff.getByLabel('Authenticator code').fill(code);
-  await staff.getByRole('button', {name: 'Sign in'}).click();
+  await staffSignIn(staff);
   await staff.getByRole('navigation', {name: 'Staff menu'}).getByRole('button', {name: 'Catalogue'}).click();
   await expect(staff.getByRole('heading', {level: 1, name: 'Services, prices and rules'})).toBeVisible();
   const plumber = staff.locator('section', {has: staff.getByRole('heading', {name: 'Plumbing'})});

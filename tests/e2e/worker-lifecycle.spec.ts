@@ -8,11 +8,9 @@ import {expect, test, type APIRequestContext} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {existsSync, readFileSync} from 'node:fs';
 import {createConnection} from 'node:net';
-import {execFileSync} from 'node:child_process';
 import {randomBytes, randomUUID} from 'node:crypto';
-import {API, apiCall, bookScheduled, cancelOpenBookings, customer} from './helpers';
+import {API, apiCall, bookScheduled, cancelOpenBookings, customer, staffSignIn} from './helpers';
 
-const STAFF_URL = process.env.E2E_STAFF_URL ?? 'http://127.0.0.1:5174';
 const AUTH = API + '/api/v1/auth';
 const ORIGIN = {Origin: 'http://127.0.0.1:3000'};
 const reachable = (port: number) => new Promise<boolean>((resolve) => {
@@ -68,18 +66,7 @@ test('a professional applies, is approved by staff, takes a booking and is paid'
 
   // 3. Staff approve it in the console.
   const staff = await (await browser.newContext({viewport: {width: 1366, height: 900}})).newPage();
-  await staff.goto(STAFF_URL);
-  let code = '';
-  for (let i = 0; i < 3 && !code; i++) {
-    const out = execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'scripts/demo-staff-code.ps1'], {encoding: 'utf8'});
-    const m = out.match(/^(\d{6})\s+\(valid for about (\d+)/m);
-    if (m && Number(m[2]) >= 8) code = m[1]!;
-    else await staff.waitForTimeout(9000);
-  }
-  await staff.getByLabel('Email address').fill('admin.demo@skillsetu.local');
-  await staff.getByLabel('Password').fill('DemoAdminPass2026!');
-  await staff.getByLabel('Authenticator code').fill(code);
-  await staff.getByRole('button', {name: 'Sign in'}).click();
+  await staffSignIn(staff);
   await staff.getByRole('navigation', {name: 'Staff menu'}).getByRole('button', {name: 'Verification'}).click();
   await staff.locator('.admin-row', {hasText: name}).getByRole('button', {name: /Review/}).click();
   await expect(staff.getByRole('heading', {name: 'Physical verification'})).toBeVisible();
