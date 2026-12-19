@@ -81,6 +81,21 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: docker run --rm -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.24.2 git /repo --redact --no-banner
+  dependency-review:
+    # New or changed dependencies in a pull request: fail on a known high-severity advisory.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: on-failure
   containers:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -125,11 +140,11 @@ jobs:
         run: docker compose stop
   ci-gate:
     if: always()
-    needs: [changes, node, ai, secrets, containers]
+    needs: [changes, node, ai, secrets, dependency-review, containers]
     runs-on: ubuntu-latest
     steps:
       - name: Require every quality job to succeed
         env:
           JOB_RESULTS: ${{ toJSON(needs) }}
         run: |
-          python -c 'import json,os,sys; results=json.loads(os.environ["JOB_RESULTS"]); print({k:v["result"] for k,v in results.items()}); sys.exit(any(v["result"]!="success" for v in results.values()))'
+          python -c 'import json,os,sys; results=json.loads(os.environ["JOB_RESULTS"]); print({k:v["result"] for k,v in results.items()}); sys.exit(any(v["result"]!="success" and not (k=="dependency-review" and v["result"]=="skipped") for k,v in results.items()))'
