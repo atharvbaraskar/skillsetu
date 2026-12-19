@@ -72,7 +72,7 @@ export function App() {
       <header className="topbar">
         <div className="nav-inner">
           <span className="brand">
-            <img src="/brand/skillsetu-mark.png" alt="" className="brand-logo" width={75} height={40} />
+            <img src="/brand/skillsetu-mark-160.png" alt="" className="brand-logo" width={75} height={40} />
             <span className="brand-text">skill<span className="brand-accent">setu</span><small>Staff console · not linked from the public site</small></span>
           </span>
           <div className="nav-actions">

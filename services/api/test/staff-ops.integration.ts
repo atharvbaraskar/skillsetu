@@ -208,12 +208,16 @@ test('staff operations: people, suspension, physical verification, catalogue, an
 
     // 8. Rollback keeps every row and removes the approval guard; re-applying restores it.
     const kept = (await admin.query('SELECT count(*)::int AS n FROM identity_v3.account_actions')).rows[0].n;
+    const persistence = async () => (await admin.query("SELECT relpersistence FROM pg_class WHERE oid='identity_v3.throttle'::regclass")).rows[0].relpersistence;
+    assert.equal(await persistence(), 'u', 'rate-limit counters skip the write-ahead log (023)');
     migrate('down-extensions');
+    assert.equal(await persistence(), 'p');
     assert.equal((await admin.query("SELECT count(*)::int AS n FROM pg_trigger WHERE tgname='physical_check_guard'")).rows[0].n, 0);
     await assert.rejects(pool.query('SELECT 1 FROM identity_v3.account_actions'));
     assert.equal((await admin.query('SELECT count(*)::int AS n FROM identity_v3.account_actions')).rows[0].n, kept);
     migrate('up');
     assert.equal((await admin.query("SELECT count(*)::int AS n FROM pg_trigger WHERE tgname='physical_check_guard'")).rows[0].n, 1);
+    assert.equal(await persistence(), 'u');
     assert.equal((await admin.query("SELECT physical_check FROM marketplace.trade_fees WHERE trade='electrician'")).rows[0].physical_check, true, 'replay keeps the flags');
   } finally {
     // Leave nothing open for later suites that sweep the shared database.

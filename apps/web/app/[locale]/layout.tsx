@@ -28,7 +28,7 @@ function SiteFooter({locale}: {locale: Locale}) {
     <div className="footer-main">
       <div className="footer-brand">
         {/* Decorative: the wordmark beside it names the brand. */}
-        <img src="/brand/skillsetu-mark.png" alt="" className="footer-brand-logo" width={71} height={38}/>
+        <img src="/brand/skillsetu-mark-160.png" alt="" className="footer-brand-logo" width={71} height={38}/>
         <div><strong>skillsetu</strong><p>{t('Bringing trust to every doorstep.','हर दरवाज़े तक भरोसा।','प्रत्येक दारापर्यंत विश्वास.')}</p></div>
       </div>
       <div className="footer-links">
@@ -39,7 +39,7 @@ function SiteFooter({locale}: {locale: Locale}) {
     </div>
     <div className="footer-bottom">
       <span>© 2026 SkillSetu · {t('Final-year engineering project, PES Modern College of Engineering, Pune','अंतिम वर्ष इंजीनियरिंग परियोजना, पीईएस मॉडर्न कॉलेज ऑफ इंजीनियरिंग, पुणे','अंतिम वर्ष अभियांत्रिकी प्रकल्प, पीईएस मॉडर्न कॉलेज ऑफ इंजिनिअरिंग, पुणे')}</span>
-      <span>{t('Made for local communities','स्थानीय समुदायों के लिए','स्थानिक समुदायांसाठी')} <img src="/brand/skillsetu-mark.png" alt="" className="footer-small-logo" width={30} height={16}/></span>
+      <span>{t('Made for local communities','स्थानीय समुदायों के लिए','स्थानिक समुदायांसाठी')} <img src="/brand/skillsetu-mark-160.png" alt="" className="footer-small-logo" width={30} height={16}/></span>
     </div>
   </footer>;
 }
