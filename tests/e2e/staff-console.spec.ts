@@ -6,26 +6,13 @@
 import {expect, test, type Page} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {existsSync} from 'node:fs';
-import {execFileSync} from 'node:child_process';
-import {apiCall, customer} from './helpers';
+import {apiCall, customer, staffSignIn} from './helpers';
 
-const STAFF_URL = process.env.E2E_STAFF_URL ?? 'http://127.0.0.1:5174';
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const axe = async (page: Page) => (await new AxeBuilder({page}).withTags(TAGS).analyze()).violations.map((v) => v.id + ':' + v.nodes.map((n) => n.html.slice(0, 120)).join(' | '));
 
 async function staffLogin(page: Page) {
-  await page.goto(STAFF_URL);
-  let code = '';
-  for (let i = 0; i < 3 && !code; i++) {
-    const out = execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'scripts/demo-staff-code.ps1'], {encoding: 'utf8'});
-    const m = out.match(/^(\d{6})\s+\(valid for about (\d+)/m);
-    if (m && Number(m[2]) >= 8) code = m[1]!;
-    else await page.waitForTimeout(9000);
-  }
-  await page.getByLabel('Email address').fill('admin.demo@skillsetu.local');
-  await page.getByLabel('Password').fill('DemoAdminPass2026!');
-  await page.getByLabel('Authenticator code').fill(code);
-  await page.getByRole('button', {name: 'Sign in'}).click();
+  await staffSignIn(page);
   await expect(page.getByRole('navigation', {name: 'Staff menu'})).toBeVisible();
 }
 const menu = (page: Page) => page.getByRole('navigation', {name: 'Staff menu'});

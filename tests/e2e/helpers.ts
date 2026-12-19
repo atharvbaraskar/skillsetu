@@ -1,5 +1,6 @@
 import {expect, type Page} from '@playwright/test';
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
 
 /** API origin the web app talks to in the local stack. */
 export const API = process.env.E2E_API_ORIGIN ?? 'http://127.0.0.1:4100';
@@ -154,4 +155,37 @@ export async function cancelOpenBookings(page: Page) {
   const list = await apiCall(page, '/market/bookings');
   for (const b of (list.json?.bookings ?? []) as {id: string; status: string}[])
     if (['Requested', 'Accepted', 'Unassigned'].includes(b.status)) await apiCall(page, `/market/bookings/${b.id}/cancel`, {acceptCharge: true});
+}
+
+/**
+ * Opens the staff console signed in as the demo super admin. The staff session (one hour) is
+ * reused across specs, so a full run neither exceeds the sign-in limit (12 per account in 15
+ * minutes) nor replays an authenticator code, which the API refuses. A new sign-in waits for a
+ * code that has not been used yet. Local demo data only; the state file is git-ignored.
+ */
+export async function staffSignIn(page: Page, staffUrl = process.env.E2E_STAFF_URL ?? 'http://127.0.0.1:5174') {
+  const state = CACHE + '/staff.state.json';
+  const used = CACHE + '/staff.last-code';
+  if (existsSync(state)) {
+    await page.context().addCookies(JSON.parse(readFileSync(state, 'utf8')).cookies);
+    await page.goto(staffUrl);
+    const signedIn = await page.getByRole('navigation', {name: 'Staff menu'}).waitFor({timeout: 6000}).then(() => true, () => false);
+    if (signedIn) return;
+  } else await page.goto(staffUrl);
+  const last = existsSync(used) ? readFileSync(used, 'utf8').trim() : '';
+  let code = '';
+  for (let i = 0; i < 6 && !code; i++) {
+    const out = execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'scripts/demo-staff-code.ps1'], {encoding: 'utf8'});
+    const m = out.match(/^(\d{6})\s+\(valid for about (\d+)/m);
+    if (m && Number(m[2]) >= 8 && m[1] !== last) code = m[1]!;
+    else await page.waitForTimeout(Math.max(2, Number(m?.[2] ?? 9) + 1) * 1000);
+  }
+  await page.getByLabel('Email address').fill('admin.demo@skillsetu.local');
+  await page.getByLabel('Password').fill('DemoAdminPass2026!');
+  await page.getByLabel('Authenticator code').fill(code);
+  await page.getByRole('button', {name: 'Sign in'}).click();
+  await expect(page.getByRole('navigation', {name: 'Staff menu'})).toBeVisible();
+  mkdirSync(CACHE, {recursive: true});
+  writeFileSync(used, code);
+  writeFileSync(state, JSON.stringify({cookies: (await page.context().cookies()).filter((c) => c.name === 'skillsetu_staff')}));
 }

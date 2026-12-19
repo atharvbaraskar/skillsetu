@@ -5,30 +5,17 @@
 // fake clock in services/api/test/tickets.integration.ts.
 // Uses the demo painter Meena Shinde and a throwaway customer; the booking uses the address
 // "E2E test address, not a real home" and is cancelled at the end.
-import {execFileSync} from 'node:child_process';
 import {existsSync} from 'node:fs';
 import {expect, test, type Browser, type Page} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import {apiCall, bookScheduled, cancelOpenBookings, customer} from './helpers';
+import {apiCall, bookScheduled, cancelOpenBookings, customer, staffSignIn} from './helpers';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const axe = async (page: Page) => (await new AxeBuilder({page}).withTags(TAGS).analyze()).violations.map((v) => v.id + ':' + v.nodes.map((n) => n.html.slice(0, 160)).join(' | '));
-const STAFF_URL = process.env.E2E_STAFF_URL ?? 'http://127.0.0.1:5174';
 
 async function staffConsole(browser: Browser) {
   const staff = await (await browser.newContext({viewport: {width: 1366, height: 900}})).newPage();
-  await staff.goto(STAFF_URL);
-  let code = '';
-  for (let i = 0; i < 3 && !code; i++) {
-    const out = execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'scripts/demo-staff-code.ps1'], {encoding: 'utf8'});
-    const m = out.match(/^(\d{6})\s+\(valid for about (\d+)/m);
-    if (m && Number(m[2]) >= 8) code = m[1]!;
-    else await staff.waitForTimeout(9000);
-  }
-  await staff.getByLabel('Email address').fill('admin.demo@skillsetu.local');
-  await staff.getByLabel('Password').fill('DemoAdminPass2026!');
-  await staff.getByLabel('Authenticator code').fill(code);
-  await staff.getByRole('button', {name: 'Sign in'}).click();
+  await staffSignIn(staff);
   await staff.getByRole('navigation', {name: 'Staff menu'}).getByRole('button', {name: 'Support'}).click();
   await expect(staff.getByRole('heading', {level: 1, name: 'Help requests'})).toBeVisible();
   return staff;

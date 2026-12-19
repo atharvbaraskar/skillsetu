@@ -8,10 +8,8 @@
 import {expect, test, type Page} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {existsSync, readFileSync} from 'node:fs';
-import {execFileSync} from 'node:child_process';
-import {apiCall, bookScheduled, cancelOpenBookings, customer, demoLogin} from './helpers';
+import {apiCall, bookScheduled, cancelOpenBookings, customer, demoLogin, staffSignIn} from './helpers';
 
-const STAFF_URL = process.env.E2E_STAFF_URL ?? 'http://127.0.0.1:5174';
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const axe = async (page: Page) => (await new AxeBuilder({page}).withTags(TAGS).analyze()).violations.map((v) => v.id + ':' + v.nodes.map((n) => n.html.slice(0, 160)).join(' | '));
 const PAINTER = {email: 'meena.shinde.demo@skillsetu.local', password: 'DemoWorker123!'};
@@ -90,18 +88,7 @@ test('finance console: payouts page explains no real money moves; 1366 and 390 p
   test.skip(!existsSync('.env'), 'needs the local demo staff seed');
   const context = await browser.newContext({viewport: {width: 1366, height: 900}});
   const staff = await context.newPage();
-  await staff.goto(STAFF_URL);
-  let code = '';
-  for (let i = 0; i < 3 && !code; i++) {
-    const out = execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'scripts/demo-staff-code.ps1'], {encoding: 'utf8'});
-    const m = out.match(/^(\d{6})\s+\(valid for about (\d+)/m);
-    if (m && Number(m[2]) >= 8) code = m[1]!;
-    else await staff.waitForTimeout(9000);
-  }
-  await staff.getByLabel('Email address').fill('admin.demo@skillsetu.local');
-  await staff.getByLabel('Password').fill('DemoAdminPass2026!');
-  await staff.getByLabel('Authenticator code').fill(code);
-  await staff.getByRole('button', {name: 'Sign in'}).click();
+  await staffSignIn(staff);
   await staff.getByRole('navigation', {name: 'Staff menu'}).getByRole('button', {name: 'Payouts'}).click();
   await expect(staff.getByRole('heading', {level: 1, name: 'Payouts'})).toBeVisible();
   await expect(staff.getByText('No real money moves:')).toBeVisible();

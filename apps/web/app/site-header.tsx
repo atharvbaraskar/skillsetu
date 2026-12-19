@@ -48,7 +48,7 @@ export function SiteHeader() {
       <div className="nav-inner">
         <div className="brand-group">
         <Link className="brand" href={href('')}>
-          <img src="/brand/skillsetu-mark.png" alt="" className="brand-logo" width={75} height={40} />
+          <img src="/brand/skillsetu-mark-160.png" alt="" className="brand-logo" width={75} height={40} />
           <span className="brand-text">
             skill<span className="brand-accent">setu</span>
             <small>{t('Trusted help, closer to home', 'भरोसेमंद मदद, घर के पास', 'विश्वासू मदत, घराजवळ')}</small>

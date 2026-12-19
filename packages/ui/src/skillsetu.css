@@ -583,3 +583,7 @@ a.btn{text-decoration:none}
 .audit-table td{vertical-align:top;font-size:12.5px}
 .locality-admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:16px}
 @media(max-width:760px){.staff-nav{padding:4px 12px 6px}.hbar-list li{grid-template-columns:1fr auto}.hbar-track{grid-column:1/-1;order:3}}
+/* Audit log on phones: one card per entry instead of a six-column table */
+@media(max-width:760px){.audit-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.audit-table,.audit-table tbody,.audit-table tr,.audit-table td{display:block;width:100%}.audit-table tr{border-bottom:1px solid #e3e8e2;padding:8px 0}.audit-table td{border:0;padding:2px 0;overflow-wrap:anywhere}.audit-table td::before{content:attr(data-label) ": ";font-weight:700;color:#52655d}}
+@media(max-width:760px){.panel-heading{flex-wrap:wrap;gap:8px}}
+@media(max-width:760px){.audit-table td,.audit-table td:last-child{text-align:left}}

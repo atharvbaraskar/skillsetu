@@ -364,3 +364,35 @@ Commands run from the repository root in Git Bash on the 8 GB laptop.
 **Not run or not passing in this phase:**
 - `video-review.spec.ts` could not sign in during the regression runs: repeated staff sign-ins by the specs reached the login limit (12 per account in 15 minutes), as designed. It is re-run after the window; see the session log.
 - AI unit tests (no AI code changed); the full stack browser suite (only the specs above).
+
+## Phase I: tests, security, performance, PWA and resilience, 19 December 2026 (feat/phase-i-hardening)
+
+Commands run from the repository root in Git Bash on the 8 GB laptop.
+
+| Check | Command | Result |
+|---|---|---|
+| Types | `NODE_OPTIONS=--max-old-space-size=1536 npm run typecheck` | pass |
+| Lint | `npm run lint` | pass, 0 warnings |
+| Unit (JS) | `npm test` | 11/11 root (new `booking-events.test.ts`) + 19/19 API |
+| Unit (AI) | `cd services/ai && .venv/Scripts/python.exe -m unittest discover -s tests` | 58/58 on Pillow 13 |
+| Integration (disposable PostGIS 16, all seventeen) | `node node_modules/tsx/dist/cli.mjs --test --test-concurrency=1 services/api/test/*.integration.ts` | 17/17. New: **member-isolation** 259 checks; **ai-outage** (refused and hanging AI: interpretation falls back within a 600 ms budget, matching and help work, screening fails fast); staff-ops checks the 023 rollback. |
+| Browser, full stack suite | `npx playwright test -c playwright.stack.config.ts --retries=0` | 49 passed, 2 skipped (worker-lifecycle needs the scanner, ai-outage needs the AI stopped; both run separately below), 2 failed: `otp.spec.ts`, refused by the sign-up limit (8 per IP in 15 minutes) after the day's upload and lifecycle runs. Re-run after the window: 2/2 (`... tests/e2e/otp.spec.ts`). So every spec passed in this phase. |
+| Sweep | `npx playwright test -c playwright.stack.config.ts tests/e2e/sweep.spec.ts` | 3/3: 116 public pages (sitemap, three languages, one of each area template), 14 signed-in, 12 staff; headers, no CSP violation, 390 px, axe clean, screenshots |
+| Worker lifecycle (scanner and storage running) | `... tests/e2e/worker-lifecycle.spec.ts` | 1/1 in 28.8 s |
+| AI outage on screen (AI stopped) | `... tests/e2e/ai-outage.spec.ts` | 1/1 |
+| PWA | `... tests/e2e/pwa.spec.ts` | 1/1: manifest, service worker, `Page.getInstallabilityErrors` empty, offline page on public and signed-in pages, Try again |
+| Public suite | `npx playwright test -c playwright.public.config.ts` | 5/5 after fixing a stale sitemap count (69 → derived from content: 108 + 702) |
+| Performance | perf API on :4110 with raised limits (limiter still runs), then `node scripts/perf.mjs` | Before 023: p97.5 919, 1,205 and 1,599 ms (fail). After: match anonymous p50 50 / p90 63 / p97.5 75 ms; match signed in 61 / 75 / 87 ms; bookings list 81 / 99 / 112 ms; 189, 158 and 121 requests a second; no errors (10 connections, 20 s each). autocannon reports p90 and p97.5, not p95; the stricter p97.5 is used. |
+| Throttle micro-benchmark | 50 sequential and 100 concurrent counter updates on one key | before: 37.2 ms each, 2,687 ms for 100 concurrent; after: 3.9 ms, 51 ms |
+| Upload path (storage, scanner, AI running) | `node node_modules/tsx/dist/cli.mjs scripts/upload-check.ts` | pass in 33 s: EICAR infected; image clean; mislabelled file `file_signature`; storage 403; decrypt equals original; findings `doc-v1` and `video-v2`, advisory |
+| Dependencies | `npm audit --audit-level=high`; `pip-audit -r requirements-lock.txt --no-deps --disable-pip` | 0 vulnerabilities; Pillow 12.0.0: 79 advisories, fixed by 13.0.0, then none |
+| AI-01 recheck on Pillow 13 | `python -m app.evaluate_documents --set tune` | precision 0.944, recall 0.850, F1 0.895, accuracy 0.94 (unchanged); blind set not opened |
+| Secrets | gitleaks v8.24.2 over git history | 166 commits, no leaks |
+| Builds | API, web `next build`, admin `vite build` | pass |
+
+**Failures found and fixed:**
+- The perf target failed by a wide margin; the cause was found with a micro-benchmark (the counter update's commit flush) and fixed with migration 023, not by raising limits.
+- The staff sweep found the Overview and Audit log, then Catalogue, wider than 390 px; the sweep now names the overflowing elements; button rows wrap and audit entries became cards.
+- The public spec's sitemap count had been stale since the area pages were added.
+- The video-review spec failed until the evidence storage was running; in back-to-back runs the staff specs hit the sign-in limit and code-replay protection; a shared staff session fixed the harness.
+- The upload check first assumed wrong status codes (registration answers 202, submission 201).

@@ -1,5 +1,7 @@
 import {expect,test} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import localities from '../../apps/web/content/localities.json' with {type: 'json'};
+import trades from '../../apps/web/content/trades.json' with {type: 'json'};
 
 test('a described problem opens matching, and trade guides switch language', async ({page},info)=>{
   await page.goto('/en');
@@ -42,9 +44,14 @@ test('index, error and offline paths',async ({page,context,request})=>{
   expect(map.ok()).toBeTruthy();
   const xml = await map.text();
   const locations = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]).pathname);
-  expect(new Set(locations).size).toBe(69);
+  // 36 top-level pages per language, and every Pune locality with and without each trade.
+  const areaPages = locations.filter(path => path.includes('/pune/'));
+  expect(new Set(locations).size).toBe(locations.length);
+  expect(locations.length - areaPages.length).toBe(3 * 36);
+  expect(areaPages.length).toBe(3 * localities.length * (1 + trades.length));
   expect(locations).toContain('/mr/services/mason');
-  for (const path of locations) {
+  // Every top-level page, and a sample of the area pages (they share two templates).
+  for (const path of [...locations.filter(path => !path.includes('/pune/')), ...areaPages.filter((_, i) => i % 50 === 0)]) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(200);
     expect(await response.text(), path).toContain('<html lang="' + path.split('/')[1] + '"');

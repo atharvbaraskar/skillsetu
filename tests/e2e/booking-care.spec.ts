@@ -1,11 +1,9 @@
 import {expect, test} from '@playwright/test';
-import {execFileSync} from 'node:child_process';
 import {existsSync} from 'node:fs';
-import {apiCall, bookScheduled, cancelOpenBookings, customer, demoLogin} from './helpers';
+import {apiCall, bookScheduled, cancelOpenBookings, customer, demoLogin, staffSignIn} from './helpers';
 
 // Local demo professional Amit Kulkarni (carpenter). The test cancels its bookings at the end.
 const PRO = {id: '1fe5aac0-97e1-4a72-96c9-92476a6f583f', email: 'amit.kulkarni.demo@skillsetu.local', password: 'DemoWorker123!'};
-const STAFF_URL = process.env.E2E_STAFF_URL ?? 'http://127.0.0.1:5174';
 
 test('customer reschedules, follows the simulated trip and reports a safety problem; staff sees it privately', async ({page, browser}, info) => {
   test.setTimeout(240000);
@@ -93,18 +91,7 @@ test('customer reschedules, follows the simulated trip and reports a safety prob
   // Staff (support / super admin) sees it as urgent and marks it handled. Needs the local demo staff seed.
   if (existsSync('.env')) {
     const staff = await (await browser.newContext()).newPage();
-    await staff.goto(STAFF_URL);
-    let code = '';
-    for (let i = 0; i < 3 && !code; i++) {
-      const out = execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'scripts/demo-staff-code.ps1'], {encoding: 'utf8'});
-      const m = out.match(/^(\d{6})\s+\(valid for about (\d+)/m);
-      if (m && Number(m[2]) >= 8) code = m[1]!;
-      else await staff.waitForTimeout(9000);
-    }
-    await staff.getByLabel('Email address').fill('admin.demo@skillsetu.local');
-    await staff.getByLabel('Password').fill('DemoAdminPass2026!');
-    await staff.getByLabel('Authenticator code').fill(code);
-    await staff.getByRole('button', {name: 'Sign in'}).click();
+    await staffSignIn(staff);
     await expect(staff.getByText('Open problem reports')).toBeVisible();
     const menu = staff.getByRole('navigation', {name: 'Staff menu'});
     const row = staff.locator('.admin-row', {hasText: reference});

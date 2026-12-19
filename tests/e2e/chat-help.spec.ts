@@ -1,14 +1,12 @@
 import {expect, test} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import {execFileSync} from 'node:child_process';
 import {existsSync} from 'node:fs';
-import {apiCall, bookScheduled, cancelOpenBookings, customer, demoLogin} from './helpers';
+import {apiCall, bookScheduled, cancelOpenBookings, customer, demoLogin, staffSignIn} from './helpers';
 
 // Phase F: booking chat (masking, unread badge, dispute-only staff reading), the microphone on
 // the problem box (browser speech stubbed: the test machine has no microphone) and the help
 // assistant. Local demo professional Prakash Gaikwad (mechanic, Katraj).
 const PRO = {id: '759fea91-bfa9-4e61-ac18-19d4489dd65d', email: 'prakash.gaikwad.demo@skillsetu.local', password: 'DemoWorker123!'};
-const STAFF_URL = process.env.E2E_STAFF_URL ?? 'http://127.0.0.1:5174';
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 test('booking chat: masked contact details, unread badge, live reply, support reads only inside a dispute; 390 px', async ({page, browser}, info) => {
@@ -75,18 +73,7 @@ test('booking chat: masked contact details, unread badge, live reply, support re
 
   if (existsSync('.env')) {
     const staff = await (await browser.newContext()).newPage();
-    await staff.goto(STAFF_URL);
-    let otp = '';
-    for (let i = 0; i < 3 && !otp; i++) {
-      const out = execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'scripts/demo-staff-code.ps1'], {encoding: 'utf8'});
-      const m = out.match(/^(\d{6})\s+\(valid for about (\d+)/m);
-      if (m && Number(m[2]) >= 8) otp = m[1]!;
-      else await staff.waitForTimeout(9000);
-    }
-    await staff.getByLabel('Email address').fill('admin.demo@skillsetu.local');
-    await staff.getByLabel('Password').fill('DemoAdminPass2026!');
-    await staff.getByLabel('Authenticator code').fill(otp);
-    await staff.getByRole('button', {name: 'Sign in'}).click();
+    await staffSignIn(staff);
     const menu = staff.getByRole('navigation', {name: 'Staff menu'});
     const row = staff.locator('.admin-row', {hasText: job.ref});
     await expect(async () => {

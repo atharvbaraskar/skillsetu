@@ -72,7 +72,7 @@ export function Audit({ api }: { api: Api }) {
         <label className="field">Text<input value={q} onChange={(e) => setQ(e.target.value)} maxLength={80} placeholder="Reason, subject or action" /></label>
         <label className="field">From<input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
         <label className="field">To<input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} /></label>
-        <div className="row-actions">
+        <div className="row-actions u-wrap">
           <button className="btn btn-primary" type="submit">Apply filters</button>
           <button className="btn btn-quiet" type="button" onClick={() => { setArea('all'); setActor(''); setQ(''); setFrom(''); setTo(''); setFilters(''); }}>Clear</button>
         </div>
@@ -88,12 +88,12 @@ export function Audit({ api }: { api: Api }) {
               <tbody>
                 {entries.map((e) => (
                   <tr key={e.id}>
-                    <td>{dateTime(e.at)}</td>
-                    <td>{e.area}</td>
-                    <td>{actionText(e.action)}</td>
-                    <td>{e.actor ?? 'System'}{e.actorRole ? <small className="muted"> · {e.actorRole.replace('_', ' ')}</small> : null}</td>
-                    <td>{e.subject ?? '—'}</td>
-                    <td>{e.reason ?? '—'}</td>
+                    <td data-label="When">{dateTime(e.at)}</td>
+                    <td data-label="Area">{e.area}</td>
+                    <td data-label="Action">{actionText(e.action)}</td>
+                    <td data-label="By">{e.actor ?? 'System'}{e.actorRole ? <small className="muted"> · {e.actorRole.replace('_', ' ')}</small> : null}</td>
+                    <td data-label="About">{e.subject ?? '—'}</td>
+                    <td data-label="Reason">{e.reason ?? '—'}</td>
                   </tr>
                 ))}
               </tbody>

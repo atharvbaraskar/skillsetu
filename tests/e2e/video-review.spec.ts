@@ -1,31 +1,19 @@
 import {expect, test} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {existsSync} from 'node:fs';
-import {execFileSync} from 'node:child_process';
+import {staffSignIn} from './helpers';
 
 // Phase D: AI-02 staff video review. Needs the local demo staff seed, private storage
 // (docker start skillsetu_v2-storage-1) and the SYNTHETIC video applications
 // (scripts/run-api-host.ps1 -SeedVideo), analysed by the running API and AI service.
 // It saves one rubric review on a synthetic applicant; it never decides a case.
-const STAFF_URL = process.env.E2E_STAFF_URL ?? 'http://127.0.0.1:5174';
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 test('staff video review: advisory finding, timestamped moments, rubric review; 1366 and 390 px', async ({browser}, info) => {
   test.skip(!existsSync('.env'), 'needs the local demo staff seed');
   const context = await browser.newContext({viewport: {width: 1366, height: 900}});
   const staff = await context.newPage();
-  await staff.goto(STAFF_URL);
-  let code = '';
-  for (let i = 0; i < 3 && !code; i++) {
-    const out = execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'scripts/demo-staff-code.ps1'], {encoding: 'utf8'});
-    const m = out.match(/^(\d{6})\s+\(valid for about (\d+)/m);
-    if (m && Number(m[2]) >= 8) code = m[1]!;
-    else await staff.waitForTimeout(9000);
-  }
-  await staff.getByLabel('Email address').fill('admin.demo@skillsetu.local');
-  await staff.getByLabel('Password').fill('DemoAdminPass2026!');
-  await staff.getByLabel('Authenticator code').fill(code);
-  await staff.getByRole('button', {name: 'Sign in'}).click();
+  await staffSignIn(staff);
   await staff.getByRole('navigation', {name: 'Staff menu'}).getByRole('button', {name: 'Verification'}).click();
 
   // The re-uploaded footage is suspicious and is listed before ordinary cases.

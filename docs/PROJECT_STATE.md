@@ -1,5 +1,23 @@
 # SkillSetu 2.0 project state
 
+## 19 December 2026: Phase I, tests, security, performance, PWA and resilience (feat/phase-i-hardening)
+
+| Area | State |
+|---|---|
+| Role isolation | Staff: `permissions.integration.ts`, 300 route × role checks. Customers and professionals: `member-isolation.integration.ts`, 259 checks (signed out, wrong role, staff, and another person's real booking). Both read the route list from the routers, so a new route without a row fails. |
+| Browser tests | New: `sweep` (every page template: 116 public in three languages, 14 signed-in, 12 staff; headers present, no CSP violation, fits 390 px, axe clean, screenshots), `worker-lifecycle` (register, real scanned uploads, staff approval in the console, booking, accept, start, complete, cash), `pwa`, `ai-outage`. Existing specs for booking, fraud and payment (demo path) pass. Specs now share one staff session, so a full run respects the sign-in limit and code-replay protection. |
+| Security | Web CSP and security headers on every page (Razorpay and OpenStreetMap allowed), staff console `script-src 'self'`; Helmet on the API; rate limits on every route (outside-API routes get an in-memory per-IP limit); errors logged by class and code only; upload checks (size, encoding, first-byte type, quota, ClamAV, encryption). npm audit 0 vulnerabilities; pip-audit found 79 Pillow advisories, fixed by Pillow 13 (AI tests 58/58, AI-01 tuning metrics unchanged); gitleaks over 166 commits: no leaks; dependency review added to CI. See docs/SECURITY.md. |
+| Performance | p95 target 300 ms. The rate-limit counter update waited about 37 ms for a disk flush and serialised concurrent requests (p97.5 919–1,599 ms at 10 connections). Migration 023 made the counters table UNLOGGED: 3.9 ms per update, p97.5 75 ms (match, anonymous), 87 ms (match, signed in) and 112 ms (bookings list), 121–189 requests a second, no errors (`node scripts/perf.mjs`). The home page is prerendered and cached; fonts and brand images are cached for a year; the header mark went from 68 KB to 20.5 KB. |
+| PWA | Complete manifest (id, description, shortcuts), service worker shows a designed three-language offline page with Try again for every SkillSetu page, caching nothing personal; Chrome reports no installability errors. |
+| AI outage | With the AI service refusing or hanging, Find falls back to a manual trade choice within the time budget, matching and help keep working, screening retries later (integration test); checked on screen with the AI stopped. |
+| Real upload path | `scripts/upload-check.ts`: EICAR caught by ClamAV, a mislabelled file refused, storage not directly readable, the API decrypts to the original bytes, AI-01 and AI-02 advisory findings 33 s after submission. The scanner address is configurable (`CLAMAV_HOST`, `CLAMAV_PORT`). |
+| Booking history | Every event name the API writes is shown in English, Hindi and Marathi; a unit test scans the API for untranslated names. |
+| Staff console on phones | Overview buttons and Catalogue headers wrap; the audit log becomes one card per entry. |
+| Dev database | Migration 023 applied (counters only; no rows changed). |
+| Open | Deployment must keep the console's headers and set Express `trust proxy` for the real proxy (Phase J). The Razorpay online branch still awaits test keys. Webhooks need a public URL. |
+
+Next phase: J (hosting research with prices; no deployment or spending until you choose).
+
 ## 19 December 2026: Phase H, staff roles, people, physical verification, catalogue, analytics and audit (feat/phase-h-staff)
 
 | Area | State |
@@ -15,7 +33,7 @@
 | Dev database | Migration 022 applied; 307 bookings and 122 accounts kept. |
 | Open | Appeals go through the ordinary support route; there is no separate appeal form. Staff accounts themselves are still provisioned by script, not from the console. Seeded demo approvals have no real turnaround (0 h), and the analytics page says the data is synthetic. |
 
-Next phase: I (tests, security hardening, performance, PWA, AI-outage test, real upload path, translated booking history).
+Phase I followed (tests, security, performance, PWA and resilience).
 
 ## 18 December 2026: Phase G, payments, receipts and payouts (feat/phase-g-payments)
 

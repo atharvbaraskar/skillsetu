@@ -72,7 +72,7 @@ export function App() {
       <header className="topbar">
         <div className="nav-inner">
           <span className="brand">
-            <img src="/brand/skillsetu-mark.png" alt="" className="brand-logo" width={75} height={40} />
+            <img src="/brand/skillsetu-mark-160.png" alt="" className="brand-logo" width={75} height={40} />
             <span className="brand-text">skill<span className="brand-accent">setu</span><small>Staff console · not linked from the public site</small></span>
           </span>
           <div className="nav-actions">
@@ -206,7 +206,7 @@ function OverviewPage({ api, go, may }: { api: Api; go: (t: Tab) => void; may: (
             <StatCard icon="Siren" label="Open problem reports" value={o.open_reports} note={`${o.urgent_reports} marked urgent or safety`} />
             <StatCard icon="Activity" label="Correction rate" value={o.ai_requests ? Math.round((o.ai_corrections / o.ai_requests) * 100) + '%' : '—'} note="Signal for AI-03 quality" />
           </div>
-          <div className="row-actions">
+          <div className="row-actions u-wrap">
             {may('verification.review') && <button className="btn btn-primary" onClick={() => go('verification')}><Icon name="ShieldCheck" size={16} /> Open verification queue</button>}
             {may('bookings.read') && <button className="btn btn-outline" onClick={() => go('bookings')}><Icon name="CalendarDays" size={16} /> Monitor bookings</button>}
             {may('reports.manage') && <button className="btn btn-outline" onClick={() => go('reports')}><Icon name="Siren" size={16} /> Problem reports</button>}
