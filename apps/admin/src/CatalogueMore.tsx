@@ -113,7 +113,7 @@ export function LocalitiesSection({ localities, onEdit, onAdd }: { localities: L
     <section className="table-panel u-mt-24" aria-labelledby="localities-heading">
       <div className="panel-heading">
         <h2 id="localities-heading">Pune localities</h2>
-        <div className="row-actions">
+        <div className="row-actions u-wrap">
           <span className="muted">{live} served · {localities.length - live} retired</span>
           <button className="btn btn-primary btn-small" onClick={onAdd}><Icon name="Plus" size={14} /> Add locality</button>
         </div>
