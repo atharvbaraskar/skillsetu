@@ -42,6 +42,8 @@ $env:WEB_ORIGIN = 'http://127.0.0.1:3000'; $env:STAFF_ORIGIN = 'http://127.0.0.1
 $env:NODE_ENV = 'development'; $env:AI_ORIGIN = 'http://127.0.0.1:8100'; $env:DEV_MAILBOX = 'on'; $env:DEMO_TOOLS = 'on'
 # Private storage published by Compose on 127.0.0.1:9100 (start it with: docker start skillsetu_v2-storage-1).
 $env:EVIDENCE_ENDPOINT = 'http://127.0.0.1:9100'
+# The virus scanner published by Compose on 127.0.0.1:3310 (docker compose up -d scanner).
+$env:CLAMAV_HOST = '127.0.0.1'; $env:CLAMAV_PORT = '3310'
 $env:HOST = '127.0.0.1'; $env:PORT = "$ApiPort"
 $env:NODE_OPTIONS = '--max-old-space-size=400'
 & node node_modules/tsx/dist/cli.mjs services/api/src/server.ts

@@ -438,6 +438,8 @@ export async function identity(config: IdentityConfig) {
         res.status(413).json({ error: 'body_too_large' });
         return;
       }
+      // Logged by kind only: messages and stacks can carry query values or personal data.
+      console.error(JSON.stringify({ event: 'unhandled_error', kind: (err as Error)?.constructor?.name ?? 'unknown', code: (err as { code?: string })?.code ?? null }));
       res.status(503).json({ error: 'unavailable' });
     },
   );

@@ -31,9 +31,11 @@ export function unseal(key: Buffer, id: string, data: Buffer) {
     decipher.final(),
   ]);
 }
-export function scan(bytes: Buffer): Promise<'clean' | 'infected'> {
+/** Where clamd listens. Compose reaches it as scanner:3310; an API run on the host uses the published 127.0.0.1 port. */
+export type ScannerTarget = { host: string; port: number };
+export function scan(bytes: Buffer, target: ScannerTarget = { host: 'scanner', port: 3310 }): Promise<'clean' | 'infected'> {
   return new Promise((resolve, reject) => {
-    const socket = createConnection({ host: 'scanner', port: 3310 });
+    const socket = createConnection(target);
     let reply = '';
     const timer = setTimeout(
       () => socket.destroy(new Error('scanner_timeout')),
@@ -66,7 +68,7 @@ export function scan(bytes: Buffer): Promise<'clean' | 'infected'> {
     });
   });
 }
-export function evidenceStore(key: Buffer, password: string, endpoint = 'http://storage:9000'): EvidenceStore {
+export function evidenceStore(key: Buffer, password: string, endpoint = 'http://storage:9000', scanner: ScannerTarget = { host: 'scanner', port: 3310 }): EvidenceStore {
   const s3 = new S3Client({
     endpoint,
     region: 'us-east-1',
@@ -79,7 +81,7 @@ export function evidenceStore(key: Buffer, password: string, endpoint = 'http://
   });
   const Bucket = 'skillsetu-v2-evidence';
   return {
-    scan,
+    scan: (bytes: Buffer) => scan(bytes, scanner),
     async put(id, bytes) {
       await s3.send(
         new PutObjectCommand({
