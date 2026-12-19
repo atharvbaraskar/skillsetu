@@ -2,6 +2,7 @@ import express from 'express';
 import type { Request } from 'express';
 import type pg from 'pg';
 import { z } from 'zod';
+import { rolesWith } from './permissions.ts';
 import { OnboardingError as ApiError } from './onboarding.ts';
 import { setting } from './dispatch.ts';
 
@@ -19,7 +20,7 @@ const uuid = z.uuid();
 /** A message can be sent in these booking states; afterwards the chat is read-only. */
 export const CHAT_OPEN = ['Accepted', 'InProgress', 'Completed', 'PaymentDue', 'Disputed'];
 const PAGE = 200;
-const STAFF = ['support', 'super_admin'];
+const STAFF = rolesWith('chat.dispute_read');
 
 // Written without nested repetition (linear time); a full stop caught at the end is put back.
 const EMAIL = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+\.[\p{L}\p{N}.-]+/gu;

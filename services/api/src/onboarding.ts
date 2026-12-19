@@ -100,7 +100,7 @@ export function onboarding(
       [owner],
     );
     const skills = await pool.query(
-      'SELECT slug,trade,service,label,instruction FROM onboarding.skills ORDER BY trade,label',
+      'SELECT slug,trade,service,label,instruction FROM onboarding.skills WHERE active ORDER BY trade,label',
     );
     res.json({
       application: c ?? {
@@ -113,6 +113,8 @@ export function onboarding(
       evidence: files.rows,
       skills: skills.rows,
       skillResults:c?.revision?(await pool.query('SELECT skill,outcome,reason FROM verification.skill_results WHERE owner=$1 AND revision=$2 ORDER BY skill',[owner,c.revision])).rows:[],
+      // Physical verification visits for this application (time, place and result; staff notes stay private).
+      visits:c?.revision?(await pool.query('SELECT scheduled_for AS "scheduledFor",place,status,outcome FROM verification.site_visits WHERE owner=$1 AND revision=$2 ORDER BY created_at DESC',[owner,c.revision])).rows:[],
     });
   });
   router.patch('/draft', async (req, res) => {
@@ -125,7 +127,7 @@ export function onboarding(
       if (c.version !== version) fail(409, 'version_conflict');
       if (p.skills?.length) {
         const skills = await db.query(
-          'SELECT slug FROM onboarding.skills WHERE slug=ANY($1::text[])',
+          'SELECT slug FROM onboarding.skills WHERE slug=ANY($1::text[]) AND active',
           [p.skills],
         );
         if (skills.rowCount !== p.skills.length) fail(400, 'unknown_skill');

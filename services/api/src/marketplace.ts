@@ -3,6 +3,7 @@ import type { Request } from 'express';
 import type pg from 'pg';
 import { randomInt, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
+import { rolesWith } from './permissions.ts';
 import { transaction } from './database.ts';
 import { OnboardingError as ApiError } from './onboarding.ts';
 import type { Brain } from './brain.ts';
@@ -24,7 +25,7 @@ const fail = (status: number, reason: string): never => {
 const CUSTOMER_WAIT_MINUTES = 15;
 const uuid = z.uuid();
 const slug = z.string().regex(/^[a-z][a-z-]{1,39}$/);
-const staffRoles = ['super_admin', 'verifier', 'finance', 'support'];
+const staffRoles = rolesWith('overview.read');
 const OPEN = ['Requested', 'Accepted', 'InProgress'];
 const initials = (name: string) =>
   name
@@ -65,7 +66,7 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
   async function catalog() {
     const [trades, skills] = await Promise.all([
       pool.query('SELECT slug,name FROM identity_v3.service_categories ORDER BY name'),
-      pool.query('SELECT slug,trade,service,label FROM onboarding.skills ORDER BY trade,label'),
+      pool.query('SELECT slug,trade,service,label FROM onboarding.skills WHERE active ORDER BY trade,label'),
     ]);
     return trades.rows.map((t) => ({ ...t, skills: skills.rows.filter((s) => s.trade === t.slug) }));
   }
@@ -78,7 +79,7 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
     if (!slugValue) return null;
     const {
       rows: [l],
-    } = await pool.query('SELECT slug,name,lat,lng FROM marketplace.localities WHERE slug=$1', [slugValue]);
+    } = await pool.query('SELECT slug,name,lat,lng FROM marketplace.localities WHERE slug=$1 AND active', [slugValue]);
     if (!l) fail(400, 'unknown_locality');
     return l as { slug: string; name: string; lat: number; lng: number };
   }
@@ -86,7 +87,7 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
   // ---------- public ----------
   router.get('/catalog', async (_req, res) => {
     // Approximate public locality centres (no personal data) so the browser can pick the nearest area.
-    const localities = await pool.query('SELECT slug,name,city,lat,lng FROM marketplace.localities ORDER BY name');
+    const localities = await pool.query('SELECT slug,name,city,lat,lng FROM marketplace.localities WHERE active ORDER BY name');
     res.json({ trades: await catalog(), localities: localities.rows });
   });
 
@@ -109,7 +110,7 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
       [who?.role === 'customer' ? who.id : null, tag(key, 'problem:' + text), result.language, trade?.slug ?? null, skills,
         result.urgency, result.method, result.modelVersion, result.confidence, Math.round(result.latencyMs)],
     );
-    const places = (await pool.query('SELECT slug,name FROM marketplace.localities')).rows as { slug: string; name: string }[];
+    const places = (await pool.query('SELECT slug,name FROM marketplace.localities WHERE active')).rows as { slug: string; name: string }[];
     const lower = text.toLowerCase();
     const localityHint = places.find((p) => lower.includes(p.name.toLowerCase()) || lower.includes(p.slug.replace('-', ' '))) ?? null;
     res.json({
@@ -917,10 +918,12 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
     ['Review edited', 'reviewed'],
     ['Customer not available', 'customer_absent'],
     ['Cancelled: customer not available', 'absent_cancelled'],
+    ['Professional no longer available', 'pro_unavailable'],
+    ['Cancelled by SkillSetu support', 'support_cancelled'],
   ]);
   // Shown only to the professional the job is offered to, or only to the customer.
   const PRO_ONLY = ['New job offer'];
-  const CUSTOMER_ONLY = ['No professional accepted in time', 'Professional cancelled'];
+  const CUSTOMER_ONLY = ['No professional accepted in time', 'Professional cancelled', 'Professional no longer available'];
   const notifyEvents = [...NOTIFY.keys()];
   // Static constants, quoted as SQL array literals (no user input).
   const sqlList = (xs: string[]) => `'{${xs.map((x) => `"${x}"`).join(',')}}'::text[]`;
@@ -1030,7 +1033,7 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
     const {
       rows: [rev],
     } = await pool.query('SELECT count(*)::int AS n, coalesce(sum(rating),0)::int AS total FROM marketplace.reviews WHERE professional=$1', [a.id]);
-    const localities = await pool.query('SELECT slug,name FROM marketplace.localities ORDER BY name');
+    const localities = await pool.query('SELECT slug,name FROM marketplace.localities WHERE active ORDER BY name');
     res.json({
       account: { name: a.display_name },
       application: { status: c?.status ?? 'Draft', reason: c?.reason ?? null, area: c?.draft?.area ?? null, years: c?.draft?.years ?? null },
@@ -1311,11 +1314,11 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
     res.json(o);
   });
   router.get('/staff/bookings', async (req, res) => {
-    await as(req, staffRoles);
+    await as(req, rolesWith('bookings.read'));
     res.json({ bookings: await bookingsFor('true', [], 'staff') });
   });
   router.get('/staff/professionals', async (req, res) => {
-    await as(req, staffRoles);
+    await as(req, rolesWith('professionals.read'));
     const { rows } = await pool.query(
       `SELECT a.id,a.display_name,a.enabled,a.created_at,coalesce(c.status,'Draft') AS status,
         (SELECT array_agg(s.label ORDER BY s.label) FROM verification.eligible_skills e JOIN onboarding.skills s ON s.slug=e.skill WHERE e.owner=a.id) AS skills,
@@ -1329,7 +1332,7 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
     res.json({ professionals: rows.map((r) => ({ ...r, trust: trustOf(r.review_count, r.rating_sum) })) });
   });
   router.get('/staff/complaints', async (req, res) => {
-    await as(req, ['super_admin', 'support']);
+    await as(req, rolesWith('reports.manage'));
     const { rows } = await pool.query(
       `SELECT c.id,c.kind,c.urgent,c.note,c.status,c.reporter_role,c.created_at,b.id AS booking,b.ref,b.status AS booking_status,b.trade
        FROM marketplace.complaints c JOIN marketplace.bookings b ON b.id=c.booking
@@ -1343,14 +1346,14 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
     });
   });
   router.post('/staff/complaints/:id/close', async (req, res) => {
-    await as(req, ['super_admin', 'support']);
+    await as(req, rolesWith('reports.manage'));
     z.strictObject({}).parse(req.body ?? {});
     const r = await pool.query("UPDATE marketplace.complaints SET status='Closed' WHERE id=$1 AND status='Open' RETURNING id", [uuid.parse(req.params.id)]);
     if (!r.rowCount) fail(409, 'booking_state');
     res.json({ status: 'Closed' });
   });
   router.post('/staff/bookings/:id/resolve', async (req, res) => {
-    const a = await as(req, ['super_admin', 'support']);
+    const a = await as(req, rolesWith('disputes.resolve'));
     // outcome: whose side the decision took. Only 'customer' (upheld against the professional) lowers trust.
     const { reason, outcome } = z
       .strictObject({ reason: z.string().trim().min(5).max(500), outcome: z.enum(['customer', 'professional', 'shared']).optional() })

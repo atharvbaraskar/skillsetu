@@ -9,6 +9,7 @@ import type { Request } from 'express';
 import type pg from 'pg';
 import { randomInt } from 'node:crypto';
 import { z } from 'zod';
+import { rolesWith } from './permissions.ts';
 import { transaction } from './database.ts';
 import { OnboardingError as ApiError } from './onboarding.ts';
 import { setting } from './dispatch.ts';
@@ -20,7 +21,7 @@ const fail = (status: number, reason: string): never => {
 };
 const uuid = z.string().uuid();
 const PERSON_CATEGORIES = ['booking', 'payment', 'cancellation', 'rework', 'quality', 'safety', 'account', 'verification', 'other'] as const;
-const STAFF = ['support', 'super_admin'];
+const STAFF = rolesWith('tickets.manage');
 const newRef = () => 'HR-' + Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[randomInt(32)]).join('');
 
 /** Due times: urgent requests need a first response within 1 hour (§7.8). */

@@ -3,6 +3,7 @@ import type pg from 'pg';
 import {z} from 'zod';
 import {transaction} from './database.ts';
 import {OnboardingError} from './onboarding.ts';
+import {rolesWith} from './permissions.ts';
 import type {EvidenceStore} from './evidence.ts';
 import {MACHINE_ITEMS,MARKS,RUBRIC_VERSION,rubricFor} from './rubric.ts';
 
@@ -17,7 +18,7 @@ export function verification(pool:pg.Pool, actor:(req:express.Request)=>Promise<
   const router=express.Router();
   router.use(async(req,_res,next)=>{
     const a=await actor(req);
-    if(!['verifier','super_admin'].includes(a.role))throw new OnboardingError(403,'role_denied');
+    if(!rolesWith('verification.review').includes(a.role))throw new OnboardingError(403,'role_denied');
     next();
   });
   router.get('/cases',async(req,res)=>{
@@ -146,6 +147,7 @@ export function verification(pool:pg.Pool, actor:(req:express.Request)=>Promise<
       if(code==='P0002')throw new OnboardingError(404,'case_missing');
       if(code==='40001'||code==='23505')throw new OnboardingError(409,'decision_conflict');
       if(code==='22023')throw new OnboardingError(400,'invalid_decision');
+      if(code==='P0001'&&(e as {message?:string}).message==='physical_check_required')throw new OnboardingError(409,'physical_check_required');
       throw e;
     }
   });

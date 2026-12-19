@@ -37,6 +37,7 @@ try {
       { table: 'marketplace.worker_locations', up: () => readFile('infra/migrations/019_tracking.up.sql', 'utf8'), down: () => readFile('infra/migrations/019_tracking.down.sql', 'utf8') },
       { table: 'marketplace.booking_messages', up: () => readFile('infra/migrations/020_chat.up.sql', 'utf8'), down: () => readFile('infra/migrations/020_chat.down.sql', 'utf8') },
       { table: 'marketplace.payments', up: () => readFile('infra/migrations/021_payments.up.sql', 'utf8'), down: () => readFile('infra/migrations/021_payments.down.sql', 'utf8') },
+      { table: 'identity_v3.account_actions', up: () => readFile('infra/migrations/022_staff_ops.up.sql', 'utf8'), down: () => readFile('infra/migrations/022_staff_ops.down.sql', 'utf8') },
     ];
     if (['down','down-onboarding','down-verification','down-marketplace','down-extensions'].includes(process.argv[2])) {
       if (market.live)

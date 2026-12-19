@@ -4,6 +4,7 @@ import type pg from 'pg';
 import PDFDocument from 'pdfkit';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
+import { rolesWith } from './permissions.ts';
 import { OnboardingError as ApiError } from './onboarding.ts';
 
 // PDF receipts (Phase G). A receipt is numbered once (SSR-YYYY-NNNNNN) when it is first asked for,
@@ -16,7 +17,7 @@ const fail = (status: number, reason: string): never => {
   throw new ApiError(status, reason);
 };
 const uuid = z.uuid();
-const STAFF = ['finance', 'support', 'super_admin'];
+const STAFF = rolesWith('receipts.read');
 const TZ = 'Asia/Kolkata';
 const font = (name: string) => fileURLToPath(new URL(`../assets/fonts/${name}.ttf`, import.meta.url));
 
@@ -48,7 +49,7 @@ function runs(text: string) {
   let deva: boolean | null = null;
   for (const ch of text) {
     // Whitespace stays with the run it follows; any other character decides the script.
-    const d = /\s/.test(ch) ? deva : isDevanagari(ch);
+    const d: boolean | null = /\s/.test(ch) ? deva : isDevanagari(ch);
     if (run && d !== deva) {
       out.push(run);
       run = '';

@@ -2,6 +2,7 @@ import express from 'express';
 import type { Request } from 'express';
 import type pg from 'pg';
 import { z } from 'zod';
+import { rolesWith } from './permissions.ts';
 import { transaction } from './database.ts';
 import { OnboardingError as ApiError } from './onboarding.ts';
 import { payoutRef } from './payments.ts';
@@ -18,7 +19,7 @@ const fail = (status: number, reason: string): never => {
   throw new ApiError(status, reason);
 };
 const uuid = z.uuid();
-const FINANCE = ['finance', 'super_admin'];
+const FINANCE = rolesWith('payouts.manage');
 
 export function payouts({ pool, actor }: { pool: pg.Pool; actor: (req: Request) => Promise<Actor> }) {
   const router = express.Router();
