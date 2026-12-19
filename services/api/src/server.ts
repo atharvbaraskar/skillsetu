@@ -21,6 +21,9 @@ const env = z
     EVIDENCE_STORE_PASSWORD: z.string().min(32),
     // Private object storage. Compose reaches it as storage:9000; an API run on the host uses the published 127.0.0.1 port.
     EVIDENCE_ENDPOINT: z.url().default('http://storage:9000'),
+    // The virus scanner (clamd). Compose reaches it as scanner:3310; an API run on the host uses 127.0.0.1.
+    CLAMAV_HOST: z.string().regex(/^[a-z0-9.-]{1,253}$/i).default('scanner'),
+    CLAMAV_PORT: z.coerce.number().int().min(1).max(65535).default(3310),
     AUTH_KEY: z.string().regex(/^[0-9a-f]{64}$/),
     WEB_ORIGIN: z.url(),
     STAFF_ORIGIN: z.url(),
@@ -72,7 +75,7 @@ pool.on('error', () =>
   console.error(JSON.stringify({ event: 'database_connection_error' })),
 );
 const evidenceKey = Buffer.from(c.EVIDENCE_KEY, 'hex');
-const evidence = evidenceStore(evidenceKey, c.EVIDENCE_STORE_PASSWORD, c.EVIDENCE_ENDPOINT);
+const evidence = evidenceStore(evidenceKey, c.EVIDENCE_STORE_PASSWORD, c.EVIDENCE_ENDPOINT, { host: c.CLAMAV_HOST, port: c.CLAMAV_PORT });
 const razorpay = c.RAZORPAY_KEY_ID
   ? razorpayProvider({ keyId: c.RAZORPAY_KEY_ID, keySecret: c.RAZORPAY_KEY_SECRET!, webhookSecret: c.RAZORPAY_WEBHOOK_SECRET! })
   : undefined;
