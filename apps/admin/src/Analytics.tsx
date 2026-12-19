@@ -19,7 +19,7 @@ interface Data {
 const methodText = new Map([['cash', 'Cash'], ['razorpay', 'Online (Razorpay test mode)'], ['upi-simulated', 'Demo UPI (no money moved)'], ['unpaid', 'Closed without payment (dispute)']]);
 const ruleText = new Map([
   ['urgent_burst', 'Burst of urgent requests'], ['repeat_cancellation', 'Repeated cancellations'], ['bill_outlier', 'Unusual bill'],
-  ['review_pair', 'Review pair'], ['duplicate_identity', 'Duplicate identity file'], ['location_jump', 'Location jump'],
+  ['review_pair', 'Review pair'], ['duplicate_identity', 'Duplicate identity file'], ['duplicate_video', 'Duplicate skill video'], ['location_jump', 'Location jump'],
 ]);
 const pct = (v: number | null) => (v === null ? '—' : `${v}%`);
 const short = (day: string) => new Date(day + 'T12:00:00+05:30').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
@@ -108,7 +108,7 @@ export function Analytics({ api }: { api: Api }) {
         <>
           {d.synthetic.of > 0 && (
             <div className="notice-card warn" role="note">
-              <div><h3>Mostly synthetic data</h3><p>{d.synthetic.bookings} of the {d.synthetic.of} bookings in this window come from demo or test accounts (reserved e-mail domains). Treat these figures as a working demonstration, not pilot results.</p></div>
+              <div><h3>Mostly synthetic data</h3><p>{d.synthetic.bookings} of the {d.synthetic.of} bookings in this window come from demo, test or synthetic-scenario accounts (reserved e-mail domains). Treat these figures as a working demonstration, not pilot results.</p></div>
             </div>
           )}
           {d.bookings.created === 0 && !d.ai?.requests ? (

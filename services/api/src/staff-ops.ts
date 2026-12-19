@@ -18,9 +18,9 @@ const fail = (status: number, reason: string): never => {
 };
 const uuid = z.uuid();
 const reason = z.string().trim().min(5).max(500);
-/** Demo and test accounts use reserved domains; analytics says how much of what it shows is synthetic. */
-const SYNTHETIC = `(split_part(lower(%s),'@',2) IN ('skillsetu.local','example.invalid'))`;
-const synthetic = (column: string) => SYNTHETIC.replace('%s', column);
+/** Demo and test accounts use reserved domains (skillsetu.local and any .invalid domain); analytics says how much of what it shows is synthetic. */
+const SYNTHETIC = `(split_part(lower(%s),'@',2)='skillsetu.local' OR split_part(lower(%s),'@',2) LIKE '%.invalid')`;
+const synthetic = (column: string) => SYNTHETIC.replaceAll('%s', column);
 
 /** Contact details are shown masked in the console; support works through bookings and tickets. */
 export function maskEmail(email: string | null) {
@@ -116,7 +116,7 @@ export function staffOps({ pool, actor, clock = Date.now }: { pool: pg.Pool; act
     res.json({
       account: {
         id: a.id, name: a.display_name, role: a.role, email: maskEmail(a.email), phone: maskPhone(a.phone), enabled: a.enabled, createdAt: a.created_at,
-        synthetic: /@(skillsetu\.local|example\.invalid)$/i.test(a.email ?? ''),
+        synthetic: /@(skillsetu\.local|[a-z0-9.-]*\.invalid)$/i.test(a.email ?? ''),
       },
       canSuspend: can(me.role, 'accounts.suspend'),
       history: actions.rows.map((r) => ({ action: r.action, reason: r.reason, effects: r.effects, at: r.created_at, by: r.actor, byRole: r.actor_role })),

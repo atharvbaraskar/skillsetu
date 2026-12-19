@@ -86,7 +86,7 @@ export function Catalogue({ api, role }: { api: Api; role: string }) {
                 <div className="row-actions">
                   <span className="muted">Visit charge {rupees(t.visitMinPaise)}–{rupees(t.visitMaxPaise)}</span>
                   <button className="btn btn-outline btn-small" onClick={() => setBand(t)}>Edit band</button>
-                  <button className="btn btn-outline btn-small" onClick={() => setPhysical(t)} aria-label={`Physical check for ${names.get(t.trade) ?? t.trade}: ${t.physicalCheck ? 'required' : 'not required'}`}><Icon name="MapPin" size={14} /> Physical check: {t.physicalCheck ? 'required' : 'off'}</button>
+                  <button className="btn btn-outline btn-small" onClick={() => setPhysical(t)} aria-label={`Physical check: ${t.physicalCheck ? 'required' : 'not required'} (${names.get(t.trade) ?? t.trade})`}><Icon name="MapPin" size={14} /> Physical check: {t.physicalCheck ? 'required' : 'not required'}</button>
                   <button className="btn btn-primary btn-small" onClick={() => setEditing({ trade: t.trade })}><Icon name="Plus" size={14} /> Add job</button>
                 </div>
               </div>
