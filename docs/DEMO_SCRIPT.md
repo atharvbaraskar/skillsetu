@@ -99,7 +99,7 @@ For visitors who want to see the product as a customer would use it. One new cus
 | 3:00 | Customer | **Confirm booking** | "The request goes to Rahul. Only he sees it, and he has a deadline to accept." |
 | 3:20 | Professional | **Accept** on the new request | The customer's card now shows Accepted and a **start code**. |
 | 3:40 | Professional | **On my way** → *Go without sharing* → **Simulate travel (demo)** | "On a phone he would share his live GPS, only with this customer and only until he arrives. For the demo we simulate the ride, and the screen says so." |
-| 4:00 | Customer | **My bookings**: the live map | "Like a food-delivery app: his position moves every few seconds, with the distance and estimated arrival. Location points are deleted after 24 hours." Let it run for 30–60 seconds. |
+| 4:00 | Customer | **My bookings**: the tracking panel | "Like a food-delivery app: *Arriving in 15 min*, and the scooter moves along the road to your area's pin, with the distance by road counting down. The pin is your area, not your house. Location points are deleted after 24 hours." The ride takes about a minute; let it run, and tap the round button to fit the whole route. |
 | 5:00 | Professional | **Arrived** | Customer card: "Your professional has arrived. Share the start code at the door." |
 | 5:20 | Professional | Type the customer's 4-digit start code, **Start job** | "The start code proves he is really at your door before work begins." |
 | 5:40 | Professional | Add `Replace fan capacitor`, ₹250, *Parts*, **Add for approval**; then **Mark complete** | "Extra work never appears on the bill without the customer's approval." |
@@ -122,9 +122,14 @@ Remove-Item Env:DEMO_RECORD, Env:DEMO_PACE_MS
 ```
 
 `demo-recording/` (not in Git) then holds:
-- `1-customer-view.webm` and `2-rahul-professional-view.webm` (they play in Chrome or VLC);
-- 17 numbered screenshots;
+- `1-customer-view.webm` and `2-rahul-professional-view.webm` (they play in Chrome or VLC); rename the `page@….webm` files;
+- 18 numbered screenshots;
 - the receipt PDF.
+
+On an 8 GB laptop with other programs open, record only the customer's window and cap the test runner's memory:
+`$env:DEMO_RECORD_PRO='off'; $env:NODE_OPTIONS='--max-semi-space-size=2 --max-old-space-size=384'`.
+
+**The road route** for the demo ride comes from the free OSRM router (`ROUTING_URL` in `.env`). Only the two public area centres are sent, never anyone's GPS. Without internet, or with `ROUTING_URL=off`, the ride moves in a straight dashed line instead.
 
 Without the two settings it is an ordinary browser test of the whole journey.
 

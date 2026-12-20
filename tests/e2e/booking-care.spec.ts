@@ -143,7 +143,8 @@ test('booking care screens fit 390px in Hindi and Marathi', async ({page, browse
   for (const [locale, report] of [['hi', 'समस्या / SOS'], ['mr', 'अडचण / SOS']] as const) {
     await page.goto(`/${locale}/bookings`);
     const card = page.locator('.booking-card', {hasText: a.ref});
-    await expect(card.locator('.trip-card')).toBeVisible();
+    // On the way: the live tracking panel (full card width on phones) replaces the trip card.
+    await expect(card.locator('.track-panel')).toBeVisible();
     await card.getByRole('button', {name: report}).click();
     await expect(page.getByRole('dialog')).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

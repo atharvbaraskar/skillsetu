@@ -437,3 +437,19 @@ New spec `tests/e2e/demo-journey.spec.ts` (docs/DEMO_SCRIPT.md §3b). It plays t
 Seen while recording, not yet changed:
 - During travel, the trip card's estimate (from the distance between areas) and the live map's estimate (from the marker) can differ by a couple of minutes.
 - After 5 pm the first free window is the next morning, so the demo shows a professional on the way to a booking for tomorrow. Run the external demo in the daytime.
+
+## Delivery-style tracking, 20 December 2026 (feat/phase-j-deploy)
+
+The customer's tracking panel was redesigned at the team's request: an arrival banner, a scooter marker that glides along a road route to a pin on the customer's area, the route ahead and the part travelled, a recentre button, the professional and the stages, and a single arrival estimate. The demo ride follows an OSRM road route between the two public area centres.
+
+| Check | Command | Result |
+|---|---|---|
+| Types | `npm run typecheck` | pass |
+| Lint | `npx eslint` on the changed files | pass (6 object-injection warnings in the new route code fixed with `.at()`) |
+| Integration | `INT_PORT=56433 INT_TESTS=tracking.integration.ts bash scripts/integration.sh` | 1 passed. New checks against a stand-in router: the ride follows the road, the distance is measured along it, only the two area centres are sent, one request per ride, and a real device point is never routed. Port 55433 was inside a range Windows had reserved, so the script now takes `INT_PORT`. |
+| Browser: tracking | `npx playwright test -c playwright.stack.config.ts tests/e2e/tracking.spec.ts` | first run failed and found a real bug: switching from phone sharing to the demo ride left the marker in the "real GPS" colour; fixed. Then 1 passed (14.5 s). |
+| Browser: booking care | same, `tests/e2e/booking-care.spec.ts` | the 390 px Hindi and Marathi test passed. The other test passed every new tracking check, then failed twice at its last step, a full-page screenshot, with "Unable to capture screenshot" while the laptop had about 0.5 GB of memory left to hand out. Not yet passed. |
+| Demo recording | `tests/e2e/demo-journey.spec.ts` with `DEMO_RECORD`, `DEMO_RECORD_PRO=off`, `DEMO_PACE_MS=1500` and a capped test runner | 1 passed (1.2 min); 18 screenshots inspected. Three earlier attempts failed on memory: a screenshot error, a browser crash and the runner's own heap. |
+
+Runs on this laptop need the test runner capped (`NODE_OPTIONS=--max-semi-space-size=2 --max-old-space-size=384`) while VS Code, Docker, MySQL and other programs are open.
+

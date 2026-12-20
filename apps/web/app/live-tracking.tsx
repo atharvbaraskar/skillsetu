@@ -322,8 +322,11 @@ export function LiveMap({ booking }: { booking: Booking }) {
       return;
     }
     const from = m.rider.getLatLng();
-    // Face the direction of travel (the drawing points right).
+    // Sharing can switch between the phone and the demo ride: the marker and its label follow.
     const badge = m.rider.getElement()?.querySelector('.track-rider-badge');
+    badge?.classList.toggle('simulated', simulated);
+    m.rider.setTooltipContent(simulated ? t('Simulated position (demo)', 'नकली स्थिति (डेमो)', 'बनावट स्थान (डेमो)') : t('Professional', 'पेशेवर', 'व्यावसायिक'));
+    // Face the direction of travel (the drawing points right).
     if (badge && Math.abs(to.lng - from.lng) > 1e-6) badge.classList.toggle('face-left', to.lng < from.lng);
     if (m.frame) cancelAnimationFrame(m.frame);
     const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
