@@ -76,6 +76,65 @@ All demo data is synthetic and labelled so.
 
 Backup if the AI service fails live: stop it and describe a problem. Find says automatic suggestions are unavailable and offers the trades by hand, and booking still works. That is itself part of the design (`ai-outage` tests).
 
+## 3b. External demo: one booking from sign-up to review (about 8 minutes)
+
+For visitors who want to see the product as a customer would use it. One new customer, one electrician, one job from start to finish, with the live map in the middle. Everything shown is synthetic and the screens say so.
+
+**Before the audience arrives (10 minutes):**
+- The stack is running (section 1b) and the laptop is online: the map tiles come from OpenStreetMap.
+- Run it in the daytime, during Rahul's working hours, so the first free window is today rather than tomorrow.
+- **Window 1 (customer):** an ordinary browser window on http://127.0.0.1:3000/en, signed out. Pick **Kothrud** with the area chip next to the logo.
+- **Window 2 (professional):** a private (incognito) window signed in as Rahul Patil, `rahul.patil.demo@skillsetu.local` / `DemoWorker123!`, on **My jobs**. A private window keeps the two sign-ins apart.
+- Put the two windows side by side, or switch with Alt+Tab.
+- Have a fresh email address ready for the sign-up, for example `yourname.demo1@skillsetu.local`. Each demo needs a new one. The sign-up limit is 8 per 15 minutes.
+- Backup: the recorded run (below) in case the laptop or network fails.
+
+| Time | Window | Do | Say |
+|---|---|---|---|
+| 0:00 | Customer | Home page; switch to मराठी and back | "SkillSetu: verified local professionals in Pune, in three languages." |
+| 0:30 | Customer | **Log in → Create account**: name, email, mobile, password, accept the terms | "Sign-up is checked with a one-time code by email." |
+| 1:00 | Customer | Type the email code, **Verify**; then the phone code, **Verify** | Locally the codes appear in the yellow *Development mailbox* box, because no email is sent in local mode. "On the hosted pilot the code arrives by real email." |
+| 1:40 | Customer | Find: type `My ceiling fan is making a grinding noise`, **Find help** | "The AI suggests the trade, here Electrical work. It's advisory: you can change it. Then it ranks verified electricians near Kothrud and explains why." |
+| 2:30 | Customer | **Book** on Rahul Patil: address, a free one-hour window, **Next: review** | "A clear price before booking: the visit charge, waived if the work is done, and the cancellation rule. The time slot is held for you while you decide." |
+| 3:00 | Customer | **Confirm booking** | "The request goes to Rahul. Only he sees it, and he has a deadline to accept." |
+| 3:20 | Professional | **Accept** on the new request | The customer's card now shows Accepted and a **start code**. |
+| 3:40 | Professional | **On my way** → *Go without sharing* → **Simulate travel (demo)** | "On a phone he would share his live GPS, only with this customer and only until he arrives. For the demo we simulate the ride, and the screen says so." |
+| 4:00 | Customer | **My bookings**: the live map | "Like a food-delivery app: his position moves every few seconds, with the distance and estimated arrival. Location points are deleted after 24 hours." Let it run for 30–60 seconds. |
+| 5:00 | Professional | **Arrived** | Customer card: "Your professional has arrived. Share the start code at the door." |
+| 5:20 | Professional | Type the customer's 4-digit start code, **Start job** | "The start code proves he is really at your door before work begins." |
+| 5:40 | Professional | Add `Replace fan capacitor`, ₹250, *Parts*, **Add for approval**; then **Mark complete** | "Extra work never appears on the bill without the customer's approval." |
+| 6:10 | Customer | **Approve** the capacitor line; the bill shows ₹299 + ₹250 = ₹549 | "Pay after the job, against an itemised bill." |
+| 6:40 | Customer | **Pay with UPI (demo)**, then **Receipt (PDF)** | "Demo payment: no money moves. Online payment uses Razorpay in test mode once the keys are added. The receipt downloads as a PDF." |
+| 7:10 | Customer | **Leave review**: 5 stars and a sentence, **Submit review** | "Reviews come only from real, paid bookings, and they feed the professional's trust score." |
+| 7:40 | Professional | **Overview**: trust score and earnings | "Every number is explained, and nothing is decided automatically about him." |
+
+**If something goes wrong:**
+- No map tiles (no internet): the distance and arrival time still update, and the page says the tiles could not load.
+- "Too many requests": wait one minute. Each account is limited to 120 requests a minute.
+- Rahul not listed: check the area chip says Kothrud and the trade is Electrical work.
+
+**Recorded backup.** This command plays the same journey in two browser windows and records it:
+
+```powershell
+$env:DEMO_RECORD='demo-recording'; $env:DEMO_PACE_MS='1500'
+npx playwright test -c playwright.stack.config.ts tests/e2e/demo-journey.spec.ts --reporter=line --retries=0
+Remove-Item Env:DEMO_RECORD, Env:DEMO_PACE_MS
+```
+
+`demo-recording/` (not in Git) then holds:
+- `1-customer-view.webm` and `2-rahul-professional-view.webm` (they play in Chrome or VLC);
+- 17 numbered screenshots;
+- the receipt PDF.
+
+Without the two settings it is an ordinary browser test of the whole journey.
+
+**Real email codes.** To show a code arriving in a real inbox, put your own Gmail app password in `.env` yourself:
+- `OTP_PROVIDER=smtp`
+- `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`
+- `SMTP_USER`, `SMTP_PASS` and `MAIL_FROM`
+
+Then restart the API and sign up with a real inbox you can open on screen. In this mode every email code goes out by email, so a `@skillsetu.local` address would receive nothing. Never paste the app password into chat or Git. This mode has not been tried on this laptop yet, so test it once before the audience arrives. The phone code still appears in the development mailbox, because there is no SMS provider.
+
 ## 4. Be honest about the scope
 
 - **AI-01 and AI-02** are evaluated on synthetic data only, and each blind set was run once. There are no consented real documents or clips yet. AI-02 does not identify trade tools.

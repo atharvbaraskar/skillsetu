@@ -423,3 +423,17 @@ Reported by the team from a screenshot: when signed in, the area chip ("Sadashiv
 | Lint | `npm run lint` | pass |
 
 **Fix:** the logo, menu and account no longer shrink; only the area chip gives way (its name ends in "…"). Menu spacing is compact on desktop, the tagline wraps under the logo, menu icons hide below 1,180 px, the area chip moves to its own row below 1,100 px (as on phones), and the first name hides below 960 px. The rules apply only to the website header (`site-topbar`), not the staff console.
+
+## External demo journey, 20 December 2026 (feat/phase-j-deploy)
+
+New spec `tests/e2e/demo-journey.spec.ts` (docs/DEMO_SCRIPT.md §3b). It plays the full customer journey in two browsers: sign-up with the email and phone codes, AI trade suggestion, booking Rahul Patil, accept, simulated travel on the live OpenStreetMap map, start code, an extra part approved by the customer, demo UPI payment, the receipt PDF and a 5-star review.
+
+| Run | Command | Result |
+|---|---|---|
+| First | `npx playwright test -c playwright.stack.config.ts tests/e2e/demo-journey.spec.ts --reporter=line --retries=0` | failed at the last step: the spec looked for "Rate this visit", but the customer's button is "Leave review" (a spec error, not an app fault) |
+| Second | same | 1 passed (15.0 s) |
+| Recording | same, with `DEMO_RECORD=demo-recording DEMO_PACE_MS=1500` | 1 passed (59.9 s): two videos, 17 screenshots and the receipt PDF, all inspected |
+
+Seen while recording, not yet changed:
+- During travel, the trip card's estimate (from the distance between areas) and the live map's estimate (from the marker) can differ by a couple of minutes.
+- After 5 pm the first free window is the next morning, so the demo shows a professional on the way to a booking for tomorrow. Run the external demo in the daytime.
