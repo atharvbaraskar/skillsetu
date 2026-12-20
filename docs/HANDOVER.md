@@ -10,34 +10,34 @@ Main principle: **AI advises, people decide.** Staff make every verification dec
 
 Sources of scope, in order: [MASTER_REQUIREMENTS.md](MASTER_REQUIREMENTS.md), the official project presentation (summarized in [VISION_TRACEABILITY.md](VISION_TRACEABILITY.md)), then [PHASE_PLAN.md](PHASE_PLAN.md).
 
-## 2. Where things stand
+## 2. Where things stand (20 December 2026)
 
-- **Branch:** all current work is on `feat/ui-polish-and-otp`. `main` stops at Phase 4 (PR #35). This branch contains all of `main` plus the UI redesign, marketplace, staff console and this round's features.
-- **Phases 0–4 are done and merged:**
-  - foundation and CI
-  - the public multilingual site
-  - accounts with email and phone codes and staff TOTP
-  - professional onboarding with private, encrypted, virus-scanned evidence
-- **Built on this branch, beyond Phase 4:**
+- **Branches:**
+  - Each phase has a feature branch (`feat/phase-…`) and reviewable PR branches (`pr/phase-…`), stacked in order: Q, B, C, D, E, F, G, H, I, J, K.
+  - The PR texts are in `docs/pull-requests/`. Merge them in that order, after Om's `feat/ui-polish-and-otp` (PR #36).
+  - `main` stops at Phase 4.
+- **Built and tested:** every phase from 0 to I, with Phase J (deployment) prepared. In short:
+  - the multilingual public site;
+  - accounts;
+  - professional onboarding with encrypted, virus-scanned evidence and physical checks;
+  - booking with dispatch, slot holds, policies, live tracking, chat, payments (Razorpay test mode), receipts and payouts;
+  - the five AI modules;
+  - a staff console with an enforced permission matrix, people management, analytics and an audit log;
+  - a PWA, security hardening and performance work.
 
-  | Area | What works |
-  |---|---|
-  | Staff console | Verification queue with human decisions, bookings, directory, problem reports |
-  | AI-03 problem understanding | Lexicon v2, three trade choices on every answer, optional local Ollama model |
-  | Matching | Explainable `match-v1`, using approved skills only |
-  | Bookings | Full lifecycle: start code, extra-work approval, itemised bill, cash or simulated UPI, reviews, disputes |
-  | Customer tools | Area selector, profile with saved addresses, notification bell, reschedule, report a problem / SOS |
-  | Trip progress | Reported by the professional, with an estimated ETA (no GPS) |
-
-- **Not built:**
-  - AI-01 document screening, AI-02 video review, AI-04 fraud signals
-  - real payments (Razorpay test mode), real SMS, GPS and live tracking
-  - deployment and staging
+  The feature-by-feature status is in [VISION_TRACEABILITY.md](VISION_TRACEABILITY.md), and requirement by requirement in [SRS.md](SRS.md).
+- **Not done or not proven:** [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md). Main items:
+  - AI evaluated on synthetic sets only;
+  - payments in test mode with the live test-key run pending;
+  - no SMS;
+  - not yet deployed.
 - **Measured results:** [TEST_REPORT.md](TEST_REPORT.md), [AI_EVALUATION_REPORT.md](AI_EVALUATION_REPORT.md), [PROJECT_STATE.md](PROJECT_STATE.md).
 - **Last checked state:**
-  - lint, typecheck and unit tests pass
-  - public suite 5/5 and full-stack browser suite 24/24 with no retries
-  - AI unit tests 28/28
+  - lint, typecheck and unit tests (11 + 20) pass;
+  - 18 of 18 integration suites;
+  - the full-stack browser suite: 49 passed in one run, plus the sign-up and lifecycle specs run separately;
+  - public suite 5 of 5;
+  - AI unit tests 58 of 58.
 
 ## 3. Architecture
 
@@ -49,21 +49,25 @@ Browser ──► Website (Next.js 16, :3000)  ┐
                                                      └─► Evidence store (MinIO + ClamAV; only for onboarding uploads)
 ```
 
+On the public server, Caddy (HTTPS) is the only entry point and serves the API under `/api` on both the site and staff addresses (docs/DEPLOYMENT_GUIDE.md, docs/DIAGRAMS.md).
+
 On an 8 GB laptop only the database and AI service run in Docker. The API, website and staff console run on Windows (`scripts/start-dev.ps1`). The full Docker stack (`compose.yaml`) also works on machines with more memory.
 
 **Security rules.** Keep them. The API depends on all of them.
 
-- **Allowed origins.** The API answers only `http://127.0.0.1:3000` (website) and `http://127.0.0.1:5174` (staff). Use 127.0.0.1, not localhost.
+- **Allowed origins.** Locally the API answers only `http://127.0.0.1:3000` (website) and `http://127.0.0.1:5174` (staff); use 127.0.0.1, not localhost. On the server it answers the two HTTPS addresses.
 - **Session cookie.** It is HTTP-only and `SameSite=Strict`. Staff sessions last 1 hour and others 8 hours. Staff routes reject non-staff sessions, and the reverse also holds.
 - **Request marker.** Every non-GET request needs the header `X-SkillSetu-Request: 1` and a JSON body.
 - **Methods.** CORS allows only GET, POST and PATCH. Deletes are `POST …/remove`.
 - **Rate limits.**
-  - 120 requests per minute per IP
+  - signed in: 120 requests a minute per account and IP, with a 1,200 per-IP ceiling; signed out: 120 a minute per IP
+  - routes outside `/api/v1/auth`: 300 a minute per IP
   - 8 registrations per IP per 15 minutes
   - 32 logins per IP and 12 per email per 15 minutes
   - code sends and checks limited per email
 
-  Customers behind one mobile-carrier IP share these limits. Revisit before a pilot; don't loosen them to make tests pass.
+  Behind the reverse proxy the visitor's address comes from X-Forwarded-For (`TRUST_PROXY`). Don't loosen these limits to make tests pass.
+- **Staff roles.** Every staff route takes its roles from `services/api/src/permissions.ts`. Add a new staff route there and to `permissions.integration.ts`, or the test fails.
 - **No account enumeration.** Register and "send code" always answer with success, even for an existing email or phone.
 - **Secrets.** They live in `.env`, never in Git or logs. The API logs only a keyed digest of problem text.
 
@@ -77,25 +81,23 @@ On an 8 GB laptop only the database and AI service run in Docker. The API, websi
 | `packages/ui/src/` | Shared design system: `skillsetu.css` (teal and cream, Manrope and DM Sans), `kit.tsx`, `icons.tsx`, and `api.ts` (API client and error messages) |
 | `services/api/src/` | API. `identity.ts` handles accounts, codes, sessions and staff TOTP. `onboarding.ts` covers applications and evidence. `verification.ts` holds staff decisions. `marketplace.ts` holds everything customer- and booking-related. `matching.ts` ranks, `brain.ts` is the AI client, `migrate.ts` migrates, and `seed.ts` loads demo data. |
 | `services/ai/app/` | AI service: `problem.py` (lexicon classifier), `llm.py` (optional Ollama), `evaluate.py` (metrics). Data sets are in `services/ai/data/`. |
-| `infra/migrations/` | SQL migrations 001–007, each with a down script |
-| `infra/openapi.yaml` | API contract |
+| `infra/migrations/` | SQL migrations 001–023, each with a down script that keeps data |
+| `deploy/` | Production Compose override, Caddyfile, ARM PostGIS image, backups, server init script |
+| `infra/openapi.yaml` | Phase 4 API contract, no longer maintained; docs/API_DOCUMENTATION.md is current and test-checked |
 | `tests/` | `e2e/` full-stack browser tests, `public/` public pages and axe, `marketplace/flow.mjs` 14-step API flow, `contracts.test.mjs` |
 | `scripts/` | `setup-dev.ps1`, `start-dev.ps1`, `run-api-host.ps1` (-Migrate, -Seed), `demo-staff-code.ps1`, `run-e2e-stack.sh` |
-| `.github/workflows/ci.yml` | CI: node, ai, secrets, containers, then `ci-gate`. Runs on pull requests and on pushes to `main`. |
+| `.github/workflows/ci.yml` | CI: node (lint, types, unit, all 18 integration suites, builds, audits), ai, secrets (gitleaks), dependency review, deploy-check, containers, then `ci-gate`. Runs on pull requests and on pushes to `main`. |
 
-**Database schemas:**
-
-- `identity_v3`: accounts, sessions, challenges, throttle, consent_logs, auth_audit, service_categories
-- `onboarding`: cases, submissions, evidence, submitted_evidence, claims, skills, analysis_jobs
-- `marketplace`: pro_profiles, bookings, booking_events, bill_items, reviews, localities, problem_requests, addresses, notification_reads, complaints. Disputes are a booking status (`Disputed`) plus booking events, not a separate table.
+**Database schemas:** `identity_v3` (accounts, sessions, codes, limits, audit, account actions), `onboarding` (applications, evidence, claims, skills, screening jobs), `verification` (decisions, findings, signatures, video reviews, site visits) and `marketplace` (everything else). Every table, column, constraint and grant is in [DATABASE_DOCUMENTATION.md](DATABASE_DOCUMENTATION.md), generated from the migrations by `bash scripts/docs/make-db-doc.sh`.
 
 ## 5. How to add a feature (the pattern used so far)
 
-1. **API.** Add the route in `services/api/src/marketplace.ts`.
+1. **API.** Add the route in the module for its area (one file per area under `services/api/src/`, mounted in `identity.ts`).
    - Validate input with `z.strictObject` (unknown fields are rejected).
-   - Get the user with `actor(req)` and check the role.
+   - Get the user with `actor(req)` and check the role. For staff, use a permission from `permissions.ts`; never a role list.
    - Use `transaction(...)` with row locks for state changes.
    - Return errors as `HttpError(status, 'code')`, and add a friendly message for the code in `packages/ui/src/api.ts`.
+   - List the route in `docs/API_DOCUMENTATION.md`, or `api-doc.test.ts` fails. Add a row to `member-isolation.integration.ts` or `permissions.integration.ts`, or those fail too.
 2. **Database.** Add `infra/migrations/00N_name.up.sql` and `.down.sql`.
    - Since 005, new migrations are idempotent (`IF NOT EXISTS`) and listed in the `extensions` array in `migrate.ts`. They re-run on every `-Migrate`.
    - Down scripts revoke access and keep rows. Never write a down script that drops user data.
@@ -103,7 +105,7 @@ On an 8 GB laptop only the database and AI service run in Docker. The API, websi
    - Every visible string uses `t('English', 'हिंदी', 'मराठी')`, and trade names come from `content/trades.json`.
    - Reuse classes in `packages/ui/src/skillsetu.css` and keep the existing design.
    - Every screen needs loading, empty and error states.
-4. **Tests.** Add a spec in `tests/e2e/`. Reuse `helpers.ts`, which provides `customer()`, `demoLogin()`, `bookScheduled()` and `apiCall()` with retry on HTTP 429.
+4. **Tests.** Add an integration test (`services/api/test/*.integration.ts`, run with `bash scripts/integration.sh`) and a spec in `tests/e2e/`. Reuse `helpers.ts`, which provides `customer()`, `demoLogin()`, `bookScheduled()` and `apiCall()` with retry on HTTP 429.
    - Check 390 px width and Hindi/Marathi overflow.
    - Signed-in axe checks are in `a11y-signed-in.spec.ts`.
 5. **Records.** Update the row in `VISION_TRACEABILITY.md`, plus `TEST_REPORT.md` (real results, including failures) and `PROJECT_STATE.md`. See AGENTS.md.
@@ -121,18 +123,14 @@ On an 8 GB laptop only the database and AI service run in Docker. The API, websi
 
 ## 7. Suggested next work, in order
 
-1. **Merge to `main`.** Open a pull request from `feat/ui-polish-and-otp`, let CI run, and merge it so `main` is current again.
-2. **Pilot blockers.**
-   - Choose a support phone and email and add them to the contact page.
-   - Decide the per-IP limit policy (CGNAT users).
-   - Rebuild the API, web and admin Docker images on a machine with more memory.
-3. **AI-03 evidence.** Collect an independently written set of 300+ problem sentences and freeze it, measure urgency F1, and compare against a trained classifier. Report real numbers only.
-4. **Phase 9.** Real-time updates with Redis/Socket.IO in place of 20-second polling, and consented location for tracking.
-5. **Phase 10.** Razorpay in test mode, versioned pricing rules, invoices and refunds.
-6. **AI-01, AI-02, AI-04.** Document screening, skill-video review and fraud signals. Each needs licensed or synthetic data and must stay advisory to staff.
+1. **Merge the stacked PRs** (Q to K) after PR #36, letting CI run on each. The new `deploy-check` job builds the ARM database image.
+2. **Deploy** to Oracle Always Free with docs/DEPLOYMENT_GUIDE.md. The team creates the account and machine; nothing secret goes into Git or chat.
+3. **Razorpay test keys:** add them on the server, run one test payment, and point the webhook at `/api/v1/webhooks/razorpay`.
+4. **Real, consented evidence:** at least 20 skill videos for AI-02, redacted documents for AI-01, and a teammate-written problem set (`problems_blind_v2`) for AI-03. Report the numbers honestly.
+5. **Before any real users:** a legal review of the terms and privacy pages, an SMS provider (DLT) for phone verification, a staffed support rota and off-server backups.
 
 ## 8. Ownership and access
 
 The repository is `github.com/atharvbaraskar/skillsetu`. CODEOWNERS lists atharvbaraskar, ombadar2005-source and yashdhuppe04. Ask the repository owner for maintainer or admin rights before you need to merge pull requests, change branch protection or manage Dependabot.
 
-Each laptop has its own `.env` and local database. Nothing secret is in Git. No external services or paid accounts are connected: there is no payment gateway, SMS, SMTP server, hosting or domain.
+Each laptop has its own `.env` and local database. Nothing secret is in Git. Connected only when the team configures them: Gmail SMTP (an app password) for e-mail codes and Razorpay in test mode. There is no SMS provider or paid service. Hosting is Oracle Always Free, at ₹0.
