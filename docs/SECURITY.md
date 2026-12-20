@@ -9,7 +9,7 @@ What the code enforces today, how it is checked, and what a deployment (Phase J)
 
 ## Roles
 - One permission matrix for the four staff roles: `services/api/src/permissions.ts` (blueprint §7.11). The console builds its menu from `GET /staff/permissions`; it only hides what the API already refuses.
-- `services/api/test/permissions.integration.ts`: every staff route × every role (300 checks). The route list is read from the routers, so a new staff route without a row fails the test.
+- `services/api/test/permissions.integration.ts`: every staff route × every role, plus the evidence routes staff reviewers use (312 checks). The route list is read from the routers, so a new staff route without a row fails the test.
 - `services/api/test/member-isolation.integration.ts`: every customer and professional route for signed-out, customer, professional and staff callers, and on another person's real booking (259 checks).
 
 ## Rate limits

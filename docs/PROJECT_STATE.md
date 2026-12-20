@@ -1,5 +1,32 @@
 # SkillSetu 2.0 project state
 
+## 20 December 2026: Phase K, final documentation (feat/phase-j-deploy)
+
+| Deliverable (master brief §26) | Where | How it is kept true |
+|---|---|---|
+| README | README.md (rewritten for the finished project) | |
+| SRS (traceable) | docs/SRS.md: 66 requirements with implementation, evidence and honest status | test names checked against the repository |
+| Database documentation | docs/DATABASE_DOCUMENTATION.md: 65 tables and views, 512 columns, 107 foreign keys, ER diagram | generated from a freshly migrated database (`bash scripts/docs/make-db-doc.sh`) |
+| API documentation | docs/API_DOCUMENTATION.md: every route, who may call it, why | `api-doc.test.ts` fails on an undocumented route |
+| AI architecture | docs/AI_ARCHITECTURE.md | |
+| Trust and matching algorithms | docs/TRUST_SCORE_ALGORITHM.md, docs/MATCHING_ALGORITHM.md | worked examples computed with the production functions |
+| Security threat model | docs/SECURITY_THREAT_MODEL.md (STRIDE, with the test for each control) | |
+| Setup and deployment guides | docs/SETUP_GUIDE.md (renamed from TEAM_SETUP), docs/DEPLOYMENT_GUIDE.md (renamed from DEPLOYMENT) | |
+| Known limitations | docs/KNOWN_LIMITATIONS.md | |
+| 15 Mermaid diagrams | docs/DIAGRAMS.md | all render with mermaid-cli; the state machines match the database triggers |
+| Model cards for all five modules | docs/model-cards/AI-01 to AI-05 (AI-03 added) | |
+| Ten-minute demonstration | docs/DEMO_SCRIPT.md §3 (five AI modules and the full marketplace), honest scope updated | |
+| Architecture decisions | docs/ARCHITECTURE_DECISIONS.md: as-built ADRs 008–015 (PostgreSQL limits and jobs, SSE, permission matrix, Oracle deployment) | |
+| Handover | docs/HANDOVER.md brought up to date | |
+| Phase Q PR text | docs/pull-requests/PHASE_Q.md (outstanding since Phase Q) | |
+
+**Found while documenting and fixed:**
+- The onboarding evidence routes used a hard-coded staff role list instead of the permission matrix. They now use the matrix and are covered by the matrix test (312 checks).
+- Redis was never used by the code; it is now off on the server.
+- Two traceability rows (RES-01, SYS-01) were stale.
+
+**What remains (needs the team):** deploying on Oracle, Razorpay test keys, consented real evidence for AI-01, AI-02 and AI-03, and a legal review (docs/KNOWN_LIMITATIONS.md, docs/HANDOVER.md §7).
+
 ## 20 December 2026: Phase J, deployment preparation for Oracle Always Free (feat/phase-j-deploy)
 
 | Area | State |
