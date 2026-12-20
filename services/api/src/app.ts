@@ -5,9 +5,11 @@ import type pg from 'pg';
 import type { HealthResponse } from '@skillsetu/contracts';
 
 /** `webhooks` are server-to-server callbacks (Razorpay); they skip the browser origin check and verify their own signature. */
-export function createApp(pool?: pg.Pool, auth?: express.Router, webhooks?: express.Router, outsideLimit = 300) {
+export function createApp(pool?: pg.Pool, auth?: express.Router, webhooks?: express.Router, outsideLimit = 300, trustProxy?: string) {
   const app = express();
   app.disable('x-powered-by');
+  // Behind the production reverse proxy, req.ip comes from X-Forwarded-For set by that proxy only.
+  if (trustProxy) app.set('trust proxy', /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy.split(',').map((x) => x.trim()));
   app.use(helmet());
   app.use((req, res, next) => {
     const requestId = randomUUID();
@@ -32,7 +34,7 @@ export function createApp(pool?: pg.Pool, auth?: express.Router, webhooks?: expr
   app.use((req, res, next) => {
     if (req.path.startsWith('/api/v1/auth/')) return next();
     const now = Date.now();
-    const ip = req.socket.remoteAddress ?? 'unknown';
+    const ip = req.ip ?? 'unknown';
     const h = hits.get(ip);
     if (!h || h.reset <= now) {
       if (hits.size > 10000) hits.clear();

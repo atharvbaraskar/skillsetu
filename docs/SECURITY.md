@@ -16,7 +16,7 @@ What the code enforces today, how it is checked, and what a deployment (Phase J)
 - Authenticated API: per account and IP (120 a minute), an IP ceiling (1,200 a minute), and per IP when signed out (120 a minute). Sign-up, codes, verification and sign-in have their own limits per e-mail and IP.
 - Health, readiness, webhooks and unknown paths: an in-memory 300 a minute per IP (`services/api/src/app.ts`). The Razorpay webhook also has 600 a minute per address in the database.
 - The counters table is UNLOGGED (migration 023): losing it in a crash only restarts a one-minute window.
-- **Deployment:** behind a proxy, set Express `trust proxy` to that proxy only, or every user shares the proxy's address in the limits.
+- Behind the reverse proxy, `TRUST_PROXY` (production: `uniquelocal`, the private Compose network) makes every limit count the visitor's address from X-Forwarded-For. Without it, a forged header is ignored (`services/api/test/public-deploy.integration.ts`).
 
 ## Headers
 - API: Helmet defaults (JSON only, no HTML).
@@ -31,7 +31,7 @@ What the code enforces today, how it is checked, and what a deployment (Phase J)
   Also: `nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY`, a Permissions-Policy (microphone and location for this site only), COOP `same-origin-allow-popups` (Razorpay popups) and HSTS.
 - **Decision:** the pages are statically generated, so scripts allow `'unsafe-inline'` (Next's inline bootstrap) instead of a per-request nonce. A nonce would make every page, the home page included, render per request. `'unsafe-eval'` is only allowed in development. React escapes output; the only raw HTML is JSON-LD with `<` escaped.
 - Staff console (`apps/admin/vite.config.ts`): `script-src 'self'` with no inline scripts, `frame-ancestors 'none'`, no referrer, `noindex`.
-- **Deployment:** the static host for the console must send the same headers as `vite preview`.
+- On the public server, Caddy sends the console's headers (`deploy/Caddyfile`).
 - Checked by `tests/e2e/sweep.spec.ts`: 116 public, 14 signed-in and 12 staff pages. Each has the headers and no CSP violation while loading.
 
 ## Uploads (professional evidence)
@@ -56,3 +56,9 @@ What the code enforces today, how it is checked, and what a deployment (Phase J)
 - gitleaks over the full history: no leaks (166 commits).
 - CI runs npm audit, pip-audit, gitleaks and a dependency review on pull requests (fails on high).
 - `.env` is git-ignored; secrets are read at runtime and never printed.
+
+## Public server (Phase J)
+- `PHONE_VERIFICATION=off` is the only way the API runs on non-local addresses. It then requires SMTP e-mail, HTTPS origins and `SECURE_COOKIES=on`, and refuses the development mailbox and demo tools. Sign-up and password reset verify the e-mail; the phone is kept and shown as not verified.
+- Only Caddy is published (80, 443). The database, storage, scanner, AI, API, web and console listen on the private Compose network only. The CI job `deploy-check` asserts this.
+- Secrets are generated on the server by `deploy/init-server.sh` (file mode 600, never printed). There are no demo accounts with known passwords on the server.
+- Daily `pg_dump` backups are kept 14 days on Oracle's encrypted boot volume; off-server copies are the team's job (docs/DEPLOYMENT.md).

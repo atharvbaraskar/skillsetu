@@ -134,6 +134,9 @@ export function CustomerProfile() {
       <div className="profile-grid">
         <section className="profile-card" aria-labelledby="name-heading">
           <h2 id="name-heading"><Icon name="UserRound" size={18} /> {t('Your details', 'आपकी जानकारी', 'तुमची माहिती')}</h2>
+          {account.phoneVerified === false && (
+            <p className="fine-print">{t('Your phone number is saved but not verified: the pilot has no SMS provider. Professionals see it only after accepting your job.', 'आपका फ़ोन नंबर सहेजा गया है पर सत्यापित नहीं: पायलट में SMS सेवा नहीं है। पेशेवर इसे काम स्वीकारने के बाद ही देखते हैं।', 'तुमचा फोन नंबर जतन आहे पण सत्यापित नाही: पायलटमध्ये SMS सेवा नाही. व्यावसायिक तो काम स्वीकारल्यानंतरच पाहतात.')}</p>
+          )}
           <form className="modal-form" onSubmit={saveName}>
             {nameError && <div className="form-error" role="alert">{nameError}</div>}
             <label>{t('Display name', 'प्रदर्शित नाम', 'दाखवायचे नाव')}<input value={name} onChange={(e) => setName(e.target.value)} minLength={1} maxLength={100} required autoComplete="name" /></label>

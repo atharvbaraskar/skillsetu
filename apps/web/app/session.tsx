@@ -7,6 +7,8 @@ export interface Account {
   id: string;
   role: 'customer' | 'professional' | string;
   display_name: string;
+  /** Customers and professionals: false when the server runs without SMS (public pilot). */
+  phoneVerified?: boolean;
 }
 /** A Pune locality the customer chose. Only the public locality is kept, never GPS coordinates. */
 export interface Place {

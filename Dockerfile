@@ -10,9 +10,14 @@ USER node
 RUN npm ci
 ENV NEXT_TELEMETRY_DISABLED=1 SKILLSETU_STANDALONE=1
 ARG SKILLSETU_PUBLIC_ORIGIN=http://localhost:3000
+# The pages are prerendered, so the API address the browser calls is fixed at build time.
+# On the public server the API is served under the same address (/api), so both equal the site.
+ARG SKILLSETU_API_ORIGIN=http://127.0.0.1:4100
+ARG VITE_API_ORIGIN=http://127.0.0.1:4100
 ARG SUPPORT_EMAIL=
 ARG SUPPORT_PHONE=
-RUN SKILLSETU_PUBLIC_ORIGIN="$SKILLSETU_PUBLIC_ORIGIN" SUPPORT_EMAIL="$SUPPORT_EMAIL" SUPPORT_PHONE="$SUPPORT_PHONE" npm run build
+RUN SKILLSETU_PUBLIC_ORIGIN="$SKILLSETU_PUBLIC_ORIGIN" SKILLSETU_API_ORIGIN="$SKILLSETU_API_ORIGIN" VITE_API_ORIGIN="$VITE_API_ORIGIN" \
+    SUPPORT_EMAIL="$SUPPORT_EMAIL" SUPPORT_PHONE="$SUPPORT_PHONE" npm run build
 
 FROM build AS api-dependencies
 RUN npm ci --omit=dev --ignore-scripts --workspace @skillsetu/api --no-audit --no-fund
