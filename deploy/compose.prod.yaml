@@ -1,7 +1,7 @@
 # Public server (Oracle Cloud Always Free, ARM) on top of compose.yaml:
 #   docker compose -f compose.yaml -f deploy/compose.prod.yaml up -d --build
 # Only Caddy is reachable from outside (80 and 443); every other service stays on the internal
-# network. Values come from .env written by deploy/init-server.sh. See docs/DEPLOYMENT.md.
+# network. Values come from .env written by deploy/init-server.sh. See docs/DEPLOYMENT_GUIDE.md.
 x-always: &always
   restart: unless-stopped
 services:

@@ -3,7 +3,7 @@
 # It never prints a secret. Run once, from the repository folder on the server:
 #   bash deploy/init-server.sh <public-ip> <email-for-certificate-notices>
 # Then add the Gmail sender details to .env yourself (SMTP_USER, SMTP_PASS as an app password,
-# MAIL_FROM). See docs/DEPLOYMENT.md.
+# MAIL_FROM). See docs/DEPLOYMENT_GUIDE.md.
 set -euo pipefail
 ip="${1:?usage: bash deploy/init-server.sh <public-ip> <acme-email>}"
 acme="${2:?usage: bash deploy/init-server.sh <public-ip> <acme-email>}"
@@ -39,4 +39,4 @@ RAZORPAY_WEBHOOK_SECRET=
 ENV
 chmod 600 .env
 echo "Wrote .env (secrets not shown). Site: https://skillsetu.${dashed}.sslip.io  Staff: https://staff.${dashed}.sslip.io"
-echo "Next: set SMTP_USER, SMTP_PASS and MAIL_FROM in .env, then follow docs/DEPLOYMENT.md step 6."
+echo "Next: set SMTP_USER, SMTP_PASS and MAIL_FROM in .env, then follow docs/DEPLOYMENT_GUIDE.md step 6."

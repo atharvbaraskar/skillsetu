@@ -61,4 +61,4 @@ What the code enforces today, how it is checked, and what a deployment (Phase J)
 - `PHONE_VERIFICATION=off` is the only way the API runs on non-local addresses. It then requires SMTP e-mail, HTTPS origins and `SECURE_COOKIES=on`, and refuses the development mailbox and demo tools. Sign-up and password reset verify the e-mail; the phone is kept and shown as not verified.
 - Only Caddy is published (80, 443). The database, storage, scanner, AI, API, web and console listen on the private Compose network only. The CI job `deploy-check` asserts this.
 - Secrets are generated on the server by `deploy/init-server.sh` (file mode 600, never printed). There are no demo accounts with known passwords on the server.
-- Daily `pg_dump` backups are kept 14 days on Oracle's encrypted boot volume; off-server copies are the team's job (docs/DEPLOYMENT.md).
+- Daily `pg_dump` backups are kept 14 days on Oracle's encrypted boot volume; off-server copies are the team's job (docs/DEPLOYMENT_GUIDE.md).

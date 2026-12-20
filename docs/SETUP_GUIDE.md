@@ -1,4 +1,4 @@
-# Developer setup on a new Windows laptop
+# Setup guide: SkillSetu on a Windows laptop
 
 Taking over the project? After this setup, read [HANDOVER.md](HANDOVER.md).
 
@@ -99,6 +99,25 @@ sh scripts/run-e2e-stack.sh     # one file at a time with a pause between files,
 ```
 
 The pause keeps one laptop under the API's per-IP limits (120 requests a minute). Do not raise those limits to make tests pass.
+
+API integration tests (all 18 suites, on a throwaway database that is deleted afterwards; needs Docker), in Git Bash:
+
+```sh
+npm run build --workspace @skillsetu/api
+bash scripts/integration.sh                                   # or INT_TESTS=payments.integration.ts bash scripts/integration.sh
+```
+
+Other checks used in the test report:
+
+| Check | Command (Git Bash) | Needs |
+|---|---|---|
+| Every page: headers, CSP, axe, 390 px screenshots | `npx playwright test -c playwright.stack.config.ts tests/e2e/sweep.spec.ts` | the app running |
+| Worker lifecycle with real uploads | `npx playwright test -c playwright.stack.config.ts tests/e2e/worker-lifecycle.spec.ts` | storage and the virus scanner: `docker start skillsetu_v2-storage-1` and `docker compose -p skillsetu_v2 up -d --no-deps scanner` |
+| Real upload path (ClamAV, encryption, AI findings) | `node node_modules/tsx/dist/cli.mjs scripts/upload-check.ts` | storage, scanner and AI running |
+| Speed (p95 under 300 ms) | start a second API with raised limits (`scripts/run-api-host.ps1 -ApiPort 4110` after setting `RATE_LIMIT_*_PER_MINUTE` high), then `node scripts/perf.mjs` | the API and database |
+| Database documentation | `bash scripts/docs/make-db-doc.sh` | Docker |
+
+Sign-up is limited to 8 per IP in 15 minutes and staff sign-in to 12 per account, so space out repeated runs; the specs reuse sessions to stay under the limits.
 
 AI tests (optional, needs Python 3.13):
 

@@ -1,6 +1,6 @@
 # SkillSetu handover
 
-Written 9 December 2026, at commit e142dbc on `feat/ui-polish-and-otp`, for the developer taking over the project. It covers what SkillSetu is, how it is built, where the code lives, what works, what is missing and the problems we hit. Set up the laptop first with [TEAM_SETUP.md](TEAM_SETUP.md); this guide assumes the site runs.
+Written 9 December 2026, at commit e142dbc on `feat/ui-polish-and-otp`, for the developer taking over the project. It covers what SkillSetu is, how it is built, where the code lives, what works, what is missing and the problems we hit. Set up the laptop first with [SETUP_GUIDE.md](SETUP_GUIDE.md); this guide assumes the site runs.
 
 ## 1. What SkillSetu is
 

@@ -6,7 +6,7 @@
 |---|---|
 | Choice | Oracle Cloud Always Free (ARM), free sslip.io addresses, e-mail-verified sign-up (team decisions, 20 December). |
 | Public mode | `PHONE_VERIFICATION=off`: sign-up and reset by e-mail; the phone is kept and marked not verified (sign-up page and profile, en/hi/mr); `GET /policy`. The API refuses this mode without SMTP, HTTPS origins and secure cookies, and with the dev mailbox or demo tools on. Secure cookies by setting. `TRUST_PROXY`, with every rate limit using the visitor's address. |
-| Deployment files | `deploy/compose.prod.yaml` (only Caddy published; restart policies; backup service), `deploy/Caddyfile` (site and staff addresses, API under /api, console headers, no access log), `deploy/db/Dockerfile` (PostGIS for ARM and x86), `deploy/backup.sh` (daily `pg_dump`, 14 days), `deploy/init-server.sh` (secrets generated on the server), docs/DEPLOYMENT.md (runbook, backups, restore, updates). ClamAV moved to the official multi-architecture Debian image. |
+| Deployment files | `deploy/compose.prod.yaml` (only Caddy published; restart policies; backup service), `deploy/Caddyfile` (site and staff addresses, API under /api, console headers, no access log), `deploy/db/Dockerfile` (PostGIS for ARM and x86), `deploy/backup.sh` (daily `pg_dump`, 14 days), `deploy/init-server.sh` (secrets generated on the server), docs/DEPLOYMENT_GUIDE.md (runbook, backups, restore, updates). ClamAV moved to the official multi-architecture Debian image. |
 | Checks | CI job `deploy-check`; `public-deploy.integration.ts`; all 18 integration suites now run in CI through `scripts/integration.sh` (CI ran only 2 before). |
 | Fixed | Reviews were stamped with the database clock but published by the application clock; a date-dependent test failure exposed it. |
 | Not done | Nothing is deployed. The team creates the Oracle account and machine (steps 1–4), then I can help with the rest after confirmation. |
@@ -194,7 +194,7 @@ This branch builds on the UI-alignment slice below. One commit per work item:
 | 9. AI-03 round 2 | debc6d6 | Lexicon v2, motor/pump rule, three trade choices on every answer, and an optional Ollama stage off by default. See AI_EVALUATION_REPORT.md. |
 | 7. Accessibility audit | 8f01f04 | Three axe findings fixed: the area button's spoken name, the "View & book" button name, and the rating colour contrast. The Find page shows trade names in Hindi and Marathi. Opening `localhost:3000` redirects to `127.0.0.1:3000` in local development. |
 
-**Team setup:** `scripts/setup-dev.ps1` and `scripts/start-dev.ps1` take a fresh clone to a running stack (docs/TEAM_SETUP.md). A fresh clone from GitHub was checked end to end against an empty database.
+**Team setup:** `scripts/setup-dev.ps1` and `scripts/start-dev.ps1` take a fresh clone to a running stack (docs/SETUP_GUIDE.md). A fresh clone from GitHub was checked end to end against an empty database.
 
 Migrations 005 to 007 only add tables and columns. Their down scripts revoke access and keep the rows.
 

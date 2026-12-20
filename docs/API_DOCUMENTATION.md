@@ -3,7 +3,7 @@
 The SkillSetu API is an Express 5 service (`services/api`). Every route is listed below; `services/api/test/api-doc.test.ts` fails if the routers serve a route this page does not list. Request and response shapes are defined by the zod schemas next to each route in the source. The database is described in docs/DATABASE_DOCUMENTATION.md, the security controls in docs/SECURITY.md.
 
 ## Conventions
-- **Base path:** `/api/v1/auth` for everything a person calls. On the public server the API is served under `/api` on both the site address and the staff address (docs/DEPLOYMENT.md).
+- **Base path:** `/api/v1/auth` for everything a person calls. On the public server the API is served under `/api` on both the site address and the staff address (docs/DEPLOYMENT_GUIDE.md).
 - **Origin:** every request must carry the exact web origin (customers and professionals) or staff origin (staff), for GET too. Wrong or missing origin: 403.
 - **State changes** (POST, PATCH) need `X-SkillSetu-Request: 1` and a JSON body. Professional uploads are the one exception: they send `application/octet-stream`.
 - **Sessions:**
