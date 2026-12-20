@@ -90,7 +90,9 @@ test('staff permission matrix: every staff route, every role, enforced on the AP
   const pool = new pg.Pool({ user: 'skillsetu_v2_app', password: process.env.RUNTIME_DB_PASSWORD, options: '-c search_path=identity_v3,public' });
   const webOrigin = 'http://127.0.0.1:3000',
     staffOrigin = 'http://127.0.0.1:5174';
-  const router = await identity({ pool, key: randomBytes(32), webOrigin, staffOrigin, secure: false, delivery: { async send() {} }, brain: { async classify() { return null; } } });
+  // An evidence store stub mounts the onboarding router, whose evidence routes staff reviewers also use.
+  const evidence = { async scan() { return 'clean' as const; }, async put() {}, async get() { return Buffer.alloc(0); } };
+  const router = await identity({ pool, key: randomBytes(32), webOrigin, staffOrigin, secure: false, evidence, delivery: { async send() {} }, brain: { async classify() { return null; } } });
   const server = createApp(pool, router).listen(0, '127.0.0.1');
   await once(server, 'listening');
   const addr = server.address();
@@ -138,8 +140,20 @@ test('staff permission matrix: every staff route, every role, enforced on the AP
         if (!allowed && shared && r.status !== 404) failures.push(`${role} ${method} ${path} → ${r.status} (no access: 404)`);
       }
     }
+    // Evidence files: the professional's own (404 here, not theirs) or a reviewer with verification.review.
+    for (const path of [`/onboarding/evidence/${id}/link`, `/onboarding/evidence/${id}/content?exp=1&sig=${'0'.repeat(64)}`]) {
+      for (const [role, s] of sessions) {
+        const method = path.includes('/link') ? 'POST' : 'GET';
+        const r = await fetch(base + path, { method, headers: { Origin: s.origin, Cookie: s.cookie, ...(method === 'POST' ? { 'Content-Type': 'application/json', 'X-SkillSetu-Request': '1' } : {}) }, body: method === 'POST' ? '{}' : undefined });
+        await r.arrayBuffer();
+        checks++;
+        const reviewer = can(role, 'verification.review');
+        if ((reviewer || role === 'professional') && r.status === 403 && !path.includes('content')) failures.push(`${role} ${method} ${path} → 403 (should pass the role check)`);
+        if (!reviewer && role !== 'professional' && r.status !== 403) failures.push(`${role} ${method} ${path} → ${r.status} (should be 403)`);
+      }
+    }
     assert.deepEqual(failures, []);
-    assert.equal(checks, (ROUTES.length + SHARED.length) * 6);
+    assert.equal(checks, (ROUTES.length + SHARED.length + 2) * 6);
 
     // 4. The console reads the same matrix.
     for (const role of STAFF_ROLES) {
