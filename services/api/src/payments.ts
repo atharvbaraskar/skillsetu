@@ -210,7 +210,7 @@ export function razorpayWebhook({ pool, provider }: { pool: pg.Pool; provider: P
   }).passthrough();
   router.post('/razorpay', express.raw({ type: 'application/json', limit: '64kb' }), async (req, res) => {
     // 600 deliveries a minute per address is far above Razorpay's real rate, and stops floods.
-    const bucket = 'rzp-webhook:' + createHash('sha256').update(req.socket.remoteAddress ?? '').digest('hex').slice(0, 32);
+    const bucket = 'rzp-webhook:' + createHash('sha256').update(req.ip ?? '').digest('hex').slice(0, 32);
     const { rows: [t] } = await pool.query(
       `INSERT INTO throttle(bucket,count,until_time) VALUES($1,1,now()+interval '60 seconds')
        ON CONFLICT(bucket) DO UPDATE SET count=CASE WHEN throttle.until_time<=now() THEN 1 ELSE throttle.count+1 END,

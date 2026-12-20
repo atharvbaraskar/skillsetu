@@ -57,6 +57,11 @@ export interface IdentityConfig {
   /** Requests per minute. Signed-in traffic is counted per account and IP, so many customers
    * behind one mobile-carrier IP do not block each other; the IP ceiling still caps a single address. */
   limits?: { anonymousPerMinute: number; accountPerMinute: number; ipCeilingPerMinute: number };
+  /**
+   * 'required' (default): sign-up verifies the e-mail and the phone. 'off': a public pilot without an
+   * SMS provider verifies the e-mail only; the phone number is kept and shown as not verified.
+   */
+  phoneVerification?: 'required' | 'off';
   /** Offer "Simulate travel (demo)" (DEMO_TOOLS=on). Never on in production. */
   demoTools?: boolean;
   /** Optional local-model rewording for the help assistant (HELP_REPHRASE=on). */
@@ -92,6 +97,7 @@ async function limit(db: Db, key: string, max: number, seconds: number) {
 export async function identity(config: IdentityConfig) {
   const { pool, key, delivery, webOrigin, staffOrigin, secure } = config;
   const limits = config.limits ?? defaultLimits;
+  const phoneRequired = (config.phoneVerification ?? 'required') === 'required';
   if (webOrigin === staffOrigin || key.length !== 32)
     throw new Error('Invalid identity configuration');
   const router = express.Router();
@@ -161,7 +167,8 @@ export async function identity(config: IdentityConfig) {
           ))
       )
         throw new HttpError(403, 'request_denied');
-      const ip = req.socket.remoteAddress ?? '';
+      // req.ip is the visitor's address; behind the reverse proxy it comes from X-Forwarded-For (TRUST_PROXY).
+      const ip = req.ip ?? '';
       const account = await sessionAccount(req);
       if (account) {
         await limit(pool, tag(key, 'account:' + account + '@' + ip), limits.accountPerMinute, 60);
@@ -200,7 +207,7 @@ export async function identity(config: IdentityConfig) {
         consent: z.literal(true),
       })
       .parse(req.body);
-    await limit(pool, tag(key, 'register:' + req.socket.remoteAddress), 8, 900);
+    await limit(pool, tag(key, 'register:' + req.ip), 8, 900);
     const hashed = await hashPassword(data.password);
     await transaction(pool, async (db) => {
       const {
@@ -230,7 +237,8 @@ export async function identity(config: IdentityConfig) {
       );
       if (
         !a ||
-        (d.purpose === 'reset' && !(a.email_verified && a.phone_verified)) ||
+        (d.purpose === 'reset' && !(a.email_verified && (a.phone_verified || !phoneRequired))) ||
+        (d.purpose === 'phone' && !phoneRequired) ||
         (d.purpose === 'email' && a.email_verified) ||
         (d.purpose === 'phone' && a.phone_verified)
       )
@@ -345,7 +353,7 @@ export async function identity(config: IdentityConfig) {
     await limit(pool, tag(key, 'login:' + d.email), 12, 900);
     await limit(
       pool,
-      tag(key, 'login-ip:' + req.socket.remoteAddress),
+      tag(key, 'login-ip:' + req.ip),
       32,
       900,
     );
@@ -374,7 +382,7 @@ export async function identity(config: IdentityConfig) {
           step,
           a.id,
         ]);
-      } else if (!a.email_verified || !a.phone_verified) return false;
+      } else if (!a.email_verified || (phoneRequired && !a.phone_verified)) return false;
       await db.query(
         "INSERT INTO sessions VALUES($1,$2,now()+$3*interval '1 second')",
         [tokenHash(token), a.id, staff(req) ? 3600 : 28800],
@@ -394,7 +402,16 @@ export async function identity(config: IdentityConfig) {
       })
       .sendStatus(204);
   });
-  router.get('/me', async (req, res) => res.json(await actor(req)));
+  router.get('/me', async (req, res) => {
+    const a = await actor(req);
+    if (staffRoles.includes(a.role)) return void res.json(a);
+    const { rows: [v] } = await pool.query('SELECT phone_verified FROM accounts WHERE id=$1', [a.id]);
+    res.json({ ...a, phoneVerified: v?.phone_verified ?? false });
+  });
+  // Which sign-up steps this server uses, so the web app shows the right ones.
+  router.get('/policy', (_req, res) => {
+    res.json({ phoneVerification: phoneRequired ? 'required' : 'off' });
+  });
   router.patch('/me', async (req, res) => {
     const a = await actor(req);
     const d = z.strictObject({ displayName: name }).parse(req.body);

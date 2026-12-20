@@ -718,10 +718,11 @@ export function marketplace({ pool, key, brain, actor, peekMailbox, emailProvide
     const d = reviewBody.parse(req.body);
     const id = uuid.parse(req.params.id);
     const r = await pool.query(
-      `INSERT INTO marketplace.reviews(booking,customer,professional,rating,comment,tags)
-       SELECT b.id,b.customer,b.professional,$3,$4,$5 FROM marketplace.bookings b WHERE b.id=$1 AND b.customer=$2 AND b.status='Closed'
+      // Stamped with the same clock that later decides publication (§7.7), not the database's.
+      `INSERT INTO marketplace.reviews(booking,customer,professional,rating,comment,tags,created_at)
+       SELECT b.id,b.customer,b.professional,$3,$4,$5,$6 FROM marketplace.bookings b WHERE b.id=$1 AND b.customer=$2 AND b.status='Closed'
        ON CONFLICT (booking) DO NOTHING RETURNING booking,professional`,
-      [id, a.id, d.rating, d.comment, d.tags],
+      [id, a.id, d.rating, d.comment, d.tags, new Date(clock())],
     );
     if (!r.rowCount) fail(409, 'review_not_allowed');
     await pool.query("INSERT INTO marketplace.booking_events(booking,actor,event) VALUES($1,$2,'Reviewed')", [id, a.id]);

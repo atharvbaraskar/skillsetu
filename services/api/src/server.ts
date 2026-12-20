@@ -38,6 +38,13 @@ const env = z
     DEV_MAILBOX: z.enum(['on', 'off']).default('off'),
     // "Simulate travel (demo)" on the professional's job card. Local demos only.
     DEMO_TOOLS: z.enum(['on', 'off']).default('off'),
+    // Public deployment (Phase J). local-mailbox: phone codes go to the development mailbox, so the API
+    // only runs on loopback origins. off: no SMS provider; sign-up verifies the e-mail only (needs SMTP,
+    // HTTPS origins and secure cookies).
+    PHONE_VERIFICATION: z.enum(['local-mailbox', 'off']).default('local-mailbox'),
+    SECURE_COOKIES: z.enum(['on', 'off']).default('off'),
+    // Which proxies may set X-Forwarded-For: a hop count, or Express names/CIDRs such as uniquelocal.
+    TRUST_PROXY: z.string().regex(/^(\d{1,2}|[a-z0-9.:/,\s]{3,200})$/i).optional(),
     // Help assistant rewording through the AI service's optional local Ollama model. Off by default.
     HELP_REPHRASE: z.enum(['on', 'off']).default('off'),
     // Razorpay TEST MODE (Phase G). All three or none; live keys (rzp_live_) are refused.
@@ -61,8 +68,15 @@ const loopback = (s: string) => {
   const u = new URL(s);
   return u.origin === s && ['127.0.0.1', 'localhost'].includes(u.hostname);
 };
-if (!loopback(c.WEB_ORIGIN) || !loopback(c.STAFF_ORIGIN))
-  throw Error('Local provider requires loopback origins');
+const https = (s: string) => new URL(s).protocol === 'https:';
+if (c.PHONE_VERIFICATION === 'local-mailbox') {
+  // Phone codes only reach the local development mailbox, so this server must not be public.
+  if (!loopback(c.WEB_ORIGIN) || !loopback(c.STAFF_ORIGIN)) throw Error('Local provider requires loopback origins');
+} else if (c.OTP_PROVIDER !== 'smtp' || c.SECURE_COOKIES !== 'on' || c.DEV_MAILBOX === 'on' || c.DEMO_TOOLS === 'on' || !https(c.WEB_ORIGIN) || !https(c.STAFF_ORIGIN)) {
+  // A public server: real e-mail codes, HTTPS, secure cookies, no development mailbox or demo tools.
+  console.error('Invalid public configuration: PHONE_VERIFICATION=off needs OTP_PROVIDER=smtp, SECURE_COOKIES=on, DEV_MAILBOX=off, DEMO_TOOLS=off and https origins');
+  process.exit(1);
+}
 // Email codes go through SMTP when configured. Phone codes stay in the local
 // development mailbox: SMS in India needs a paid, DLT-registered provider.
 const local = localDelivery();
@@ -90,7 +104,8 @@ const auth = await identity({
   peekMailbox: c.DEV_MAILBOX === 'on' && process.env.NODE_ENV !== 'production' ? peekLocalMailbox : undefined,
   webOrigin: c.WEB_ORIGIN,
   staffOrigin: c.STAFF_ORIGIN,
-  secure: false,
+  secure: c.SECURE_COOKIES === 'on',
+  phoneVerification: c.PHONE_VERIFICATION === 'off' ? 'off' : 'required',
   demoTools: c.DEMO_TOOLS === 'on' && process.env.NODE_ENV !== 'production',
   helpRephrase: c.HELP_REPHRASE === 'on' ? helpRephraser(c.AI_ORIGIN) : undefined,
   payments: razorpay,
@@ -100,7 +115,7 @@ const auth = await identity({
     ipCeilingPerMinute: c.RATE_LIMIT_IP_CEILING_PER_MINUTE,
   },
 });
-const server = createApp(pool, auth, razorpay ? razorpayWebhook({ pool, provider: razorpay }) : undefined).listen(c.PORT, c.HOST, () =>
+const server = createApp(pool, auth, razorpay ? razorpayWebhook({ pool, provider: razorpay }) : undefined, 300, c.TRUST_PROXY).listen(c.PORT, c.HOST, () =>
   console.log(JSON.stringify({ event: 'api_started', port: c.PORT })),
 );
 const timer = setInterval(async () => {

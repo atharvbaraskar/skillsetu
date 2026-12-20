@@ -22,7 +22,7 @@ const ROUTES: Row[] = [
   ['POST', '/market/interpret', 'public', { text: 'leaking tap' }], ['POST', '/market/match', 'public', {}],
   ['GET', '/market/professionals?trade=plumber', 'public'], ['GET', `/market/professionals/${X}`, 'public'], ['GET', `/market/professionals/${X}/trust`, 'public'],
   ['GET', '/market/slots?trade=plumber&locality=kothrud', 'public'], ['GET', '/market/help/assistant?locale=en', 'public'], ['POST', '/market/help/assistant', 'public', { locale: 'en', topic: 'booking' }],
-  ['GET', '/me', 'signed-in'], ['PATCH', '/me', 'signed-in', {}], ['GET', '/market/payments/config', 'signed-in'],
+['GET', '/policy', 'public'], ['GET', '/me', 'signed-in'], ['PATCH', '/me', 'signed-in', {}], ['GET', '/market/payments/config', 'signed-in'],
   ['GET', '/market/bookings', 'customer'], ['POST', '/market/bookings', 'customer', {}], ['POST', '/market/holds', 'customer', {}],
   ['GET', '/market/addresses', 'customer'], ['POST', '/market/addresses', 'customer', {}], ['POST', `/market/addresses/${X}/remove`, 'customer', {}],
   ...(['cancel', 'no-show', 'retry', 'pay', 'dispute', 'review', 'review/edit', 'rework', 'reschedule', 'pay/order', 'pay/verify'] as const).map(
@@ -112,17 +112,18 @@ test('every customer and professional route: signed out, wrong role and other pe
       ['I' + randomBytes(4).toString('hex'), owner.id, pro.id, randomUUID()],
     );
     const other = callers.customer, stranger = callers.professional;
+    const crossFailures: string[] = [];
     for (const [method, path] of [['GET', 'chat'], ['POST', 'chat'], ['GET', 'track'], ['GET', 'receipt'], ['POST', 'cancel'], ['POST', 'reschedule'], ['POST', 'report']] as const) {
       const s = await send(other, method, `/market/bookings/${b.id}/${path}`, method === 'POST' ? { body: 'hello', reason: 'not mine', kind: 'other', note: 'Synthetic note' } : undefined);
       checks++;
-      if (s < 400 || s === 500) failures.push(`other customer ${method} ${path} → ${s}`);
+      if (s < 400 || s === 500) crossFailures.push(`other customer ${method} ${path} → ${s}`);
     }
     for (const action of ['start', 'complete', 'cancel', 'location']) {
       const s = await send(stranger, 'POST', `/market/pro/bookings/${b.id}/${action}`, { code: '4321', reason: 'not mine', lat: 18.5, lng: 73.8, accuracy: 10 });
       checks++;
-      if (s < 400 || s === 500) failures.push(`other professional ${action} → ${s}`);
+      if (s < 400 || s === 500) crossFailures.push(`other professional ${action} → ${s}`);
     }
-    assert.deepEqual(failures, []);
+    assert.deepEqual(crossFailures, []);
     assert.equal((await admin.query('SELECT status FROM marketplace.bookings WHERE id=$1', [b.id])).rows[0].status, 'Accepted', 'nothing changed');
     console.log(`member isolation: ${checks} checks`);
   } finally {
