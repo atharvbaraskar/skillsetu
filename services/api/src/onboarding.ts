@@ -4,6 +4,7 @@ import type pg from 'pg';
 import { z } from 'zod';
 import { transaction } from './database.ts';
 import { contentType, type EvidenceStore } from './evidence.ts';
+import { rolesWith } from './permissions.ts';
 
 export class OnboardingError extends Error {
   constructor(
@@ -80,7 +81,7 @@ export function onboarding(
       a.role !== 'professional' &&
       !(
         req.path.startsWith('/evidence/') &&
-        ['verifier', 'super_admin'].includes(a.role)
+        rolesWith('verification.review').includes(a.role)
       )
     )
       fail(403, 'role_denied');
