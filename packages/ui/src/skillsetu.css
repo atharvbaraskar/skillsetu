@@ -561,7 +561,7 @@ a.btn{text-decoration:none}
 .track-pro-note{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#41544f;background:#f3f7f4;border-radius:20px;padding:6px 10px}
 .track-steps{padding:4px 18px 0}
 .track-panel>.fine-print,.track-panel>.form-error{padding:0 18px;margin:8px 0 14px}
-@media (max-width:760px){.track-map{height:300px}.track-eta{font-size:21px}.track-banner{padding:14px}.track-pro{padding:12px 14px 2px}.track-pro-note{margin-left:0}.track-steps{padding:4px 14px 0}.track-panel>.fine-print{padding:0 14px}}
+@media (max-width:760px){.booking-card .track-panel{margin-left:-51px}.track-map{height:340px}.track-eta{font-size:21px}.track-banner{padding:14px}.track-pro{padding:12px 14px 2px}.track-pro-note{margin-left:0}.track-steps{padding:4px 14px 0}.track-panel>.fine-print{padding:0 14px}}
 @media (prefers-reduced-motion:reduce){.track-rider-badge svg{transition:none}}
 
 /* Phase F: voice input, booking chat and the help assistant. */

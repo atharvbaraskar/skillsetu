@@ -7,6 +7,7 @@
 // As a test:      npx playwright test -c playwright.stack.config.ts tests/e2e/demo-journey.spec.ts --retries=0
 // As a recording: set DEMO_RECORD=demo-recording (folder for the two videos and the screenshots)
 //                 and DEMO_PACE_MS=1500 (pause between steps so viewers can follow).
+//                 DEMO_RECORD_PRO=off records only the customer's window (less memory).
 import {expect, test, type Page} from '@playwright/test';
 import {mkdirSync} from 'node:fs';
 import {apiCall, demoLogin} from './helpers';
@@ -94,7 +95,7 @@ test('external demo: sign up with an email code → book → live map → start 
   await pause(page);
 
   // 4. Rahul (second browser) accepts, taps "On my way" and starts the demo travel.
-  const proContext = await browser.newContext({baseURL: base, viewport: VIEW, ...video});
+  const proContext = await browser.newContext({baseURL: base, viewport: VIEW, ...(process.env.DEMO_RECORD_PRO === 'off' ? {} : video)});
   const pro = await proContext.newPage();
   await demoLogin(pro, RAHUL.email, RAHUL.password);
   await pro.goto('/en/pro/jobs');
