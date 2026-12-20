@@ -45,31 +45,49 @@ After changing the AI service, rebuild only that service: `docker compose -p ski
 
 New sign-ups work too. Email and phone codes appear in a yellow **Development mailbox** box on the account page (`DEV_MAILBOX=on`, local only).
 
-## 3. Ten-minute walkthrough
+## 3. Ten-minute college demonstration (five AI modules and the whole marketplace)
 
-1. **Home page**: the trust-first message, the 8 trades and the verified professionals, who come from the database. Switch the language to हिंदी or मराठी.
-2. **AI problem understanding**: type `My split AC is running but not cooling. I live in Kothrud`. The AI suggests AC service, the Filter care skill, normal urgency and the locality Kothrud. Then try the Marathi example `स्विचमधून ठिणगी येत आहे` to show the emergency safety warning.
-3. **Explainable matching**: each card shows the reasons and the skill, trust, distance and experience bars. Only reviewer-approved professionals appear. New professionals carry a "New professional" badge instead of a made-up rating.
-4. **Book**: sign in as the customer and book Rahul Patil from the electrician results (`My ceiling fan is making a grinding noise`). The booking appears in **My bookings** as Requested.
-5. **Professional accepts**: in a second browser or private window, sign in as Rahul. **My jobs** shows the job, with the address hidden until he accepts. Click **Accept**.
-6. **Start code at the door**: the customer's booking now shows a 4-digit start code. Rahul types it to start the job. A wrong code is refused.
-7. **Extra work approval**: Rahul adds "Replace capacitor, 1 × ₹250" and clicks **Mark complete**. The customer must approve or decline the line before paying.
-8. **Pay and review**: the customer pays (cash or simulated UPI; no money moves) and leaves a review. Rahul's trust score and earnings update.
-9. **Staff verification**: in the staff console, open Verification, then Pooja Wagh, then Start review. Confirm each skill, write a reason and click Approve. Search electrical work in Deccan on the website: Pooja now appears. The audit history records every step.
-10. **Monitoring**: the Overview shows counts, AI requests and customer corrections. The Bookings tab shows the lifecycle and lets staff resolve disputes.
-11. **Ambiguous problems**: search `my water motor is not working`. Plumbing comes first and Electrical work second, with a question to tell them apart. Gibberish such as `asdf qwerty` still offers three trades and the full list.
-12. **Area, profile and saved addresses**: pick an area from the header. Open the avatar to rename the customer and save an address, then book using that address.
-13. **Bell, reschedule and trip**: the professional's bell shows the new request. The customer reschedules a Requested booking. After acceptance the professional taps **On my way**, then **Arrived**. The customer sees the steps and an ETA labelled "Estimated without GPS".
-14. **Report a problem / SOS**: it shows 112 for emergencies and states that SkillSetu cannot send help. The report gets an RPT reference and appears in the staff **Reports** tab, where staff can mark it handled.
+**Before the audience arrives (about 5 minutes):**
+- API, web, admin and AI running (section 1 or 1b), plus storage for the videos: `docker start skillsetu_v2-storage-1`.
+- Loaded once, in advance:
+  - the demo video applicants (`scripts/run-api-host.ps1 -SeedVideo`);
+  - the fraud scenarios (Phase C walkthrough);
+  - one screened identity upload (Phase B walkthrough steps 1–2, which need the scanner; stop it afterwards).
+- Two browser windows: the customer `customer.demo@skillsetu.local` and the professional `rahul.patil.demo@skillsetu.local`.
+- A third tab on the staff console, signed in (`scripts/demo-staff-code.ps1` gives the code).
+
+All demo data is synthetic and labelled so.
+
+| Time | Show | Say |
+|---|---|---|
+| 0:00 | Home page in English, then मराठी | "A Pune marketplace where every listed professional has skills a person checked." |
+| 0:40 | **AI-03.** On Find, type `स्विचमधून ठिणगी येत आहे` (or tap the microphone), then `my water motor is not working` | Safety advice first; three trade choices; a clarifying question. "Advisory: you confirm the trade. 0.867 top-1 on a 312-case blind set; Marathi is the weakest language." |
+| 1:40 | **AI-05 matching.** The ranked cards: skill, trust, distance and experience bars with reasons; a "New professional" badge | "Only approved, available professionals inside their radius can appear. The score only orders them. Newcomers start neutral." |
+| 2:20 | Book Rahul Patil (`My ceiling fan is making a grinding noise`), pick a window | Slot hold, one offer at a time, re-offer if declined |
+| 2:50 | Professional window: **Accept**, **On my way** (allow location, or **Simulate travel (demo)**) | Customer window: live map, ETA, chat with phone numbers masked |
+| 3:40 | Professional types the customer's start code, adds "Replace capacitor ₹250", **Mark complete** | Customer approves the extra line, pays (cash or demo UPI; Razorpay test mode once keys are set), downloads the **Receipt (PDF)**, leaves a review |
+| 4:40 | **AI-05 trust.** Professional Overview: trust score with six factors and "why it changed"; the public trust page | "Built only from recorded facts; review tone is a labelled estimate; never used to penalise anyone." |
+| 5:20 | **AI-01.** Staff console → Verification: a case with "Suspicious anomaly", **Show heat map**, a near-duplicate link | "Screening orders the queue. A verifier decides, with a reason. Synthetic evaluation only." |
+| 6:20 | **AI-02.** Case V0003: same footage as another applicant; **Watch and mark the rubric**: timeline, click-to-seek moments | "Checks the video is usable and original; it does not judge skill or identify tools." |
+| 7:10 | **Physical check.** An electrician's case: Approve is blocked until a passed visit is recorded | "The database enforces it too." |
+| 7:40 | **AI-04.** Fraud signals: open "Same demonstration footage (AI-02)" or a bill outlier; **Investigate** with a reason | "A reason to look, not proof. Nothing is suspended automatically." |
+| 8:30 | **Operations.** Payouts ("No real money moves"), Analytics (the synthetic-data notice), Audit log filtered to today | Every decision is kept with who, when and why |
+| 9:20 | **Honesty slide.** docs/KNOWN_LIMITATIONS.md | Synthetic evaluations, test-mode payments, no SMS, a free-tier host |
+
+Backup if the AI service fails live: stop it and describe a problem. Find says automatic suggestions are unavailable and offers the trades by hand, and booking still works. That is itself part of the design (`ai-outage` tests).
 
 ## 4. Be honest about the scope
 
-- Payments are simulated or cash-recorded. No payment gateway is connected.
-- AI-03 is a lexicon baseline (`problem-lexicon-v2`). It scores 0.958 top-1 on a 48-case held-out set we wrote ourselves; see AI_EVALUATION_REPORT.md for why that is an upper bound. The optional Ollama stage has not run against a real model.
-- AI-01 document screening, AI-02 video review and AI-04 fraud signals are not built yet. Trip progress is tapped in by the professional; there is no GPS, and the ETA is a distance estimate.
-- SOS does not contact anyone. It records a report for staff and points to 112.
-- Email codes can go through SMTP, but delivery was tested only against a fake server. Phone codes stay in the development mailbox.
-- Seeded demo professionals were approved without uploaded evidence, and the approval reason says so. Real applicants use the onboarding wizard.
+- **AI-01 and AI-02** are evaluated on synthetic data only, and each blind set was run once. There are no consented real documents or clips yet. AI-02 does not identify trade tools.
+- **AI-03** scores 0.867 top-1 on a 312-case developer-written blind set. Urgency misses some emergencies, so safety text never depends on it. No speech accuracy is claimed; the browser does the speech recognition.
+- **AI-04 and AI-05** are explainable rules and formulas, not trained models, and they are uncalibrated. match-v2 is not measurably better than match-v1 on the synthetic set.
+- **Money:**
+  - payments are cash, a demo UPI button, or Razorpay **test mode** (the live test-key run is pending);
+  - payouts are recorded, never transferred;
+  - receipts are not tax invoices.
+- **Phones** are not verified on the public pilot (no SMS provider). Local development shows codes in the development mailbox.
+- **SOS** does not contact anyone. It records a report for staff and points to 112.
+- **Demo professionals** were approved without uploaded evidence, and their approval reason says so.
 
 ## 5. Checks
 

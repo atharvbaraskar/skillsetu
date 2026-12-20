@@ -61,3 +61,16 @@ Use PostgreSQL-backed opaque sessions for immediate revocation on password reset
 ## Phase 4 private evidence
 
 Use the AWS SDK S3 client against private MinIO, a bucket-scoped service account and server-side authenticated encryption. Access grants bind a short-lived signature to a signed-in actor. A local ClamAV service keeps files inside the platform during scanning. PostgreSQL stores immutable submission snapshots and analysis jobs in one transaction so a storage or queue failure cannot silently confirm a skill. [Onboarding operations](PHASE_4_ONBOARDING.md)
+
+## As built (Phases Q–J): decisions that replaced the Phase 0 proposals
+
+| ADR | Decision | Replaces | Reason and consequence |
+|---|---|---|---|
+| 008 | Rate limits in a PostgreSQL `throttle` table (UNLOGGED since migration 023), per account and IP, with a per-IP ceiling | 006 (Redis) | One less service on an 8 GB laptop and a free server. Measured: 3.9 ms per update, p97.5 under 115 ms at 10 connections. Counters reset only if the database crashes. |
+| 009 | Background work as timed, idempotent jobs inside the API process (dispatch timeouts, auto-confirm, trust refresh, evidence screening, fraud rules, location purge), with state and retries in PostgreSQL | 006 (BullMQ) | Same guarantees for one API process: idempotent, retried, visible in tables. Several API processes would need a queue or advisory locks (docs/KNOWN_LIMITATIONS.md). |
+| 010 | Live updates over server-sent events from an in-process event hub, with REST snapshots and polling as fallback; chat polls every 10 s | 007 (Socket.IO + Redis) | One-way updates are enough for tracking. They work through Caddy without sticky sessions. |
+| 011 | Redis stays in the local Compose file but is not used by the code; it is off on the public server | 006 | It can be removed later or adopted if the API is scaled out. |
+| 012 | Staff permissions come from one matrix (`permissions.ts`), checked by a route × role test | 003 (RBAC) | The console only mirrors what the API enforces. |
+| 013 | The AI service is internal only (private network) and called by the API with timeouts; the product degrades to manual choices when it is down | 004 | No browser or third party talks to it; documents never leave the server. |
+| 014 | Public deployment: one ARM machine (Oracle Always Free) with Docker Compose; only Caddy (HTTPS) is exposed; the API is served under `/api` on the site and staff addresses | 002, 003 | Free, data in India, first-party cookies with no CORS. See docs/DEPLOYMENT_GUIDE.md and docs/HOSTING_OPTIONS.md. |
+| 015 | The OpenAPI file (`infra/openapi.yaml`, Phase 4) is not maintained. docs/API_DOCUMENTATION.md plus a test that fails on any undocumented route are the contract record. | 004 (generated OpenAPI) | Kept honest with less tooling. Generating OpenAPI from the zod schemas is future work. |

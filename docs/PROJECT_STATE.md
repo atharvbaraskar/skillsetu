@@ -1,12 +1,39 @@
 # SkillSetu 2.0 project state
 
+## 20 December 2026: Phase K, final documentation (feat/phase-j-deploy)
+
+| Deliverable (master brief §26) | Where | How it is kept true |
+|---|---|---|
+| README | README.md (rewritten for the finished project) | |
+| SRS (traceable) | docs/SRS.md: 66 requirements with implementation, evidence and honest status | test names checked against the repository |
+| Database documentation | docs/DATABASE_DOCUMENTATION.md: 65 tables and views, 512 columns, 107 foreign keys, ER diagram | generated from a freshly migrated database (`bash scripts/docs/make-db-doc.sh`) |
+| API documentation | docs/API_DOCUMENTATION.md: every route, who may call it, why | `api-doc.test.ts` fails on an undocumented route |
+| AI architecture | docs/AI_ARCHITECTURE.md | |
+| Trust and matching algorithms | docs/TRUST_SCORE_ALGORITHM.md, docs/MATCHING_ALGORITHM.md | worked examples computed with the production functions |
+| Security threat model | docs/SECURITY_THREAT_MODEL.md (STRIDE, with the test for each control) | |
+| Setup and deployment guides | docs/SETUP_GUIDE.md (renamed from TEAM_SETUP), docs/DEPLOYMENT_GUIDE.md (renamed from DEPLOYMENT) | |
+| Known limitations | docs/KNOWN_LIMITATIONS.md | |
+| 15 Mermaid diagrams | docs/DIAGRAMS.md | all render with mermaid-cli; the state machines match the database triggers |
+| Model cards for all five modules | docs/model-cards/AI-01 to AI-05 (AI-03 added) | |
+| Ten-minute demonstration | docs/DEMO_SCRIPT.md §3 (five AI modules and the full marketplace), honest scope updated | |
+| Architecture decisions | docs/ARCHITECTURE_DECISIONS.md: as-built ADRs 008–015 (PostgreSQL limits and jobs, SSE, permission matrix, Oracle deployment) | |
+| Handover | docs/HANDOVER.md brought up to date | |
+| Phase Q PR text | docs/pull-requests/PHASE_Q.md (outstanding since Phase Q) | |
+
+**Found while documenting and fixed:**
+- The onboarding evidence routes used a hard-coded staff role list instead of the permission matrix. They now use the matrix and are covered by the matrix test (312 checks).
+- Redis was never used by the code; it is now off on the server.
+- Two traceability rows (RES-01, SYS-01) were stale.
+
+**What remains (needs the team):** deploying on Oracle, Razorpay test keys, consented real evidence for AI-01, AI-02 and AI-03, and a legal review (docs/KNOWN_LIMITATIONS.md, docs/HANDOVER.md §7).
+
 ## 20 December 2026: Phase J, deployment preparation for Oracle Always Free (feat/phase-j-deploy)
 
 | Area | State |
 |---|---|
 | Choice | Oracle Cloud Always Free (ARM), free sslip.io addresses, e-mail-verified sign-up (team decisions, 20 December). |
 | Public mode | `PHONE_VERIFICATION=off`: sign-up and reset by e-mail; the phone is kept and marked not verified (sign-up page and profile, en/hi/mr); `GET /policy`. The API refuses this mode without SMTP, HTTPS origins and secure cookies, and with the dev mailbox or demo tools on. Secure cookies by setting. `TRUST_PROXY`, with every rate limit using the visitor's address. |
-| Deployment files | `deploy/compose.prod.yaml` (only Caddy published; restart policies; backup service), `deploy/Caddyfile` (site and staff addresses, API under /api, console headers, no access log), `deploy/db/Dockerfile` (PostGIS for ARM and x86), `deploy/backup.sh` (daily `pg_dump`, 14 days), `deploy/init-server.sh` (secrets generated on the server), docs/DEPLOYMENT.md (runbook, backups, restore, updates). ClamAV moved to the official multi-architecture Debian image. |
+| Deployment files | `deploy/compose.prod.yaml` (only Caddy published; restart policies; backup service), `deploy/Caddyfile` (site and staff addresses, API under /api, console headers, no access log), `deploy/db/Dockerfile` (PostGIS for ARM and x86), `deploy/backup.sh` (daily `pg_dump`, 14 days), `deploy/init-server.sh` (secrets generated on the server), docs/DEPLOYMENT_GUIDE.md (runbook, backups, restore, updates). ClamAV moved to the official multi-architecture Debian image. |
 | Checks | CI job `deploy-check`; `public-deploy.integration.ts`; all 18 integration suites now run in CI through `scripts/integration.sh` (CI ran only 2 before). |
 | Fixed | Reviews were stamped with the database clock but published by the application clock; a date-dependent test failure exposed it. |
 | Not done | Nothing is deployed. The team creates the Oracle account and machine (steps 1–4), then I can help with the rest after confirmation. |
@@ -194,7 +221,7 @@ This branch builds on the UI-alignment slice below. One commit per work item:
 | 9. AI-03 round 2 | debc6d6 | Lexicon v2, motor/pump rule, three trade choices on every answer, and an optional Ollama stage off by default. See AI_EVALUATION_REPORT.md. |
 | 7. Accessibility audit | 8f01f04 | Three axe findings fixed: the area button's spoken name, the "View & book" button name, and the rating colour contrast. The Find page shows trade names in Hindi and Marathi. Opening `localhost:3000` redirects to `127.0.0.1:3000` in local development. |
 
-**Team setup:** `scripts/setup-dev.ps1` and `scripts/start-dev.ps1` take a fresh clone to a running stack (docs/TEAM_SETUP.md). A fresh clone from GitHub was checked end to end against an empty database.
+**Team setup:** `scripts/setup-dev.ps1` and `scripts/start-dev.ps1` take a fresh clone to a running stack (docs/SETUP_GUIDE.md). A fresh clone from GitHub was checked end to end against an empty database.
 
 Migrations 005 to 007 only add tables and columns. Their down scripts revoke access and keep the rows.
 

@@ -396,3 +396,18 @@ Commands run from the repository root in Git Bash on the 8 GB laptop.
 - The public spec's sitemap count had been stale since the area pages were added.
 - The video-review spec failed until the evidence storage was running; in back-to-back runs the staff specs hit the sign-in limit and code-replay protection; a shared staff session fixed the harness.
 - The upload check first assumed wrong status codes (registration answers 202, submission 201).
+
+## Phase K: final documentation, 20 December 2026 (feat/phase-j-deploy)
+
+| Check | Command | Result |
+|---|---|---|
+| Types, lint | `npm run typecheck`, `npm run lint` | pass |
+| Unit (JS) | `npm test` | 11/11 root + 20/20 API (new `api-doc.test.ts`: all 122 served routes plus the development mailbox are listed in docs/API_DOCUMENTATION.md) |
+| Integration | `bash scripts/integration.sh` | First run 17/18: the `staff-ops` suite's process died with "JavaScript heap out of memory" at a 36 MB heap, because the laptop was out of memory (about 400 MB free). It passes alone, and the second full run passed 18/18. The permission matrix now has 312 checks (evidence routes added) and member isolation 263 (the `/policy` row added). |
+| Database documentation | `bash scripts/docs/make-db-doc.sh` | generated from 23 migrations on a disposable database: 65 tables and views, 512 columns, 107 foreign keys |
+| Diagrams | mermaid-cli 11, using the Playwright Chromium, on each of the 15 diagrams | all 15 render without errors; two inspected as images |
+| Worked examples | `computeTrust` and `rank` run directly | newcomer 71, proven 94, troubled 63; ranking 90, 81, 68 with two exclusions (recorded in the algorithm documents) |
+
+**Fixed:**
+- The onboarding evidence routes took staff roles from a hard-coded list; they now use the permission matrix.
+- Corrected in drafts before committing: the password-hash name (Argon2id, not scrypt), the AI worker interval (15 s), the hazard numbers in the AI-03 card (112 only for fire and smoke; gas uses 1906), and two test references in the SRS.
