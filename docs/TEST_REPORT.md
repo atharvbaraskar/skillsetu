@@ -411,3 +411,15 @@ Commands run from the repository root in Git Bash on the 8 GB laptop.
 **Fixed:**
 - The onboarding evidence routes took staff roles from a hard-coded list; they now use the permission matrix.
 - Corrected in drafts before committing: the password-hash name (Argon2id, not scrypt), the AI worker interval (15 s), the hazard numbers in the AI-03 card (112 only for fire and smoke; gas uses 1906), and two test references in the SRS.
+
+## Header fix, 20 December 2026 (feat/phase-j-deploy)
+
+Reported by the team from a screenshot: when signed in, the area chip ("Sadashiv Peth, Pune") slid under "Find a professional". The signed-in header needs about 1,290 px but is 1,240 px wide, and the chip could not shrink.
+
+| Check | Command | Result |
+|---|---|---|
+| Before the fix | a Playwright measurement script (scratch, same logic as the new spec) at 11 widths × 3 languages | 18 of 33 combinations overlapped, by 7–289 px, including 1,366–1,920 px in English |
+| After the fix | `npx playwright test -c playwright.stack.config.ts tests/e2e/header-fit.spec.ts --reporter=line --retries=0` | 1 passed (7 widths × 3 languages, no overlap, no sideways scroll, one area chip visible) |
+| Lint | `npm run lint` | pass |
+
+**Fix:** the logo, menu and account no longer shrink; only the area chip gives way (its name ends in "…"). Menu spacing is compact on desktop, the tagline wraps under the logo, menu icons hide below 1,180 px, the area chip moves to its own row below 1,100 px (as on phones), and the first name hides below 960 px. The rules apply only to the website header (`site-topbar`), not the staff console.

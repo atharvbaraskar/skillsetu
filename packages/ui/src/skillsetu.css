@@ -218,8 +218,18 @@ a.btn{text-decoration:none}
 .clear-area{display:block;margin:14px auto 0}
 .place-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:0 0 16px}
 .place-line strong{color:var(--ink)}
+/* The signed-in header is wider than 1240 px at full size. Only the area chip may give way (its name ends in "…");
+   the logo, menu and account stay whole, so nothing slides under anything else (checked from 770 to 1920 px in en/hi/mr). */
 @media(max-width:1180px){.brand-text small{display:none}}
-@media(max-width:1000px){.location-button{max-width:170px}}
+.site-topbar .brand{flex-shrink:0}
+.site-topbar .brand-text{width:min-content}
+.site-topbar .location-desktop{min-width:0}
+.site-topbar .nav-links,.site-topbar .nav-actions{flex-shrink:0}
+.site-topbar .nav-link,.site-topbar .user-name{white-space:nowrap}
+@media(min-width:761px){.site-topbar .nav-inner{gap:16px}.site-topbar .nav-links{gap:2px}.site-topbar .nav-link{padding:10px 10px}}
+@media(min-width:761px) and (max-width:1180px){.site-topbar .nav-link svg{display:none}.site-topbar .nav-inner{padding:0 20px}}
+@media(min-width:761px) and (max-width:1100px){.site-topbar .location-desktop{display:none}.site-topbar .location-row{display:block;max-width:1240px;margin:auto;padding:0 20px 9px}.site-topbar .location-row .location-button{max-width:320px}}
+@media(min-width:761px) and (max-width:960px){.site-topbar .user-name{display:none}}
 @media(max-width:760px){.nav-inner{height:60px}.location-desktop{display:none}.location-row{display:block;padding:0 17px 9px}.location-row .location-button{max-width:none;width:100%}.location-row .location-text{flex:1}.nav-links{top:58px}.locality-list{grid-template-columns:1fr}}
 
 /* Development mailbox: local testing only, shown on the email and phone code steps. */

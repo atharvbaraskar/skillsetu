@@ -44,7 +44,7 @@ export function SiteHeader() {
   }
   return (
     <>
-    <header className="topbar">
+    <header className="topbar site-topbar">
       <div className="nav-inner">
         <div className="brand-group">
         <Link className="brand" href={href('')}>
