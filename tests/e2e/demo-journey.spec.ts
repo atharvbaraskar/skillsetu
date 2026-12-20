@@ -1,6 +1,6 @@
 // The external demo, end to end, exactly as a presenter clicks it (docs/DEMO_SCRIPT.md §3b):
 // a new customer signs up with an email code, describes a problem, books the demo electrician
-// Rahul Patil (Kothrud), follows him on the live map (simulated travel, labelled so), shares the
+// Rahul Patil (Kothrud) "as soon as possible" (he is online for urgent jobs), follows him on the live map (simulated travel, labelled so), shares the
 // start code, approves an extra part, pays with the demo UPI button (no money moves), downloads
 // the receipt and leaves a review. Everything here is synthetic.
 //
@@ -32,6 +32,12 @@ test('external demo: sign up with an email code → book → live map → start 
   const page = await customerContext.newPage();
   // The customer has picked their area (Kothrud) with the header chip.
   await page.addInitScript(() => localStorage.setItem('skillsetu.locality', JSON.stringify({slug: 'kothrud', name: 'Kothrud'})));
+
+  // 0. Rahul is signed in on his phone and online for urgent jobs, so "As soon as possible" is offered.
+  const proContext = await browser.newContext({baseURL: base, viewport: VIEW, ...(process.env.DEMO_RECORD_PRO === 'off' ? {} : video)});
+  const pro = await proContext.newPage();
+  await demoLogin(pro, RAHUL.email, RAHUL.password);
+  expect((await apiCall(pro, '/market/pro/online', {online: true})).status).toBe(200);
 
   // 1. Sign up with an email code (and the phone code, both shown in the local development mailbox).
   await page.goto('/en');
@@ -72,17 +78,16 @@ test('external demo: sign up with an email code → book → live map → start 
   await snap(page, 'ai-and-matches');
   await pause(page, 2);
 
-  // 3. Book Rahul: address, a free one-hour window, review the price and policy, confirm.
+  // 3. Book Rahul as soon as possible: address, "As soon as possible", review the price and policy, confirm.
   await rahul.getByRole('button', {name: 'Book'}).click();
   const dialog = page.getByRole('dialog', {name: /^Book /});
   await dialog.getByLabel('Service address').fill('Flat 4, Demo Residency, Kothrud (synthetic address)');
   await pause(page, 0.5);
   await dialog.getByRole('button', {name: 'Next: choose a time'}).click();
-  const times = dialog.getByRole('radiogroup', {name: 'Time'}).getByRole('radio');
-  await expect(times.first()).toBeVisible();
-  await times.first().click();
+  await dialog.getByRole('radiogroup', {name: 'When'}).getByRole('radio', {name: 'As soon as possible'}).click();
   await pause(page, 0.5);
   await dialog.getByRole('button', {name: 'Next: review'}).click();
+  await expect(dialog.getByText('As soon as possible').first()).toBeVisible();
   await expect(dialog.getByText('Visit and inspection charge')).toBeVisible();
   await snap(page, 'booking-review');
   await pause(page, 1.5);
@@ -95,9 +100,6 @@ test('external demo: sign up with an email code → book → live map → start 
   await pause(page);
 
   // 4. Rahul (second browser) accepts, taps "On my way" and starts the demo travel.
-  const proContext = await browser.newContext({baseURL: base, viewport: VIEW, ...(process.env.DEMO_RECORD_PRO === 'off' ? {} : video)});
-  const pro = await proContext.newPage();
-  await demoLogin(pro, RAHUL.email, RAHUL.password);
   await pro.goto('/en/pro/jobs');
   const job = pro.locator('.booking-card', {hasText: 'My ceiling fan is making a grinding noise'}).filter({has: pro.getByRole('button', {name: 'Accept'})}).first();
   await expect(job).toBeVisible();
@@ -186,6 +188,13 @@ test('external demo: sign up with an email code → book → live map → start 
   const done = (await apiCall(page, '/market/bookings')).json.bookings.find((b: {id: string}) => b.id === booking.id);
   expect(done.status).toBe('Closed');
   expect(done.review.rating).toBe(5);
+  // The receipt keeps the booked time ("as soon as possible", today) apart from when the work was done.
+  const receipt = (await apiCall(page, `/market/bookings/${booking.id}/receipt`)).json;
+  expect(receipt.booking.mode).toBe('now');
+  const day = (iso: string) => new Date(iso).toLocaleDateString('en-IN', {timeZone: 'Asia/Kolkata'});
+  expect(day(receipt.booking.requestedAt)).toBe(day(receipt.booking.completedAt));
+  expect(Date.parse(receipt.booking.requestedAt)).toBeLessThanOrEqual(Date.parse(receipt.booking.completedAt));
+  expect(day(receipt.booking.completedAt)).toBe(day(receipt.payment.paidAt));
   await pause(page, 2);
   await snap(page, 'reviewed');
 

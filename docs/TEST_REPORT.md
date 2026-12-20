@@ -453,3 +453,21 @@ The customer's tracking panel was redesigned at the team's request: an arrival b
 
 Runs on this laptop need the test runner capped (`NODE_OPTIONS=--max-semi-space-size=2 --max-old-space-size=384`) while VS Code, Docker, MySQL and other programs are open.
 
+## Receipt dates and the "as soon as possible" demo, 20 December 2026 (feat/phase-j-deploy)
+
+Reported by the team: a demo receipt showed the visit on 21 Dec but payment on 20 Dec. Two causes:
+- The demo had booked the next free window, the next morning, and the professional then did the job at once.
+- The receipt labelled the booked slot "Visit" and the closing time "Completed".
+
+**Fixes:**
+- **Receipts:** the receipt now shows "Booked for" (for an urgent booking, "As soon as possible (requested …)"), "Work completed" (when the professional marked it done) and "Paid on". Receipts issued earlier keep their stored snapshot and fall back to the old fields.
+- **Demo:** Rahul is online for urgent jobs, and the customer books "As soon as possible", as in a delivery app.
+
+| Check | Command | Result |
+|---|---|---|
+| Types, lint | `npx tsc --noEmit -p services/api`, `npx eslint` on the changed files | pass |
+| Payments and receipts | `INT_PORT=56433 INT_TESTS=payments.integration.ts bash scripts/integration.sh` | 1 passed (new: the receipt carries the booking mode and the real completion time) |
+| Demo journey | `tests/e2e/demo-journey.spec.ts` with `DEMO_RECORD`, `DEMO_RECORD_PRO=off`, `DEMO_PACE_MS=1500` | 1 passed (1.2 min). New checks: the booking is "now", and the request, completion and payment fall on the same day in that order. The PDF read with PyMuPDF: "Booked for: As soon as possible (requested 20 Dec 2026, 10:09 pm) · Work completed: 20 Dec 2026, 10:09 pm · Paid on: 20 Dec 2026, 10:10 pm". |
+
+A first attempt printed the rounded urgent slot ("10:15 pm"), which is later than the 10:07 pm completion. The receipt now prints the request time instead.
+

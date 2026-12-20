@@ -200,6 +200,11 @@ test('Razorpay test-mode payments, receipts, earnings ledger and payouts', async
     assert.deepEqual(r1.body.lines.map((l: { label: string; amountPaise: number }) => [l.label, l.amountPaise]), [['Visit charge', 24900], ['नल की मरम्मत (tap repair)', 30000], ['Washer', 1000]]);
     assert.deepEqual([r1.body.feePaise, r1.body.totalPaise, r1.body.payment.method, r1.body.payment.reference], [1000, total, 'razorpay', payId]);
     assert.equal((await pro.call(`/bookings/${a.id}/receipt`)).body.number, r1.body.number, 'the same number every time');
+    // The booked time and the time the work was marked done are kept apart (a visit may come early).
+    assert.equal(typeof r1.body.booking.mode, 'string');
+    assert.ok(r1.body.booking.slotStart);
+    const { rows: [done] } = await admin.query('SELECT completed_at FROM marketplace.bookings WHERE id=$1', [a.id]);
+    assert.equal(r1.body.booking.completedAt, done.completed_at ? new Date(done.completed_at).toISOString() : null);
     const pdf = await customer.call(`/bookings/${a.id}/receipt.pdf`);
     assert.equal(pdf.status, 200);
     assert.equal(pdf.pdf!.subarray(0, 5).toString(), '%PDF-');

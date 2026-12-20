@@ -25,7 +25,11 @@ export interface ReceiptSnapshot {
   number: string;
   issuedAt: string;
   purpose: 'bill' | 'cancel_charge';
-  booking: { ref: string; trade: string; service: string | null; locality: string | null; slotStart: string; closedAt: string | null };
+  /**
+   * slotStart is the booked time; completedAt is when the professional marked the work done (receipts
+   * issued before 20 Dec 2026 lack it and mode, and show closedAt instead).
+   */
+  booking: { ref: string; trade: string; service: string | null; locality: string | null; slotStart: string; closedAt: string | null; completedAt?: string | null; mode?: string; requestedAt?: string };
   customer: string;
   professional: string;
   lines: { label: string; kind: string; quantity: number; unitPaise: number; amountPaise: number }[];
@@ -106,8 +110,11 @@ export function receiptPdf(r: ReceiptSnapshot): Promise<Buffer> {
   detail('Booking', r.booking.ref);
   detail('Service', r.booking.service ? `${r.booking.service} (${r.booking.trade})` : r.booking.trade);
   detail('Area', r.booking.locality ?? '—');
-  detail('Visit', when(r.booking.slotStart));
-  if (r.purpose === 'bill') detail('Completed', when(r.booking.closedAt));
+  // The booked time and the real work time are separate lines: a professional may come earlier
+  // than booked if the customer agrees and gives the start code at the door.
+  // "As soon as possible" shows when the customer asked (its slot is only rounded up to a quarter hour).
+  detail('Booked for', r.booking.mode === 'now' ? `As soon as possible (requested ${when(r.booking.requestedAt ?? r.booking.slotStart)})` : when(r.booking.slotStart));
+  if (r.purpose === 'bill') detail('Work completed', when(r.booking.completedAt ?? r.booking.closedAt));
   detail('Professional', r.professional);
   detail('Customer', r.customer);
 
@@ -153,7 +160,7 @@ export function receipts({ pool, actor }: { pool: pg.Pool; actor: (req: Request)
   /** Creates the receipt the first time (numbered, snapshot kept) and returns it. */
   async function ensure(id: string, a: Actor): Promise<ReceiptSnapshot> {
     const { rows: [b] } = await pool.query(
-      `SELECT b.id,b.ref,b.status,b.trade,b.slot_start,b.closed_at,b.updated_at,b.payment_status,b.payment_method,b.cancel_charge_paise,b.platform_fee_paise,
+      `SELECT b.id,b.ref,b.status,b.trade,b.mode,b.created_at,b.slot_start,b.completed_at,b.closed_at,b.updated_at,b.payment_status,b.payment_method,b.cancel_charge_paise,b.platform_fee_paise,
          b.customer,b.professional,ca.display_name AS customer_name,pa.display_name AS professional_name,l.name AS locality_name,s.name_en AS service_name,
          (SELECT row_to_json(p) FROM (SELECT payment_id,paid_at FROM marketplace.payments WHERE booking=b.id AND status='Paid' ORDER BY paid_at DESC LIMIT 1) p) AS online
        FROM marketplace.bookings b JOIN identity_v3.accounts ca ON ca.id=b.customer JOIN identity_v3.accounts pa ON pa.id=b.professional
@@ -183,7 +190,7 @@ export function receipts({ pool, actor }: { pool: pg.Pool; actor: (req: Request)
       number: n.number,
       issuedAt: new Date(n.issued_at).toISOString(),
       purpose: paidBill ? 'bill' : 'cancel_charge',
-      booking: { ref: b.ref, trade: b.trade, service: b.service_name ?? null, locality: b.locality_name ?? null, slotStart: new Date(b.slot_start).toISOString(), closedAt: b.closed_at ? new Date(b.closed_at).toISOString() : null },
+      booking: { ref: b.ref, trade: b.trade, service: b.service_name ?? null, locality: b.locality_name ?? null, slotStart: new Date(b.slot_start).toISOString(), closedAt: b.closed_at ? new Date(b.closed_at).toISOString() : null, completedAt: b.completed_at ? new Date(b.completed_at).toISOString() : null, mode: b.mode, requestedAt: new Date(b.created_at).toISOString() },
       customer: b.customer_name,
       professional: b.professional_name,
       lines,
