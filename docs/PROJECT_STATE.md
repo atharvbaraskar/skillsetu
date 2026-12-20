@@ -1,5 +1,9 @@
 # SkillSetu 2.0 project state
 
+## 20 December 2026: Phase J, hosting research (feat/phase-j-hosting)
+
+Six options compared with prices in docs/HOSTING_OPTIONS.md. Recommended: one 8 GB VPS in an Indian region running the existing Compose setup (E2E Networks about ₹2,800–3,400 a month plus GST, or DigitalOcean Bangalore $48), with Oracle Always Free or the Azure for Students credit as zero-cost routes. **Nothing deployed or bought; waiting for the team's choice.**
+
 ## 19 December 2026: Phase I, tests, security, performance, PWA and resilience (feat/phase-i-hardening)
 
 | Area | State |
@@ -16,7 +20,7 @@
 | Dev database | Migration 023 applied (counters only; no rows changed). |
 | Open | Deployment must keep the console's headers and set Express `trust proxy` for the real proxy (Phase J). The Razorpay online branch still awaits test keys. Webhooks need a public URL. |
 
-Next phase: J (hosting research with prices; no deployment or spending until you choose).
+Phase J research followed; deployment waits for the team's choice.
 
 ## 19 December 2026: Phase H, staff roles, people, physical verification, catalogue, analytics and audit (feat/phase-h-staff)
 
