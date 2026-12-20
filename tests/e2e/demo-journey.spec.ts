@@ -118,14 +118,19 @@ test('external demo: sign up with an email code → book → live map → start 
   // 5. The customer follows him on the live map: the marker moves every few seconds.
   await page.reload();
   const live = card.getByRole('region', {name: 'Live location'});
-  await expect(live).toContainText(/About [\d.]+ km away in a straight line\. Estimated arrival around/, {timeout: 30000});
+  await expect(live).toContainText(/Arriving (in \d+ min|now)/, {timeout: 30000});
   await expect(live).toContainText('Simulated travel (demo), not real GPS');
+  await expect(live.locator('.track-rider-badge.simulated')).toBeVisible();
+  await expect(live.locator('.track-home-pin')).toBeVisible();
   await live.scrollIntoViewIfNeeded();
-  const first = await live.locator('.live-map-head strong').textContent();
+  const first = await live.locator('.track-detail').textContent();
   await snap(page, 'live-map-start');
-  await expect(live.locator('.live-map-head strong')).not.toHaveText(first!, {timeout: 30000});
-  await pause(page, 6);
+  // The distance left shrinks as the marker moves along the route.
+  await expect(live.locator('.track-detail')).not.toHaveText(first!, {timeout: 30000});
+  await pause(page, 8);
   await snap(page, 'live-map-closer');
+  await pause(page, 8);
+  await snap(page, 'live-map-nearly-there');
 
   // 6. Rahul arrives; the customer reads out the start code; he starts the job.
   await proCard.getByRole('button', {name: 'Arrived'}).click();

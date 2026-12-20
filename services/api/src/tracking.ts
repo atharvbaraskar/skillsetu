@@ -27,6 +27,10 @@ const CITY_KMH = 18;
 /** The customer's area is shown as a circle around the locality centre, never the exact address. */
 const AREA_RADIUS_M = 800;
 const MAX_STREAMS_PER_ACCOUNT = 4;
+/** Simulated travel: this many points, one every simulateStepMs (default 40 × 1.5 s, about a minute). */
+const SIMULATED_STEPS = 40;
+/** At most this many route vertices are sent to the page on each update. */
+const MAX_ROUTE_POINTS = 240;
 const STREAM_CHECK_MS = 20000;
 const STREAM_MAX_MS = 15 * 60000;
 
@@ -53,9 +57,52 @@ export interface TrackView {
   point: { lat: number; lng: number; accuracyM: number | null; source: 'device' | 'simulated'; at: string; ageSeconds: number } | null;
   trail: [number, number][];
   distanceKm: number | null;
+  /** 'road' when the distance is measured along the route; 'straight' when it is a straight line. */
+  distanceKind: 'road' | 'straight' | null;
   etaMinutes: number | null;
   etaAt: string | null;
+  /**
+   * A road route between the professional's base area and the customer's area (both public area
+   * centres, never anyone's GPS), used for simulated travel only. `index` is the route vertex
+   * nearest the current point: the page draws [0..index] as travelled and the rest as ahead.
+   */
+  route: { path: [number, number][]; index: number } | null;
   demoTools?: boolean;
+}
+
+type LatLng = { lat: number; lng: number };
+/** Asks an OSRM-compatible router for a driving route between two area centres; null on any failure. */
+async function roadRoute(base: string, from: LatLng, to: LatLng): Promise<[number, number][] | null> {
+  try {
+    const url = `${base.replace(/\/$/, '')}/route/v1/driving/${from.lng},${from.lat};${to.lng},${to.lat}?overview=full&geometries=geojson`;
+    const r = await fetch(url, { signal: AbortSignal.timeout(5000), headers: { 'User-Agent': 'SkillSetu-demo-routing' } });
+    if (!r.ok) return null;
+    const body = (await r.json()) as { routes?: { geometry?: { coordinates?: [number, number][] } }[] };
+    const coords = body.routes?.[0]?.geometry?.coordinates;
+    if (!coords || coords.length < 2) return null;
+    const path = coords.map(([lng, lat]) => [lat, lng] as [number, number]);
+    // Thin long routes evenly, always keeping both ends.
+    if (path.length <= MAX_ROUTE_POINTS) return path;
+    const step = (path.length - 1) / (MAX_ROUTE_POINTS - 1);
+    return Array.from({ length: MAX_ROUTE_POINTS }, (_, i) => path[Math.round(i * step)]!);
+  } catch {
+    return null;
+  }
+}
+/** Cumulative distance (km) at each vertex of a path. */
+const cumulative = (path: [number, number][]) => path.reduce<number[]>((acc, p, i) => {
+  acc.push(i === 0 ? 0 : acc[i - 1]! + distanceKm(path[i - 1]![0], path[i - 1]![1], p[0], p[1]));
+  return acc;
+}, []);
+/** The point a given distance (km) along a path. */
+function along(path: [number, number][], sums: number[], km: number): LatLng {
+  let i = 1;
+  while (i < path.length - 1 && sums.at(i)! < km) i++;
+  const a = path.at(i - 1)!, b = path.at(i)!;
+  const before = sums.at(i - 1)!;
+  const span = sums.at(i)! - before;
+  const f = span > 0 ? Math.min(1, Math.max(0, (km - before) / span)) : 1;
+  return { lat: a[0] + (b[0] - a[0]) * f, lng: a[1] + (b[1] - a[1]) * f };
 }
 
 export interface TrackingOptions {
@@ -65,12 +112,19 @@ export interface TrackingOptions {
   demoTools?: boolean;
   /** Milliseconds between simulated points; tests pass a small value. */
   simulateStepMs?: number;
+  /**
+   * OSRM-compatible router for the simulated ride's road route (ROUTING_URL). Only the two public
+   * area centres are sent. Unset: the simulation moves in a straight line, as before.
+   */
+  routeUrl?: string;
 }
 
-export function tracking({ pool, actor, demoTools = false, simulateStepMs = 4000 }: TrackingOptions) {
+export function tracking({ pool, actor, demoTools = false, simulateStepMs = 1500, routeUrl }: TrackingOptions) {
   const router = express.Router();
   const streams = new Map<string, number>();
   const simulations = new Map<string, NodeJS.Timeout>();
+  /** Road routes of running or finished simulated rides, kept while the trip is live. */
+  const routes = new Map<string, { path: [number, number][]; sums: number[] }>();
 
   /** The trip as one viewer may see it; 404 for anyone but the booking's customer or professional. */
   async function view(id: string, viewer: Actor): Promise<TrackView> {
@@ -94,7 +148,24 @@ export function tracking({ pool, actor, demoTools = false, simulateStepMs = 4000
       : [];
     const last = points[0];
     const area = b.lat == null ? null : { name: b.area as string, lat: Number(b.lat), lng: Number(b.lng), radiusM: AREA_RADIUS_M };
-    const km = last && area ? distanceKm(last.lat, last.lng, area.lat, area.lng) : null;
+    if (!live) routes.delete(id);
+    // A simulated ride follows its road route: distance is what is left along it.
+    const ride = live && last?.source === 'simulated' ? routes.get(id) : undefined;
+    let route: TrackView['route'] = null;
+    let km: number | null = null;
+    if (ride && last) {
+      let index = 0;
+      let best = Infinity;
+      ride.path.forEach((p, i) => {
+        const d = distanceKm(last.lat, last.lng, p[0], p[1]);
+        if (d < best) [best, index] = [d, i];
+      });
+      // The nearest vertex may lie just behind the marker: count from the next one then.
+      const next = Math.min(index + 1, ride.path.length - 1);
+      const vertex = ride.path.at(next)!;
+      km = (ride.sums.at(-1)! - ride.sums.at(next)!) + distanceKm(last.lat, last.lng, vertex[0], vertex[1]);
+      route = { path: ride.path, index };
+    } else if (last && area) km = distanceKm(last.lat, last.lng, area.lat, area.lng);
     const minutes = km === null ? null : Math.max(1, Math.round((km / CITY_KMH) * 60));
     const now = new Date(b.now).getTime();
     return {
@@ -108,8 +179,10 @@ export function tracking({ pool, actor, demoTools = false, simulateStepMs = 4000
         : null,
       trail: points.map((p) => [p.lat, p.lng] as [number, number]).reverse(),
       distanceKm: km === null ? null : Math.round(km * 10) / 10,
+      distanceKind: km === null ? null : route ? 'road' : 'straight',
       etaMinutes: minutes,
       etaAt: minutes === null ? null : new Date(now + minutes * 60000).toISOString(),
+      route,
       demoTools: viewer.id === b.professional ? demoTools : undefined,
     };
   }
@@ -230,9 +303,10 @@ export function tracking({ pool, actor, demoTools = false, simulateStepMs = 4000
     res.status(202).json({ stored: true });
   });
 
-  // "Simulate travel (demo)": the server moves a marker in a straight line from the
-  // professional's base area towards the customer's area, one point every few seconds, all
-  // stored as 'simulated'. It is offered only with DEMO_TOOLS=on and never claims to be GPS.
+  // "Simulate travel (demo)": the server moves a marker from the professional's base area towards
+  // the customer's area, one point every 1.5 s for about a minute, all stored as 'simulated'.
+  // With ROUTING_URL set it follows a road route between the two area centres; otherwise a
+  // straight line. It is offered only with DEMO_TOOLS=on and never claims to be GPS.
   router.post('/pro/bookings/:id/simulate-travel', async (req, res) => {
     const a = await actor(req);
     if (a.role !== 'professional') fail(403, 'role_denied');
@@ -255,13 +329,17 @@ export function tracking({ pool, actor, demoTools = false, simulateStepMs = 4000
     // Same area, or no base area: start about 3 km north-west so there is a route to show.
     let from = b.from_lat == null ? null : { lat: Number(b.from_lat), lng: Number(b.from_lng) };
     if (!from || distanceKm(from.lat, from.lng, to.lat, to.lng) < 1) from = { lat: to.lat + 0.02, lng: to.lng - 0.02 };
-    const steps = 15;
+    const path = (routeUrl ? await roadRoute(routeUrl, from, to) : null) ?? ([[from.lat, from.lng], [to.lat, to.lng]] as [number, number][]);
+    const sums = cumulative(path);
+    const total = sums[sums.length - 1]!;
+    if (path.length > 2) routes.set(id, { path, sums });
+    const steps = SIMULATED_STEPS;
     let step = 0;
     const next = async () => {
       step += 1;
-      // Ends about 5 % short of the centre: the professional still taps "Arrived".
-      const f = (step / steps) * 0.95;
-      const ok = await store(id, a.id, { lat: from.lat + (to.lat - from.lat) * f, lng: from.lng + (to.lng - from.lng) * f, accuracy: null, source: 'simulated' }).catch(() => false);
+      // Ends about 3 % short of the centre: the professional still taps "Arrived".
+      const at = along(path, sums, total * (step / steps) * 0.97);
+      const ok = await store(id, a.id, { lat: at.lat, lng: at.lng, accuracy: null, source: 'simulated' }).catch(() => false);
       if (!ok || step >= steps) {
         clearInterval(simulations.get(id));
         simulations.delete(id);
@@ -271,7 +349,7 @@ export function tracking({ pool, actor, demoTools = false, simulateStepMs = 4000
     timer.unref();
     simulations.set(id, timer);
     await next();
-    res.status(202).json({ running: true, steps, everySeconds: simulateStepMs / 1000 });
+    res.status(202).json({ running: true, steps, everySeconds: simulateStepMs / 1000, road: path.length > 2 });
   });
 
   return router;

@@ -36,10 +36,12 @@ test('live location with consent, simulated travel, live map, earnings and job h
   // The customer sees the live map with an estimated, straight-line arrival.
   await page.goto('/en/bookings');
   const live = page.locator('.booking-card', {hasText: job.ref}).getByRole('region', {name: 'Live location'});
-  await expect(live).toContainText(/About [\d.]+ km away in a straight line\. Estimated arrival around/);
+  await expect(live).toContainText(/Arriving (in \d+ min|now)/);
+  await expect(live).toContainText(/[\d.]+ km in a straight line/); // real GPS is never sent to a router
   await expect(live).toContainText('Live from the professional’s phone');
   await expect(live.locator('.leaflet-control-attribution')).toContainText('OpenStreetMap');
-  await expect(live.locator('path.leaflet-interactive')).toHaveCount(2); // the area circle and the marker
+  await expect(live.locator('.track-rider-badge')).toBeVisible(); // the professional
+  await expect(live.locator('.track-home-pin')).toBeVisible(); // the customer's area, not the address
   expect((await new AxeBuilder({page}).withTags(TAGS).analyze()).violations.map((v) => v.id)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.screenshot({path: info.outputPath('live-map-390.png'), fullPage: true});
@@ -49,6 +51,7 @@ test('live location with consent, simulated travel, live map, earnings and job h
   await card.getByRole('button', {name: 'Simulate travel (demo)'}).click();
   await expect(pro.getByText(/Simulated travel started \(demo\)/)).toBeVisible();
   await expect(live).toContainText('Simulated travel (demo), not real GPS', {timeout: 20000});
+  await expect(live.locator('.track-rider-badge.simulated')).toBeVisible();
   const track = (await apiCall(page, `/market/bookings/${job.id}/track`)).json;
   expect(track.point.source).toBe('simulated');
   expect(track.demoTools).toBeUndefined();

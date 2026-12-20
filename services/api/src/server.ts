@@ -51,6 +51,9 @@ const env = z
     RAZORPAY_KEY_ID: z.string().regex(/^rzp_test_[A-Za-z0-9]{6,40}$/, 'test_keys_only').optional(),
     RAZORPAY_KEY_SECRET: z.string().min(8).max(200).optional(),
     RAZORPAY_WEBHOOK_SECRET: z.string().min(8).max(200).optional(),
+    // Road route for "Simulate travel (demo)" only: an OSRM-compatible router, sent the two public
+    // area centres (never anyone's GPS). 'off' keeps the straight line. Unused unless DEMO_TOOLS=on.
+    ROUTING_URL: z.union([z.url({ protocol: /^https?$/ }), z.literal('off')]).default('https://router.project-osrm.org'),
     RATE_LIMIT_ANON_PER_MINUTE: z.coerce.number().int().min(10).max(100000).default(defaultLimits.anonymousPerMinute),
     RATE_LIMIT_ACCOUNT_PER_MINUTE: z.coerce.number().int().min(10).max(100000).default(defaultLimits.accountPerMinute),
     RATE_LIMIT_IP_CEILING_PER_MINUTE: z.coerce.number().int().min(10).max(1000000).default(defaultLimits.ipCeilingPerMinute),
@@ -107,6 +110,7 @@ const auth = await identity({
   secure: c.SECURE_COOKIES === 'on',
   phoneVerification: c.PHONE_VERIFICATION === 'off' ? 'off' : 'required',
   demoTools: c.DEMO_TOOLS === 'on' && process.env.NODE_ENV !== 'production',
+  routeUrl: c.DEMO_TOOLS === 'on' && process.env.NODE_ENV !== 'production' && c.ROUTING_URL !== 'off' ? c.ROUTING_URL : undefined,
   helpRephrase: c.HELP_REPHRASE === 'on' ? helpRephraser(c.AI_ORIGIN) : undefined,
   payments: razorpay,
   limits: {

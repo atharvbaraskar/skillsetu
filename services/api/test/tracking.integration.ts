@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
+import { createServer } from 'node:http';
 import { execFileSync } from 'node:child_process';
 import pg from 'pg';
 import { createApp } from '../src/app.ts';
@@ -36,6 +37,19 @@ test('live tracking, location purge, location-jump rule, earnings and job histor
   };
   const demo = await serve(await identity({ ...config, demoTools: true, simulateStepMs: 150 }));
   const plain = await serve(await identity(config));
+  // A stand-in OSRM router: records what it was asked and answers with a fixed three-bend route.
+  const asked: string[] = [];
+  const router = createServer((req, res) => {
+    asked.push(req.url ?? '');
+    const m = /driving\/([\d.]+),([\d.]+);([\d.]+),([\d.]+)/.exec(req.url ?? '');
+    const [fLng, fLat, tLng, tLat] = (m ?? []).slice(1).map(Number) as [number, number, number, number];
+    const coordinates = [[fLng, fLat], [fLng, (fLat + tLat) / 2], [(fLng + tLng) / 2, (fLat + tLat) / 2], [tLng, tLat]];
+    res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ code: 'Ok', routes: [{ geometry: { type: 'LineString', coordinates } }] }));
+  }).listen(0, '127.0.0.1');
+  await once(router, 'listening');
+  const routerAddr = router.address();
+  assert(routerAddr && typeof routerAddr !== 'string');
+  const routed = await serve(await identity({ ...config, demoTools: true, simulateStepMs: 150, routeUrl: 'http://127.0.0.1:' + routerAddr.port }));
   const base = demo.base;
   async function account(role: string, name = 'Synthetic account') {
     const staff = !['customer', 'professional'].includes(role);
@@ -102,7 +116,7 @@ test('live tracking, location purge, location-jump rule, earnings and job histor
     await admin.query("INSERT INTO marketplace.bill_items(booking,kind,label,quantity,unit_paise,approval) VALUES($1,'visit','Visit charge',1,24900,'Included')", [b.id]);
     return b as { id: string; ref: string };
   }
-  const servers = [demo.server, plain.server];
+  const servers = [demo.server, plain.server, routed.server, router];
   try {
     const customer = await account('customer', 'Synthetic tracking customer');
     const pro = await account('professional', 'Synthetic tracking professional');
@@ -129,6 +143,8 @@ test('live tracking, location purge, location-jump rule, earnings and job histor
     assert.equal(seen.body.point.source, 'device');
     assert.equal(seen.body.area.name, 'Kothrud');
     assert.equal(typeof seen.body.etaMinutes, 'number');
+    // A real device point is never sent to a router: straight-line distance, no route.
+    assert.deepEqual([seen.body.distanceKind, seen.body.route], ['straight', null]);
     assert.equal(seen.body.demoTools, undefined, 'the customer is not told about demo tools');
     assert.equal((await pro.call(`/bookings/${b.id}/track`)).body.demoTools, true);
     for (const outsider of [otherCustomer, otherPro, support]) {
@@ -166,6 +182,27 @@ test('live tracking, location purge, location-jump rule, earnings and job histor
     await late.until(() => late.ended());
     assert.deepEqual(late.events.map((e) => e.event), ['track', 'end']);
     assert.equal((late.events[0]!.data as { status: string }).status, 'InProgress');
+
+    // 5b. With a router, the simulated ride follows the road route: only the two public area
+    // centres are sent, the distance is measured along the road, and the page gets the route.
+    const ride = await booking(customer.id, pro.id);
+    const { rows: centres } = await admin.query("SELECT slug,lat,lng FROM marketplace.localities WHERE slug IN ('hadapsar','kothrud')");
+    const centre = new Map(centres.map((c) => [c.slug as string, `${Number(c.lng)},${Number(c.lat)}`]));
+    assert.equal((await pro.call(`/pro/bookings/${ride.id}/on-the-way`, {}, routed.base)).status, 200);
+    const started = await pro.call(`/pro/bookings/${ride.id}/simulate-travel`, {}, routed.base);
+    assert.deepEqual([started.status, started.body.road, started.body.steps], [202, true, 40]);
+    assert.equal(asked.length, 1);
+    assert.match(asked[0]!, new RegExp(`/route/v1/driving/${centre.get('hadapsar')!.replace(/\./g, '\\.')};${centre.get('kothrud')!.replace(/\./g, '\\.')}\\?`), 'only the two area centres are sent');
+    await new Promise((w) => setTimeout(w, 700));
+    const onRoad = (await customer.call(`/bookings/${ride.id}/track`, undefined, routed.base)).body;
+    assert.equal(onRoad.point.source, 'simulated');
+    assert.equal(onRoad.distanceKind, 'road');
+    assert.equal(onRoad.route.path.length, 4);
+    assert(onRoad.route.index >= 0 && onRoad.route.index < 4);
+    assert.equal(typeof onRoad.etaMinutes, 'number');
+    assert.equal((await pro.call(`/pro/bookings/${ride.id}/arrived`, {}, routed.base)).status, 200);
+    assert.equal((await customer.call(`/bookings/${ride.id}/track`, undefined, routed.base)).body.route, null);
+    assert.equal(asked.length, 1, 'one routing request per ride');
 
     // 6. Points older than 24 hours are deleted; newer ones stay.
     const old = await booking(customer.id, pro.id, { status: 'Closed' });

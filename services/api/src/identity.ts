@@ -70,6 +70,8 @@ export interface IdentityConfig {
   payments?: PaymentProvider;
   /** Milliseconds between simulated travel points; tests pass a small value. */
   simulateStepMs?: number;
+  /** OSRM-compatible router for the simulated ride's road route (demo tools only); unset: straight line. */
+  routeUrl?: string;
 }
 export const defaultLimits = { anonymousPerMinute: 120, accountPerMinute: 120, ipCeilingPerMinute: 1200 };
 class HttpError extends Error {
@@ -186,7 +188,7 @@ export async function identity(config: IdentityConfig) {
   router.use('/market', fraud({ pool, actor }));
   // Before the marketplace router: its /pro/bookings/:id/:action would claim /location.
   router.use('/market', earnings({ pool, actor }));
-  router.use('/market', tracking({ pool, actor, demoTools: config.demoTools, simulateStepMs: config.simulateStepMs }));
+  router.use('/market', tracking({ pool, actor, demoTools: config.demoTools, simulateStepMs: config.simulateStepMs, routeUrl: config.routeUrl }));
   router.use('/market', chat({ pool, actor }));
   router.use('/market', helpBot({ pool, rephrase: config.helpRephrase }));
   router.use('/market', payments({ pool, actor, provider: config.payments }));

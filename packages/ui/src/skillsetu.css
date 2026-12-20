@@ -531,6 +531,38 @@ a.btn{text-decoration:none}
 .live-map-head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;font-size:13px}
 .live-map{height:260px;border-radius:10px;border:1px solid #e5e9e3;margin:10px 0 6px;z-index:0}
 .demo-tag{background:#fde7d6;color:#7c2d12}
+/* Live tracking panel (customer, while the professional is on the way): arrival banner, map with the
+   moving professional and the home-area pin, the professional and the stages. */
+.track-panel{margin-top:12px;border:1px solid #d6e8de;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 6px 20px rgba(15,61,55,.07)}
+.track-banner{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 18px;background:linear-gradient(135deg,#0b5d55,#0f766e 60%,#14937f);color:#fff}
+.track-banner-text{display:flex;flex-direction:column;gap:3px;min-width:0}
+.track-kicker{font-size:12px;font-weight:600;opacity:.92}
+.track-eta{font-family:Manrope,sans-serif;font-size:24px;font-weight:800;letter-spacing:-.5px;line-height:1.15}
+.track-detail{font-size:12.5px;opacity:.95}
+.track-chip{align-self:flex-start;font-size:10.5px;font-weight:700;border-radius:20px;padding:5px 10px;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);white-space:nowrap}
+.track-chip.demo{background:#fde7d6;color:#7c2d12;border-color:#fde7d6}
+.track-map-wrap{position:relative}
+.track-map{height:380px;z-index:0;background:#e9eee9}
+.track-recentre{position:absolute;right:12px;bottom:28px;z-index:500;width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:var(--teal-dark);display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.track-recentre:hover{background:#f1f8f4}
+.track-waiting{position:absolute;left:12px;right:64px;bottom:28px;z-index:500;margin:0;background:rgba(255,255,255,.95);border-radius:10px;padding:8px 10px;font-size:12px;color:#2f4440;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.track-rider,.track-home{background:none;border:0}
+.track-rider-badge{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:#fff;border:3px solid #fff;box-shadow:0 3px 12px rgba(15,61,55,.35)}
+.track-rider-badge.simulated{background:#b45309}
+.track-rider-badge svg{transition:transform .25s ease}
+.track-rider-badge.face-left svg{transform:scaleX(-1)}
+.track-home-pin{position:relative;width:40px;height:40px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;background:#1f2d2a;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.track-home-pin svg{transform:rotate(45deg);color:#fff}
+.track-pro{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px 4px}
+.track-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#dcefe8;color:var(--teal-dark);font-weight:800;font-size:17px;flex-shrink:0}
+.track-pro-text{display:flex;flex-direction:column;min-width:0}
+.track-pro-text strong{font-size:14px}
+.track-pro-text small{font-size:11.5px;color:#5f6e68}
+.track-pro-note{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#41544f;background:#f3f7f4;border-radius:20px;padding:6px 10px}
+.track-steps{padding:4px 18px 0}
+.track-panel>.fine-print,.track-panel>.form-error{padding:0 18px;margin:8px 0 14px}
+@media (max-width:760px){.track-map{height:300px}.track-eta{font-size:21px}.track-banner{padding:14px}.track-pro{padding:12px 14px 2px}.track-pro-note{margin-left:0}.track-steps{padding:4px 14px 0}.track-panel>.fine-print{padding:0 14px}}
+@media (prefers-reduced-motion:reduce){.track-rider-badge svg{transition:none}}
 
 /* Phase F: voice input, booking chat and the help assistant. */
 .mic-button{width:44px;height:44px;min-width:44px;border-radius:50%;border:1px solid #d7e1da;background:#fff;color:var(--teal-dark);display:inline-grid;place-items:center;align-self:center}

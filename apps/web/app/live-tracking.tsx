@@ -6,12 +6,12 @@ import { Icon, useToast } from '@skillsetu/ui/kit';
 import { ApiError, errorText } from '@skillsetu/ui/api';
 import { time } from '@skillsetu/ui/format';
 import { useSession } from './session';
-import type { Booking } from './booking-parts';
+import { useTradeName, type Booking } from './booking-parts';
 
 // Live tracking (Phase E). The professional chooses to share their phone's location for one
 // booking while on the way; the customer sees it on an OpenStreetMap map with a straight-line,
-// estimated arrival. "Simulate travel (demo)" moves a marker that is labelled simulated
-// everywhere. Points stop at "Arrived" and are deleted after 24 hours.
+// estimated arrival. "Simulate travel (demo)" moves a marker along a road route between the two
+// area centres, labelled simulated everywhere. Points stop at "Arrived" and are deleted after 24 hours.
 
 export interface TrackView {
   bookingId: string;
@@ -22,8 +22,11 @@ export interface TrackView {
   point: { lat: number; lng: number; accuracyM: number | null; source: 'device' | 'simulated'; at: string; ageSeconds: number } | null;
   trail: [number, number][];
   distanceKm: number | null;
+  distanceKind: 'road' | 'straight' | null;
   etaMinutes: number | null;
   etaAt: string | null;
+  /** Road route of a simulated ride; [0..index] is behind the marker, the rest ahead. */
+  route: { path: [number, number][]; index: number } | null;
   demoTools?: boolean;
 }
 
@@ -151,15 +154,42 @@ export function ShareLocation({ booking }: { booking: Booking }) {
   );
 }
 
-/** Customer's side: the professional's live position on an OpenStreetMap map, with an estimate. */
+// Map pins are drawn by Leaflet from static markup (our own outline drawings, no external images).
+const SCOOTER_SVG =
+  '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<circle cx="5.5" cy="17" r="2.5"/><circle cx="18.5" cy="17" r="2.5"/><path d="M8 17h6.5l3-8.5"/><path d="M15.5 6h3.5"/><path d="M3 12.5h7.5l1 2"/>' +
+  '</svg>';
+const HOME_SVG =
+  '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<path d="M3 11 12 4l9 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>' +
+  '</svg>';
+const ANIMATE_MS = 1100;
+
+type MapState = {
+  L: typeof Leaflet;
+  map: Leaflet.Map;
+  home: Leaflet.Marker;
+  rider: Leaflet.Marker | null;
+  ahead: Leaflet.Polyline;
+  aheadCasing: Leaflet.Polyline;
+  done: Leaflet.Polyline;
+  frame: number | null;
+};
+
+/**
+ * Customer's side while the professional is on the way: an arrival banner, a map with the
+ * professional's marker moving along the route to a pin on the customer's area (never the exact
+ * address), and the visit stages. Simulated rides are labelled simulated everywhere.
+ */
 export function LiveMap({ booking }: { booking: Booking }) {
   const { api, apiOrigin, t, locale } = useSession();
+  const tradeName = useTradeName();
   const [track, setTrack] = useState<TrackView | null>(null);
   const [connection, setConnection] = useState<'stream' | 'polling'>('stream');
   const [online, setOnline] = useState(true);
   const [tilesFailed, setTilesFailed] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  const map = useRef<{ L: typeof Leaflet; map: Leaflet.Map; layer: Leaflet.LayerGroup; fitted: boolean } | null>(null);
+  const map = useRef<MapState | null>(null);
 
   const active = booking.status === 'Accepted' && booking.trip?.stage === 'OnTheWay';
   // Server-Sent Events first; if the stream cannot stay open, ask every 15 s instead.
@@ -200,17 +230,28 @@ export function LiveMap({ booking }: { booking: Booking }) {
     };
   }, [api, apiOrigin, booking.id, active]);
 
+  /** Fits the professional, the route ahead and the home pin in view. */
+  const recentre = useCallback(() => {
+    const m = map.current;
+    if (!m) return;
+    const home = m.home.getLatLng();
+    const points: [number, number][] = [[home.lat, home.lng]];
+    if (m.rider) points.push([m.rider.getLatLng().lat, m.rider.getLatLng().lng]);
+    for (const p of m.ahead.getLatLngs() as Leaflet.LatLng[]) points.push([p.lat, p.lng]);
+    if (points.length < 2) m.map.setView(home, 14);
+    else m.map.fitBounds(m.L.latLngBounds(points), { padding: [36, 36], maxZoom: 16 });
+  }, []);
+
   // Leaflet runs only in the browser: load it when the map first has something to show.
   const area0 = track?.area ?? null;
   const hasArea = !!area0;
   useEffect(() => {
     if (!hasArea || !area0 || !box.current || map.current) return;
-    const centre: [number, number] = [area0.lat, area0.lng];
     let cancelled = false;
     void import('leaflet').then((L) => {
       if (cancelled || !box.current || map.current) return;
       // A view is set at once: Leaflet only attaches layers to a map that has one.
-      const m = L.map(box.current, { zoomControl: true, attributionControl: true, scrollWheelZoom: false }).setView(centre, 14);
+      const m = L.map(box.current, { zoomControl: true, attributionControl: true, scrollWheelZoom: false }).setView([area0.lat, area0.lng], 14);
       const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -218,72 +259,160 @@ export function LiveMap({ booking }: { booking: Booking }) {
       tiles.on('tileerror', () => setTilesFailed(true));
       tiles.on('tileload', () => setTilesFailed(false));
       tiles.addTo(m);
-      map.current = { L, map: m, layer: L.layerGroup().addTo(m), fitted: false };
+      const done = L.polyline([], { color: '#8a9a94', weight: 4, opacity: 0.8, dashArray: '2 8', lineCap: 'round' }).addTo(m);
+      const aheadCasing = L.polyline([], { color: '#ffffff', weight: 9, opacity: 0.95, lineCap: 'round', lineJoin: 'round' }).addTo(m);
+      const ahead = L.polyline([], { color: '#0f766e', weight: 5, opacity: 1, lineCap: 'round', lineJoin: 'round' }).addTo(m);
+      const home = L.marker([area0.lat, area0.lng], {
+        icon: L.divIcon({ className: 'track-home', html: `<span class="track-home-pin">${HOME_SVG}</span>`, iconSize: [40, 48], iconAnchor: [20, 46] }),
+        keyboard: false,
+      })
+        .bindTooltip(t(`Your area: ${area0.name} (not your exact address)`, `आपका इलाका: ${area0.name} (सटीक पता नहीं)`, `तुमचा परिसर: ${area0.name} (नेमका पत्ता नाही)`))
+        .addTo(m);
+      map.current = { L, map: m, home, rider: null, ahead, aheadCasing, done, frame: null };
       setTrack((v) => (v ? { ...v } : v)); // draw the current view
     });
     return () => {
       cancelled = true;
     };
-  }, [hasArea]);
+  }, [hasArea, area0, t]);
   useEffect(() => () => {
+    if (map.current?.frame) cancelAnimationFrame(map.current.frame);
     map.current?.map.remove();
     map.current = null;
   }, []);
 
-  // Redraw the area, the trail and the marker on every update.
+  // On every update: move the marker smoothly to its new place and redraw the route.
   useEffect(() => {
     const m = map.current;
     if (!m || !track?.area) return;
-    const { L, layer } = m;
-    layer.clearLayers();
-    const area = L.circle([track.area.lat, track.area.lng], { radius: track.area.radiusM, color: '#0f766e', weight: 2, fillOpacity: 0.08 }).addTo(layer);
-    area.bindTooltip(t(`Your area: ${track.area.name}`, `आपका इलाका: ${track.area.name}`, `तुमचा परिसर: ${track.area.name}`));
-    if (track.trail.length > 1) L.polyline(track.trail, { color: '#0d9488', weight: 2, opacity: 0.6 }).addTo(layer);
-    if (track.point) {
-      const simulated = track.point.source === 'simulated';
-      L.circleMarker([track.point.lat, track.point.lng], { radius: 9, color: '#ffffff', weight: 2, fillColor: simulated ? '#b45309' : '#0d9488', fillOpacity: 1 })
+    const { L } = m;
+    const home: [number, number] = [track.area.lat, track.area.lng];
+    m.home.setLatLng(home);
+    const point = track.point;
+    let ahead: [number, number][] = [];
+    let done: [number, number][] = [];
+    if (point && track.route) {
+      done = [...track.route.path.slice(0, track.route.index + 1), [point.lat, point.lng]];
+      ahead = [[point.lat, point.lng], ...track.route.path.slice(track.route.index + 1)];
+    } else if (point) {
+      done = track.trail.length > 1 ? track.trail : [];
+      ahead = [[point.lat, point.lng], home];
+    }
+    m.ahead.setLatLngs(ahead);
+    m.aheadCasing.setLatLngs(ahead);
+    // A straight line is only a direction, not a road: draw it dashed.
+    m.ahead.setStyle({ dashArray: track.route ? undefined : '8 10' });
+    m.done.setLatLngs(done);
+    if (!point) {
+      m.rider?.remove();
+      m.rider = null;
+      return;
+    }
+    const simulated = point.source === 'simulated';
+    const to = L.latLng(point.lat, point.lng);
+    if (!m.rider) {
+      m.rider = L.marker(to, {
+        icon: L.divIcon({ className: 'track-rider', html: `<span class="track-rider-badge${simulated ? ' simulated' : ''}">${SCOOTER_SVG}</span>`, iconSize: [46, 46], iconAnchor: [23, 23] }),
+        keyboard: false,
+        zIndexOffset: 1000,
+      })
         .bindTooltip(simulated ? t('Simulated position (demo)', 'नकली स्थिति (डेमो)', 'बनावट स्थान (डेमो)') : t('Professional', 'पेशेवर', 'व्यावसायिक'))
-        .addTo(layer);
+        .addTo(m.map);
+      recentre();
+      return;
     }
-    const bounds = L.latLng(track.area.lat, track.area.lng).toBounds(track.area.radiusM * 2);
-    if (track.point) bounds.extend([track.point.lat, track.point.lng]);
-    if (!m.fitted || track.point) {
-      m.map.fitBounds(bounds, { padding: [24, 24], maxZoom: 15 });
-      m.fitted = true;
+    const from = m.rider.getLatLng();
+    // Face the direction of travel (the drawing points right).
+    const badge = m.rider.getElement()?.querySelector('.track-rider-badge');
+    if (badge && Math.abs(to.lng - from.lng) > 1e-6) badge.classList.toggle('face-left', to.lng < from.lng);
+    if (m.frame) cancelAnimationFrame(m.frame);
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (still || from.equals(to)) m.rider.setLatLng(to);
+    else {
+      const start = performance.now();
+      const step = (now: number) => {
+        const f = Math.min(1, (now - start) / ANIMATE_MS);
+        const e = f < 0.5 ? 2 * f * f : 1 - (-2 * f + 2) ** 2 / 2;
+        m.rider?.setLatLng([from.lat + (to.lat - from.lat) * e, from.lng + (to.lng - from.lng) * e]);
+        m.frame = f < 1 ? requestAnimationFrame(step) : null;
+      };
+      m.frame = requestAnimationFrame(step);
     }
-  }, [track, t]);
+    // Keep the professional in view without fighting the customer's own panning.
+    if (!m.map.getBounds().pad(-0.15).contains(to)) recentre();
+  }, [track, t, recentre]);
 
   if (!active) return null;
   const point = track?.point ?? null;
   const simulated = point?.source === 'simulated';
   const stale = point && point.ageSeconds > 60;
-  let line: string;
-  if (!track) line = t('Loading the live map…', 'लाइव नक्शा लोड हो रहा है…', 'लाइव्ह नकाशा लोड होत आहे…');
-  else if (!point) line = t('Waiting for the professional’s location. If they chose not to share it, the stages above still update.', 'पेशेवर की लोकेशन की प्रतीक्षा। अगर उन्होंने साझा नहीं की, तो ऊपर के चरण फिर भी बदलते रहेंगे।', 'व्यावसायिकाच्या लोकेशनची प्रतीक्षा. त्यांनी शेअर केले नसेल तर वरचे टप्पे तरीही बदलतील.');
-  else if (track.etaAt && track.distanceKm !== null)
-    line = t(
-      `About ${track.distanceKm} km away in a straight line. Estimated arrival around ${time(track.etaAt, locale)}.`,
-      `सीधी रेखा में लगभग ${track.distanceKm} किमी दूर। अनुमानित पहुँच लगभग ${time(track.etaAt, locale)}।`,
-      `सरळ रेषेत सुमारे ${track.distanceKm} किमी दूर. अंदाजे पोहोच सुमारे ${time(track.etaAt, locale)}.`,
-    );
-  else line = t('The professional is on the way.', 'पेशेवर रास्ते में हैं।', 'व्यावसायिक वाटेत आहेत.');
+  const name = booking.professional?.name ?? t('Your professional', 'आपके पेशेवर', 'तुमचे व्यावसायिक');
+  const first = name.split(' ')[0];
+  // One estimate on screen: live when there is a point, otherwise the stage estimate from area distance.
+  const minutes = point && track?.etaMinutes != null ? track.etaMinutes : booking.trip?.travelMinutes ?? null;
+  const etaAt = point && track?.etaAt ? track.etaAt : booking.trip?.etaAt ?? null;
+  const km = point && track?.distanceKm != null ? track.distanceKm : null;
+  const headline = minutes != null
+    ? minutes <= 1
+      ? t('Arriving now', 'बस पहुँच रहे हैं', 'आता पोहोचत आहेत')
+      : t(`Arriving in ${minutes} min`, `${minutes} मिनट में पहुँचेंगे`, `${minutes} मिनिटांत पोहोचतील`)
+    : t('On the way', 'रास्ते में', 'वाटेत');
+  const detail = [
+    etaAt && t(`around ${time(etaAt, locale)}`, `लगभग ${time(etaAt, locale)}`, `सुमारे ${time(etaAt, locale)}`),
+    km != null && (track?.distanceKind === 'road'
+      ? t(`${km} km by road`, `सड़क से ${km} किमी`, `रस्त्याने ${km} किमी`)
+      : t(`${km} km in a straight line`, `सीधी रेखा में ${km} किमी`, `सरळ रेषेत ${km} किमी`)),
+  ].filter(Boolean).join(' · ');
+  const steps = [t('Accepted', 'स्वीकृत', 'स्वीकारले'), t('On the way', 'रास्ते में', 'वाटेत'), t('Arrived', 'पहुँच गए', 'पोहोचले'), t('Work started', 'काम शुरू', 'काम सुरू')];
   return (
-    <section className="live-map-card" aria-label={t('Live location', 'लाइव लोकेशन', 'लाइव्ह लोकेशन')}>
-      <div className="live-map-head">
-        <strong aria-live="polite"><Icon name="MapPin" size={16} /> {line}</strong>
-        {point && (simulated
-          ? <span className="trip-tag demo-tag">{t('Simulated travel (demo), not real GPS', 'नकली यात्रा (डेमो), असली GPS नहीं', 'बनावट प्रवास (डेमो), खरा GPS नाही')}</span>
-          : <span className="trip-tag">{t('Live from the professional’s phone', 'पेशेवर के फ़ोन से लाइव', 'व्यावसायिकाच्या फोनवरून लाइव्ह')}</span>)}
+    <section className="track-panel" aria-label={t('Live location', 'लाइव लोकेशन', 'लाइव्ह लोकेशन')}>
+      <div className="track-banner">
+        <div className="track-banner-text">
+          <span className="track-kicker">{t(`${first} is on the way`, `${first} रास्ते में हैं`, `${first} वाटेत आहेत`)}</span>
+          <strong className="track-eta" aria-live="polite">{headline}</strong>
+          {detail && <span className="track-detail">{detail}</span>}
+        </div>
+        {point ? (
+          simulated
+            ? <span className="track-chip demo">{t('Simulated travel (demo), not real GPS', 'नकली यात्रा (डेमो), असली GPS नहीं', 'बनावट प्रवास (डेमो), खरा GPS नाही')}</span>
+            : <span className="track-chip">{t('Live from the professional’s phone', 'पेशेवर के फ़ोन से लाइव', 'व्यावसायिकाच्या फोनवरून लाइव्ह')}</span>
+        ) : <span className="track-chip">{t('Estimated', 'अनुमानित', 'अंदाजे')}</span>}
+      </div>
+      <div className="track-map-wrap">
+        <div ref={box} className="track-map" role="region" aria-label={t('Map of the professional’s position and your area', 'पेशेवर की स्थिति और आपके इलाके का नक्शा', 'व्यावसायिकाचे स्थान आणि तुमच्या परिसराचा नकाशा')} />
+        {track?.area && (
+          <button type="button" className="track-recentre" onClick={recentre} aria-label={t('Show the whole route', 'पूरा रास्ता दिखाएँ', 'संपूर्ण मार्ग दाखवा')} title={t('Show the whole route', 'पूरा रास्ता दिखाएँ', 'संपूर्ण मार्ग दाखवा')}>
+            <Icon name="LocateFixed" size={18} />
+          </button>
+        )}
+        {track && !point && (
+          <p className="track-waiting">{t('Waiting for the professional’s location. If they chose not to share it, the stages below still update.', 'पेशेवर की लोकेशन की प्रतीक्षा। अगर उन्होंने साझा नहीं की, तो नीचे के चरण फिर भी बदलते रहेंगे।', 'व्यावसायिकाच्या लोकेशनची प्रतीक्षा. त्यांनी शेअर केले नसेल तर खालचे टप्पे तरीही बदलतील.')}</p>
+        )}
       </div>
       {!online && <p className="form-error" role="alert">{t('You are offline. The map updates again when the connection returns.', 'आप ऑफ़लाइन हैं। कनेक्शन लौटने पर नक्शा फिर अपडेट होगा।', 'तुम्ही ऑफलाइन आहात. कनेक्शन परत आल्यावर नकाशा पुन्हा अपडेट होईल.')}</p>}
       {stale && online && <p className="fine-print">{t(`Last update ${Math.round(point.ageSeconds / 60)} min ago.`, `पिछला अपडेट ${Math.round(point.ageSeconds / 60)} मिनट पहले।`, `शेवटचे अपडेट ${Math.round(point.ageSeconds / 60)} मिनिटांपूर्वी.`)}</p>}
-      <div ref={box} className="live-map" role="region" aria-label={t('Map of the professional’s position and your area', 'पेशेवर की स्थिति और आपके इलाके का नक्शा', 'व्यावसायिकाचे स्थान आणि तुमच्या परिसराचा नकाशा')} />
       {tilesFailed && <p className="fine-print">{t('Map tiles could not load. The distance and estimate above still update.', 'नक्शे की टाइलें लोड नहीं हुईं। ऊपर की दूरी और अनुमान फिर भी बदलते रहेंगे।', 'नकाशाचे भाग लोड झाले नाहीत. वरचे अंतर आणि अंदाज तरीही बदलतील.')}</p>}
+      <div className="track-pro">
+        <span className="track-avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
+        <span className="track-pro-text">
+          <strong>{name}</strong>
+          <small>{tradeName(booking.trade)} · {t('verified by SkillSetu', 'SkillSetu से सत्यापित', 'SkillSetu ने पडताळलेले')}</small>
+        </span>
+        <span className="track-pro-note"><Icon name="MessageCircle" size={14} /> {t('Use Messages to talk; numbers stay masked.', 'बात के लिए Messages; नंबर छिपे रहते हैं।', 'बोलण्यासाठी Messages; नंबर लपलेले राहतात.')}</span>
+      </div>
+      <ol className="trip-steps track-steps">
+        {steps.map((label, i) => (
+          <li key={label} className={i < 1 ? 'done' : i === 1 ? 'current' : ''} aria-current={i === 1 ? 'step' : undefined}>
+            <i aria-hidden="true" />
+            {label}
+          </li>
+        ))}
+      </ol>
       <p className="fine-print">
         {t(
-          'Shown only to you and your professional, only while they are on the way. The arrival time is an estimate from straight-line distance; real routes are longer. Location points are deleted after 24 hours.',
-          'यह केवल आपको और आपके पेशेवर को, केवल उनके रास्ते में रहने तक दिखता है। पहुँचने का समय सीधी दूरी से अनुमान है; असली रास्ते लंबे होते हैं। लोकेशन 24 घंटे बाद मिटा दी जाती है।',
-          'हे फक्त तुम्हाला आणि तुमच्या व्यावसायिकाला, ते वाटेत असेपर्यंतच दिसते. पोहोचण्याची वेळ सरळ अंतरावरून अंदाज आहे; खरे रस्ते लांब असतात. लोकेशन 24 तासांनी हटवले जाते.',
+          'Shown only to you and your professional, only while they are on the way. The pin marks your area, not your exact address. Arrival times are estimates. Location points are deleted after 24 hours.',
+          'यह केवल आपको और आपके पेशेवर को, केवल उनके रास्ते में रहने तक दिखता है। पिन आपका इलाका दिखाता है, सटीक पता नहीं। पहुँचने का समय अनुमान है। लोकेशन 24 घंटे बाद मिटा दी जाती है।',
+          'हे फक्त तुम्हाला आणि तुमच्या व्यावसायिकाला, ते वाटेत असेपर्यंतच दिसते. पिन तुमचा परिसर दाखवते, नेमका पत्ता नाही. पोहोचण्याची वेळ अंदाजे आहे. लोकेशन 24 तासांनी हटवले जाते.',
         )}
         {connection === 'polling' && ' ' + t('Updating every 15 seconds.', 'हर 15 सेकंड में अपडेट।', 'दर 15 सेकंदांनी अपडेट.')}
       </p>

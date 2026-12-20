@@ -100,8 +100,8 @@ export function CustomerBookings() {
               <div className="booking-title-row"><h3>{b.problem}</h3><StatusBadge status={b.status} lang={locale} /></div>
               <BookingMeta booking={b} who="customer" />
               <Timeline status={b.status} />
-              <TripCard booking={b} who="customer" />
-              {b.status === 'Accepted' && b.trip?.stage === 'OnTheWay' && <LiveMap booking={b} />}
+              {/* On the way, the live panel carries the stages and the one arrival estimate. */}
+              {b.status === 'Accepted' && b.trip?.stage === 'OnTheWay' ? <LiveMap booking={b} /> : <TripCard booking={b} who="customer" />}
               {b.status === 'Accepted' && b.startCode && (
                 <div className="u-mt-12">
                   <span className="code-box"><Icon name="KeyRound" size={16} /> {t('Start code — share only at your door', 'स्टार्ट कोड — केवल दरवाज़े पर बताएँ', 'स्टार्ट कोड — फक्त दारात सांगा')} <strong>{b.startCode}</strong></span>

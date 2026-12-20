@@ -55,8 +55,13 @@ test('customer reschedules, follows the simulated trip and reports a safety prob
   await pro.getByRole('dialog', {name: 'Share your live location with this customer?'}).getByRole('button', {name: 'Go without sharing'}).click();
   await expect(proCard.getByRole('button', {name: 'Arrived'})).toBeVisible();
   await page.reload();
-  await expect(trip).toContainText(/Expected around .+ \(about \d+ min\)\./);
-  await expect(trip.locator('li[aria-current="step"]')).toHaveText('On the way');
+  // On the way, the live panel replaces the trip card: one estimate, the stages, no location shared.
+  const live = cardA.getByRole('region', {name: 'Live location'});
+  await expect(live).toContainText(/Arriving (in \d+ min|now)/);
+  await expect(live).toContainText(/around \d/);
+  await expect(live).toContainText('Estimated');
+  await expect(live.locator('li[aria-current="step"]')).toHaveText('On the way');
+  await expect(trip).toHaveCount(0);
   await page.getByRole('button', {name: /^Notifications/}).click();
   await expect(page.getByRole('region', {name: 'Notifications'})).toContainText(`Your professional is on the way for ${a.ref}.`);
   await page.keyboard.press('Escape');
