@@ -1,0 +1,39 @@
+# Public entry point (HTTPS certificates are automatic). The site and the staff console each
+# serve the API under /api on their own address, so cookies stay first-party and no CORS is
+# needed. No access log is kept (no IP addresses or paths on disk).
+{
+	email {$ACME_EMAIL}
+}
+
+{$SITE_HOST} {
+	encode zstd gzip
+	handle /api/* {
+		reverse_proxy api:4100
+	}
+	handle {
+		# The web app sends its own CSP and security headers (apps/web/security-headers.ts).
+		reverse_proxy web:3000
+	}
+}
+
+{$STAFF_HOST} {
+	encode zstd gzip
+	# The same headers as apps/admin/vite.config.ts: scripts only from this address.
+	header {
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		X-Frame-Options DENY
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Cross-Origin-Opener-Policy same-origin
+		X-Robots-Tag "noindex, nofollow"
+		Strict-Transport-Security "max-age=15552000; includeSubDomains"
+		-Server
+	}
+	handle /api/* {
+		reverse_proxy api:4100
+	}
+	handle {
+		reverse_proxy admin:5174
+	}
+}

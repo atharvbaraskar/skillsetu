@@ -76,6 +76,48 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: docker run --rm -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.24.2 git /repo --redact --no-banner
+  deploy-check:
+    # The public-server files (deploy/): Compose and Caddy validate, only Caddy is published,
+    # the PostGIS image builds for ARM (Oracle Always Free) and x86, and every migration applies to it.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compose configuration and published ports
+        env:
+          SITE_HOST: skillsetu.192-0-2-10.sslip.io
+          STAFF_HOST: staff.192-0-2-10.sslip.io
+          ACME_EMAIL: ops@example.invalid
+        run: |
+          bash -c 'for k in POSTGRES_PASSWORD RUNTIME_DB_PASSWORD MINIO_ROOT_USER MINIO_ROOT_PASSWORD EVIDENCE_KEY EVIDENCE_STORE_PASSWORD AUTH_KEY; do echo "$k=$(openssl rand -hex 32)"; done' > .env
+          docker compose -f compose.yaml -f deploy/compose.prod.yaml config --quiet
+          docker compose -f compose.yaml -f deploy/compose.prod.yaml config --format json \
+            | python3 -c 'import json,sys; s=json.load(sys.stdin)["services"]; pub={k for k,v in s.items() if v.get("ports")}; print(pub); sys.exit(pub!={"caddy"})'
+          docker run --rm -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" -e SITE_HOST -e STAFF_HOST -e ACME_EMAIL \
+            caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d caddy validate --config /etc/caddy/Caddyfile
+          rm .env
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - name: PostGIS image for ARM and x86
+        run: docker buildx build --platform linux/arm64,linux/amd64 deploy/db
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build --workspace @skillsetu/api
+      - name: Every migration applies to the production database image
+        run: |
+          docker build -t skillsetu-db:16-postgis deploy/db
+          export POSTGRES_PASSWORD="$(openssl rand -hex 32)" RUNTIME_DB_PASSWORD="$(openssl rand -hex 32)"
+          docker run -d --name prod-db -e POSTGRES_PASSWORD -e POSTGRES_DB=skillsetu_v2 -e POSTGRES_USER=skillsetu_v2 -p 127.0.0.1:55434:5432 skillsetu-db:16-postgis
+          for i in {1..60}; do docker exec prod-db pg_isready -q -h 127.0.0.1 -U skillsetu_v2 && break; sleep 1; done; sleep 3
+          docker exec prod-db psql -U skillsetu_v2 -d skillsetu_v2 -tAc 'SELECT PostGIS_Version()'
+          PGHOST=127.0.0.1 PGPORT=55434 PGUSER=skillsetu_v2 PGPASSWORD="$POSTGRES_PASSWORD" PGDATABASE=skillsetu_v2 node services/api/dist/migrate.mjs up
+          PGHOST=127.0.0.1 PGPORT=55434 PGUSER=skillsetu_v2 PGPASSWORD="$POSTGRES_PASSWORD" PGDATABASE=skillsetu_v2 node services/api/dist/migrate.mjs up
+          docker rm -f prod-db
   dependency-review:
     # New or changed dependencies in a pull request: fail on a known high-severity advisory.
     if: github.event_name == 'pull_request'
@@ -135,7 +177,7 @@ jobs:
         run: docker compose stop
   ci-gate:
     if: always()
-    needs: [changes, node, ai, secrets, dependency-review, containers]
+    needs: [changes, node, ai, secrets, dependency-review, deploy-check, containers]
     runs-on: ubuntu-latest
     steps:
       - name: Require every quality job to succeed

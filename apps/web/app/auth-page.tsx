@@ -30,6 +30,11 @@ export function AuthPage() {
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
   const [busy, setBusy] = useState(false);
+  // Whether this server verifies phones (local development) or e-mail only (public pilot without SMS).
+  const [phoneRequired, setPhoneRequired] = useState(true);
+  useEffect(() => {
+    api<{ phoneVerification: 'required' | 'off' }>('/policy').then((p) => setPhoneRequired(p.phoneVerification !== 'off'), () => undefined);
+  }, [api]);
 
   const destination = (a: Account) => {
     const next = params.get('next');
@@ -112,7 +117,10 @@ export function AuthPage() {
       void run(async () => {
         await api('/verify', { body: { email, purpose: channel, code, password } });
         setCode('');
-        if (channel === 'email') {
+        if (channel === 'email' && !phoneRequired) {
+          setInfo(t('Email verified. Signing you in… Your phone number is saved but not verified: the pilot has no SMS provider.', 'ईमेल सत्यापित। साइन इन हो रहा है… आपका फ़ोन नंबर सहेजा गया है पर सत्यापित नहीं: पायलट में SMS सेवा नहीं है।', 'ईमेल सत्यापित. साइन इन होत आहे… तुमचा फोन नंबर जतन झाला पण सत्यापित नाही: पायलटमध्ये SMS सेवा नाही.'));
+          await signIn();
+        } else if (channel === 'email') {
           setChannel('phone');
           await sendCode('phone');
           setInfo(t('Email verified. Now enter the code sent to your phone.', 'ईमेल सत्यापित। अब फ़ोन पर भेजा कोड डालें।', 'ईमेल सत्यापित. आता फोनवर आलेला कोड टाका.'));
@@ -152,7 +160,9 @@ export function AuthPage() {
         <h1 id="auth-title">{title}</h1>
         <p>
           {mode === 'verify'
-            ? t('We verify both email and phone before the first sign-in. Codes expire in 10 minutes.', 'पहले साइन-इन से पहले ईमेल और फ़ोन दोनों सत्यापित होते हैं। कोड 10 मिनट में समाप्त होते हैं।', 'पहिल्या साइन-इनपूर्वी ईमेल आणि फोन दोन्ही सत्यापित होतात. कोड 10 मिनिटांत संपतात.')
+            ? phoneRequired
+              ? t('We verify both email and phone before the first sign-in. Codes expire in 10 minutes.', 'पहले साइन-इन से पहले ईमेल और फ़ोन दोनों सत्यापित होते हैं। कोड 10 मिनट में समाप्त होते हैं।', 'पहिल्या साइन-इनपूर्वी ईमेल आणि फोन दोन्ही सत्यापित होतात. कोड 10 मिनिटांत संपतात.')
+              : t('We verify your email before the first sign-in; the code expires in 10 minutes. The pilot has no SMS provider, so your phone number is saved but not verified.', 'पहले साइन-इन से पहले आपका ईमेल सत्यापित होता है; कोड 10 मिनट में समाप्त होता है। पायलट में SMS सेवा नहीं है, इसलिए फ़ोन नंबर सहेजा जाता है पर सत्यापित नहीं होता।', 'पहिल्या साइन-इनपूर्वी तुमचा ईमेल सत्यापित होतो; कोड 10 मिनिटांत संपतो. पायलटमध्ये SMS सेवा नाही, म्हणून फोन नंबर जतन होतो पण सत्यापित होत नाही.')
             : t('Create a secure account or log in to manage your bookings and professional profile.', 'बुकिंग और प्रोफ़ाइल सँभालने के लिए खाता बनाएँ या लॉग इन करें।', 'बुकिंग आणि प्रोफाइल सांभाळण्यासाठी खाते तयार करा किंवा लॉग इन करा.')}
         </p>
         {(mode === 'login' || mode === 'register') && (

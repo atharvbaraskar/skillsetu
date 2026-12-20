@@ -1,5 +1,16 @@
 # SkillSetu 2.0 project state
 
+## 20 December 2026: Phase J, deployment preparation for Oracle Always Free (feat/phase-j-deploy)
+
+| Area | State |
+|---|---|
+| Choice | Oracle Cloud Always Free (ARM), free sslip.io addresses, e-mail-verified sign-up (team decisions, 20 December). |
+| Public mode | `PHONE_VERIFICATION=off`: sign-up and reset by e-mail; the phone is kept and marked not verified (sign-up page and profile, en/hi/mr); `GET /policy`. The API refuses this mode without SMTP, HTTPS origins and secure cookies, and with the dev mailbox or demo tools on. Secure cookies by setting. `TRUST_PROXY`, with every rate limit using the visitor's address. |
+| Deployment files | `deploy/compose.prod.yaml` (only Caddy published; restart policies; backup service), `deploy/Caddyfile` (site and staff addresses, API under /api, console headers, no access log), `deploy/db/Dockerfile` (PostGIS for ARM and x86), `deploy/backup.sh` (daily `pg_dump`, 14 days), `deploy/init-server.sh` (secrets generated on the server), docs/DEPLOYMENT.md (runbook, backups, restore, updates). ClamAV moved to the official multi-architecture Debian image. |
+| Checks | CI job `deploy-check`; `public-deploy.integration.ts`; all 18 integration suites now run in CI through `scripts/integration.sh` (CI ran only 2 before). |
+| Fixed | Reviews were stamped with the database clock but published by the application clock; a date-dependent test failure exposed it. |
+| Not done | Nothing is deployed. The team creates the Oracle account and machine (steps 1–4), then I can help with the rest after confirmation. |
+
 ## 20 December 2026: Phase J, hosting research (feat/phase-j-hosting)
 
 Six options compared with prices in docs/HOSTING_OPTIONS.md. Recommended: one 8 GB VPS in an Indian region running the existing Compose setup (E2E Networks about ₹2,800–3,400 a month plus GST, or DigitalOcean Bangalore $48), with Oracle Always Free or the Azure for Students credit as zero-cost routes. **Nothing deployed or bought; waiting for the team's choice.**

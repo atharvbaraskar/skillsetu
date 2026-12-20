@@ -1,0 +1,88 @@
+# Public server (Oracle Cloud Always Free, ARM) on top of compose.yaml:
+#   docker compose -f compose.yaml -f deploy/compose.prod.yaml up -d --build
+# Only Caddy is reachable from outside (80 and 443); every other service stays on the internal
+# network. Values come from .env written by deploy/init-server.sh. See docs/DEPLOYMENT.md.
+x-always: &always
+  restart: unless-stopped
+services:
+  db:
+    <<: *always
+    build: {context: deploy/db}
+    image: skillsetu-db:16-postgis
+    ports: !reset []
+  redis:
+    <<: *always
+    ports: !reset []
+  storage:
+    <<: *always
+    ports: !reset []
+  scanner:
+    <<: *always
+    ports: !reset []
+  api:
+    <<: *always
+    ports: !reset []
+    environment:
+      NODE_ENV: production
+      WEB_ORIGIN: https://${SITE_HOST:?Run deploy/init-server.sh}
+      STAFF_ORIGIN: https://${STAFF_HOST:?Run deploy/init-server.sh}
+      # No SMS provider: sign-up verifies the e-mail (Gmail app password) and keeps the phone as not verified.
+      PHONE_VERIFICATION: 'off'
+      OTP_PROVIDER: smtp
+      SECURE_COOKIES: 'on'
+      DEV_MAILBOX: 'off'
+      DEMO_TOOLS: 'off'
+      # Caddy reaches the API over the private Compose network.
+      TRUST_PROXY: uniquelocal
+  web:
+    <<: *always
+    ports: !reset []
+    build:
+      args:
+        SKILLSETU_PUBLIC_ORIGIN: https://${SITE_HOST}
+        SKILLSETU_API_ORIGIN: https://${SITE_HOST}
+  admin:
+    <<: *always
+    ports: !reset []
+    build:
+      args:
+        VITE_API_ORIGIN: https://${STAFF_HOST}
+  ai:
+    <<: *always
+    ports: !reset []
+  caddy:
+    <<: *always
+    image: caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    depends_on:
+      api: {condition: service_healthy}
+      web: {condition: service_healthy}
+      admin: {condition: service_healthy}
+    ports: ['80:80', '443:443', '443:443/udp']
+    environment:
+      SITE_HOST: ${SITE_HOST}
+      STAFF_HOST: ${STAFF_HOST}
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL in .env (certificate notices)}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - v2_caddy_data:/data
+      - v2_caddy_config:/config
+  backup:
+    <<: *always
+    # The image the db service builds; never pulled from a registry.
+    image: skillsetu-db:16-postgis
+    pull_policy: never
+    depends_on:
+      db: {condition: service_healthy}
+    entrypoint: ['sh', '/backup.sh']
+    environment:
+      PGHOST: db
+      PGDATABASE: skillsetu_v2
+      PGUSER: skillsetu_v2
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./deploy/backup.sh:/backup.sh:ro
+      - v2_backups:/backups
+volumes:
+  v2_caddy_data: {}
+  v2_caddy_config: {}
+  v2_backups: {}

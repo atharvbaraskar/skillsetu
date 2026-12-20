@@ -38,7 +38,8 @@ services:
       timeout: 3s
       retries: 12
   scanner:
-    image: clamav/clamav@sha256:cc5dfc094ba3afcec914ce00a860e9263d24ac6625131fc69c943cdd2bae5f56
+    # The official ClamAV project's Debian image: x86 and ARM (the Alpine image is x86 only).
+    image: clamav/clamav-debian@sha256:820a710efecbc22404406e28aea80f032d202cae1df40d3b3c95f5ca38a4b476
     # Loopback only, for an API run on the host (scripts/run-api-host.ps1); the Compose API uses scanner:3310.
     ports: ['127.0.0.1:3310:3310']
     volumes: [v2_scan:/var/lib/clamav]
