@@ -11,7 +11,8 @@ services:
     image: skillsetu-db:16-postgis
     ports: !reset []
   redis:
-    <<: *always
+    # Not used by the code (rate limits, jobs and live updates use PostgreSQL and the API process).
+    profiles: [unused]
     ports: !reset []
   storage:
     <<: *always
