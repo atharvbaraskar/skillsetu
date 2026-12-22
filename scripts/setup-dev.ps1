@@ -26,7 +26,7 @@ if (-not (Test-Path .env) -and (docker volume ls -q --filter name=^skillsetu_v2_
   throw @'
 This laptop already has a SkillSetu database (Docker volume skillsetu_v2_v2_db) from an
 older copy of the project. That database only accepts the password in the older copy's .env.
-Either run this script inside that older folder (git fetch; git switch feat/ui-polish-and-otp),
+Either run this script inside that older folder (git fetch; git switch feat/phase-j-deploy),
 or copy the older folder's .env into this folder, then run this script again.
 Do not delete the volume unless you are sure its data is not needed.
 '@

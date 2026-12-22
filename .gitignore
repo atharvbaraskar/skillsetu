@@ -28,3 +28,4 @@ services/ai/data/synthetic_videos/
 
 # Local demo videos and screenshots (tests/e2e/demo-journey.spec.ts with DEMO_RECORD)
 demo-recording/
+demo-recording*.zip

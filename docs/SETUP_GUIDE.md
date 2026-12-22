@@ -2,9 +2,13 @@
 
 Taking over the project? After this setup, read [HANDOVER.md](HANDOVER.md).
 
-This guide covers setting up the current SkillSetu work for development. It was checked on a fresh clone of `feat/ui-polish-and-otp`. On an empty database, migrations 001–007 applied, demo data loaded (and re-ran without errors), demo login, AI and new endpoints worked, both apps built, and type checks and unit tests passed.
+This guide covers setting up the current SkillSetu work for development.
 
-The newest work is on the **`feat/ui-polish-and-otp`** branch, not on `main`. `main` still has the older Phase 4 code. This branch contains all of `main` plus the new work.
+The newest work is on the **`feat/phase-j-deploy`** branch, not on `main`. `main` still has the older Phase 4 code. This branch contains all of `main`, Om's `feat/ui-polish-and-otp` and every later phase (Q, B–K), the external demo and the delivery-style tracking.
+
+**How far this has been checked:**
+- The setup was last run end to end on a fresh clone of `feat/ui-polish-and-otp` (9 December): migrations 001–007 applied, demo data loaded and re-ran without errors, both apps built, and type checks and unit tests passed.
+- `feat/phase-j-deploy` (migrations 001–023) runs on Atharv's laptop, where an older database was upgraded in place. It has not yet been set up on a fresh laptop. Tell Atharv if any step below fails.
 
 ## 1. Install once
 
@@ -20,14 +24,14 @@ New clone:
 ```powershell
 git clone https://github.com/atharvbaraskar/skillsetu.git
 Set-Location skillsetu
-git switch feat/ui-polish-and-otp
+git switch feat/phase-j-deploy
 ```
 
 Existing clone:
 
 ```powershell
 git fetch origin
-git switch feat/ui-polish-and-otp
+git switch feat/phase-j-deploy
 git pull
 ```
 
@@ -74,6 +78,10 @@ Three windows open: API (:4100), website (:3000) and staff console (:5174). Clos
 For the staff sign-in code, run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/demo-staff-code.ps1`. Each code is valid for about 30 seconds.
 
 Sign-up codes do not go to a real inbox. They appear in the yellow **Development mailbox** box on the account page. Each phone number can belong to only one account. If no code ever appears after you register, that email or phone already has an account.
+
+## 4b. The external demo
+
+`docs/DEMO_SCRIPT.md` §3b is the eight-minute customer journey: sign-up with an email code, booking "as soon as possible", the live tracking map, payment, receipt and review. Before showing it, check as Rahul that **Overview → Online for urgent jobs** is on. A recorded backup is made with `tests/e2e/demo-journey.spec.ts` (see §3b).
 
 ## 5. After pulling new commits
 
@@ -142,5 +150,7 @@ Set-Location services/ai; py -3.13 -m venv .venv; .venv\Scripts\python -m pip in
 | Port 3000, 4100, 5174, 5433 or 8100 is in use | Another program or an old SkillSetu container holds the port. Stop it (see section 2). |
 | Signed in, then signed out after a refresh | Open the site on `127.0.0.1`, not `localhost`. |
 | Browser tests fail with 429 or "Too many attempts" | Per-IP limits. Wait 15 minutes, or run `scripts/run-e2e-stack.sh` instead of all files at once. |
-| setup-dev says "This laptop already has a SkillSetu database", or migrations fail with "password authentication failed" | An older copy of the project created the database with its own `.env` password. Run setup in that older folder (`git fetch; git switch feat/ui-polish-and-otp`), or copy its `.env` into the new folder. Do not delete the volume. |
-| Out of memory on an 8 GB laptop | Close other browsers. Use `start-dev.ps1` without `-Dev`. |
+| setup-dev says "This laptop already has a SkillSetu database", or migrations fail with "password authentication failed" | An older copy of the project created the database with its own `.env` password. Run setup in that older folder (`git fetch; git switch feat/phase-j-deploy`), or copy its `.env` into the new folder. Do not delete the volume. |
+| Out of memory on an 8 GB laptop | Close other browsers, VS Code windows and apps you don't need. Use `start-dev.ps1` without `-Dev`. For browser tests, cap the test runner: `$env:NODE_OPTIONS='--max-semi-space-size=2 --max-old-space-size=384'`. |
+| Integration tests: "ports are not available" for 55433 | Windows has reserved that port (`netsh int ipv4 show excludedportrange protocol=tcp`). Use another: `INT_PORT=56433 bash scripts/integration.sh`. |
+| The demo ride moves in a straight line, not on roads | The road route needs internet (the free OSRM router). It falls back to a straight line by design; `ROUTING_URL=off` in `.env` turns routing off. |
