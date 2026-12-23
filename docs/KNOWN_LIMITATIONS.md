@@ -16,6 +16,8 @@ An honest list of what SkillSetu does not do, or has not proven, as of 20 Decemb
 ## Product and operations
 | Limitation | Why | What would close it |
 |---|---|---|
+| Sign-up never says that an email or phone number is already registered; it sends no code and shows a hint instead | Privacy: the page must not reveal who has an account | None needed; by design |
+| Real email codes through Gmail are configured on one laptop; delivery to an inbox is not yet confirmed | Needs the user's own app password and a real inbox | One sign-up with a real inbox |
 | Phones are not verified on the public pilot | SMS in India needs a paid, DLT-registered provider (team decision) | An SMS provider |
 | Payments are Razorpay **test mode**; the live test-key run is still pending | No test keys supplied yet | Add test keys to `.env` and run a payment |
 | Payouts are only recorded; no money is transferred | Pilot rule: no real money moves | A payout provider and a registered business |

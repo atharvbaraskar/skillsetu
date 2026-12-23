@@ -5,7 +5,8 @@
 #   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-api-host.ps1 -Migrate   # apply migrations
 #   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-api-host.ps1 -Seed      # load demo data (idempotent)
 #   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-api-host.ps1 -SeedVideo # 3 synthetic video applications (needs storage)
-param([switch]$Migrate, [switch]$Seed, [switch]$SeedVideo, [int]$DbPort = 5433, [int]$ApiPort = 4100)
+#   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-api-host.ps1 -LocalMailbox # codes on screen even if .env sends real email (browser tests)
+param([switch]$Migrate, [switch]$Seed, [switch]$SeedVideo, [switch]$LocalMailbox, [int]$DbPort = 5433, [int]$ApiPort = 4100)
 Set-Location (Split-Path $PSScriptRoot -Parent)
 $vars = @{}
 foreach ($line in Get-Content .env) {
@@ -37,6 +38,9 @@ $env:PGUSER = 'skillsetu_v2_app'; $env:PGPASSWORD = $vars['RUNTIME_DB_PASSWORD']
 foreach ($k in 'EVIDENCE_KEY','EVIDENCE_STORE_PASSWORD','AUTH_KEY','OTP_PROVIDER','SMTP_HOST','SMTP_PORT','SMTP_USER','SMTP_PASS','MAIL_FROM','RATE_LIMIT_ANON_PER_MINUTE','RATE_LIMIT_ACCOUNT_PER_MINUTE','RATE_LIMIT_IP_CEILING_PER_MINUTE','ROUTING_URL') {
   if ($vars[$k]) { Set-Item "env:$k" $vars[$k] }
 }
+# The browser tests sign up @skillsetu.local addresses and read codes from the development mailbox,
+# so they need local codes even when .env sends real email (OTP_PROVIDER=smtp).
+if ($LocalMailbox) { $env:OTP_PROVIDER = 'local-mailbox' }
 if (-not $env:OTP_PROVIDER) { $env:OTP_PROVIDER = 'local-mailbox' }
 $env:WEB_ORIGIN = 'http://127.0.0.1:3000'; $env:STAFF_ORIGIN = 'http://127.0.0.1:5174'
 $env:NODE_ENV = 'development'; $env:AI_ORIGIN = 'http://127.0.0.1:8100'; $env:DEV_MAILBOX = 'on'; $env:DEMO_TOOLS = 'on'

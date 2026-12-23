@@ -77,7 +77,11 @@ Three windows open: API (:4100), website (:3000) and staff console (:5174). Clos
 
 For the staff sign-in code, run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/demo-staff-code.ps1`. Each code is valid for about 30 seconds.
 
-Sign-up codes do not go to a real inbox. They appear in the yellow **Development mailbox** box on the account page. Each phone number can belong to only one account. If no code ever appears after you register, that email or phone already has an account.
+Sign-up codes do not go to a real inbox. They appear in the yellow **Development mailbox** box on the account page.
+
+Each email and each phone number can belong to only one account. If either is already registered, sign-up sends nothing, on purpose: the page must not reveal who has an account. A hint under the code box says so. Log in instead, or use another email and number.
+
+**Real email codes (optional).** To send email codes to a real inbox, add your own Gmail app password to your `.env`: `OTP_PROVIDER=smtp`, `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_USER`, `SMTP_PASS` (the 16-letter app password, no spaces, no quotes) and `MAIL_FROM=SkillSetu <you@gmail.com>`. Restart the API. Phone codes still show on screen. For the browser tests, start the API with `scripts/run-api-host.ps1 -LocalMailbox`, so codes show on screen again without editing `.env`.
 
 ## 4b. The external demo
 
@@ -100,10 +104,10 @@ npx playwright install chromium                     # first time only
 npx playwright test -c playwright.public.config.ts  # public pages and accessibility (starts its own server)
 ```
 
-The full-stack browser tests need the app running (`start-dev.ps1`). Run them in Git Bash:
+The full-stack browser tests need the app running (`start-dev.ps1`). If your `.env` sends real email (`OTP_PROVIDER=smtp`), restart the API with `scripts/run-api-host.ps1 -LocalMailbox` first, because the tests read codes from the screen. Run them in Git Bash:
 
 ```sh
-sh scripts/run-e2e-stack.sh     # one file at a time with a pause between files, about 10 minutes
+sh scripts/run-e2e-stack.sh     # 26 files, one at a time with a one-minute pause between files, about 40 minutes
 ```
 
 The pause keeps one laptop under the API's per-IP limits (120 requests a minute). Do not raise those limits to make tests pass.

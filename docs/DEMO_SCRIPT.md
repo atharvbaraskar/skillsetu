@@ -138,7 +138,7 @@ Without the two settings it is an ordinary browser test of the whole journey.
 - `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`
 - `SMTP_USER`, `SMTP_PASS` and `MAIL_FROM`
 
-Then restart the API and sign up with a real inbox you can open on screen. In this mode every email code goes out by email, so a `@skillsetu.local` address would receive nothing. Never paste the app password into chat or Git. This mode has not been tried on this laptop yet, so test it once before the audience arrives. The phone code still appears in the development mailbox, because there is no SMS provider.
+Then restart the API and sign up with a real inbox you can open on screen. In this mode every email code goes out by email, so a `@skillsetu.local` address would receive nothing. Never paste the app password into chat or Git. On 22 December Gmail accepted the app password on the development laptop (a sign-in check that sends nothing); a code arriving in an inbox has not been confirmed yet, so test it once before the audience arrives. Use an email and a phone number that have no account yet: for a registered email or phone, sign-up deliberately sends nothing. The phone code still appears in the development mailbox, because there is no SMS provider.
 
 ## 4. Be honest about the scope
 

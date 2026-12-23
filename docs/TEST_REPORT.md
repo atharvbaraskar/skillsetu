@@ -471,3 +471,25 @@ Reported by the team: a demo receipt showed the visit on 21 Dec but payment on 2
 
 A first attempt printed the rounded urgent slot ("10:15 pm"), which is later than the 10:07 pm completion. The receipt now prints the request time instead.
 
+## Project-wide check and corrections, 23 December 2026 (feat/phase-j-deploy)
+
+The user asked for every mistake to be found and corrected. All suites were run on the current code, on the Windows laptop, one heavy job at a time.
+
+| Check | Command | Result |
+|---|---|---|
+| Lint | `npm run lint` | pass, 0 warnings |
+| Type check, all workspaces and tests | `npm run typecheck` | pass |
+| Unit tests | `npm test` | 31/31 (11 + 20) |
+| Integration, all 18 suites on a disposable PostGIS 16 | `INT_PORT=56433 bash scripts/integration.sh` | 18/18 in 118 s, including the new receipt assertion |
+| Website build | `next build` | pass |
+| Browser, all 26 files against the running stack (API with `-LocalMailbox`) | `NODE_OPTIONS="--max-semi-space-size=2 --max-old-space-size=512" sh scripts/run-e2e-stack.sh` | 53 passed, 0 failed, 2 skipped (ai-outage needs the AI stopped; worker-lifecycle needs the scanner). booking-care's first test, which failed at its screenshot for lack of memory on 20 December, passed. sweep (every page: headers, CSP, axe, 390 px) passed in 3.6 min. |
+
+**Mistakes found and corrected:**
+- Sign-up claimed "Account created. Enter the code sent to your email" even when nothing was created, because that email or phone number was already registered (the API stays silent on purpose, so the page cannot reveal who has an account). In real-email mode the development box also said the code "was sent to your real inbox" in that case. Found when the user signed up with a phone number already on their own account and no email came. Now the page says "Check your email for a 6-digit code", and a hint under the code box (English, Hindi, Marathi) explains that nothing is sent for an email or mobile number that already belongs to an account. Privacy behaviour unchanged.
+- Receipts printed the trade slug ("electrician"). New receipts carry `tradeName` from `identity_v3.service_categories` ("Electrical"); receipts already issued keep their frozen snapshot. `payments.integration.ts` asserts it.
+- With `OTP_PROVIDER=smtp` in `.env`, the browser tests could not run: they sign up `@skillsetu.local` addresses and read codes from the screen. `scripts/run-api-host.ps1 -LocalMailbox` now forces on-screen codes without editing `.env`.
+- The setup guide said the browser suite takes about 10 minutes; it takes about 40 (26 files, one-minute pauses).
+
+**Checked and left as designed:** a professional can start a scheduled job before its slot, but only with the start code the customer reads out in person, so both have agreed. The receipt labels that made this look wrong were fixed on 20 December.
+
+**Gmail:** the user's app password was accepted by smtp.gmail.com (a sign-in check that sends nothing). No code has yet been confirmed arriving in an inbox; the first attempt created no account because its phone number was already registered.

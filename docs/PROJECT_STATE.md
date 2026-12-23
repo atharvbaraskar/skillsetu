@@ -1,5 +1,9 @@
 # SkillSetu 2.0 project state
 
+## 23 December 2026: project-wide check and corrections (feat/phase-j-deploy)
+
+Every suite passes on the current code: lint, type checks, 31 unit tests, 18/18 integration suites and 53 browser tests (0 failed, 2 skipped). Corrected: sign-up no longer claims an account was created or a code sent when the email or phone is already registered (a hint explains the silence); receipts show the trade name, not its slug; `run-api-host.ps1 -LocalMailbox` lets the browser tests run when `.env` sends real email. Real email codes through Gmail are configured on the development laptop; delivery to an inbox is not yet confirmed. Details in TEST_REPORT.md. Deployment still waits for the Oracle machine.
+
 ## 20 December 2026: Phase K, final documentation (feat/phase-j-deploy)
 
 | Deliverable (master brief §26) | Where | How it is kept true |

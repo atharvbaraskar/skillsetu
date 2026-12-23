@@ -111,7 +111,7 @@ export function AuthPage() {
         setChannel('email');
         setCode('');
         await sendCode('email');
-        setInfo(t('Account created. Enter the code sent to your email.', 'खाता बन गया। ईमेल पर भेजा कोड डालें।', 'खाते तयार झाले. ईमेलवर आलेला कोड टाका.'));
+        setInfo(t('Check your email for a 6-digit code.', 'अपने ईमेल में 6 अंकों का कोड देखें।', 'तुमच्या ईमेलमध्ये 6 अंकी कोड पहा.'));
       });
     if (mode === 'verify')
       void run(async () => {
@@ -179,7 +179,7 @@ export function AuthPage() {
               <Icon name="Info" size={15} /> {t('DEVELOPMENT MAILBOX · LOCAL TESTING ONLY', 'डेवलपमेंट मेलबॉक्स · केवल लोकल टेस्ट', 'डेव्हलपमेंट मेलबॉक्स · फक्त लोकल चाचणी')}
             </div>
             {mode === 'verify' && channel === 'email' && devBox.emailProvider === 'smtp' ? (
-              <p>{t('Your email code was sent to your real inbox. Check spam if it does not arrive in a minute.', 'ईमेल कोड आपके असली इनबॉक्स में भेजा गया है। एक मिनट में न आए तो स्पैम देखें।', 'ईमेल कोड तुमच्या खऱ्या इनबॉक्समध्ये पाठवला आहे. मिनिटभरात न आल्यास स्पॅम पहा.')}</p>
+              <p>{t('Email codes go to the real inbox in this setup, not to this box. Check spam if nothing arrives in a minute.', 'इस सेटअप में ईमेल कोड असली इनबॉक्स में जाते हैं, इस बॉक्स में नहीं। एक मिनट में न आए तो स्पैम देखें।', 'या सेटअपमध्ये ईमेल कोड खऱ्या इनबॉक्समध्ये जातात, या बॉक्समध्ये नाही. मिनिटभरात न आल्यास स्पॅम पहा.')}</p>
             ) : devBox.code ? (
               <>
                 <p>
@@ -220,6 +220,11 @@ export function AuthPage() {
             <label>
               {mode === 'reset' ? t('Reset code', 'रीसेट कोड', 'रीसेट कोड') : channel === 'email' ? t('Code sent to your email', 'ईमेल पर भेजा कोड', 'ईमेलवर आलेला कोड') : t('Code sent to your phone', 'फ़ोन पर भेजा कोड', 'फोनवर आलेला कोड')}
               <input className="otp-input" inputMode="numeric" pattern="\d{6}" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} required autoComplete="one-time-code" />
+              {mode === 'verify' && channel === 'email' && (
+                <small className="fine-print">
+                  {t('No code after a couple of minutes? For privacy, we send nothing when this email or mobile number already belongs to an account. Go back and log in, or use “Forgot password?”.', 'कुछ मिनट बाद भी कोड नहीं आया? गोपनीयता के लिए, अगर यह ईमेल या मोबाइल नंबर पहले से किसी खाते में है तो हम कुछ नहीं भेजते। वापस जाकर लॉग इन करें या “पासवर्ड भूल गए?” चुनें।', 'काही मिनिटांनंतरही कोड आला नाही? गोपनीयतेसाठी, हा ईमेल किंवा मोबाईल क्रमांक आधीच एखाद्या खात्यात असल्यास आम्ही काहीही पाठवत नाही. परत जाऊन लॉग इन करा किंवा “पासवर्ड विसरलात?” वापरा.')}
+                </small>
+              )}
             </label>
           )}
           {(mode !== 'reset' || resetSent) && (

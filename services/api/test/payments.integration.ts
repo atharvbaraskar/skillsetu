@@ -203,6 +203,9 @@ test('Razorpay test-mode payments, receipts, earnings ledger and payouts', async
     // The booked time and the time the work was marked done are kept apart (a visit may come early).
     assert.equal(typeof r1.body.booking.mode, 'string');
     assert.ok(r1.body.booking.slotStart);
+    // The PDF shows the trade's readable name (identity_v3.service_categories), not its slug.
+    assert.equal(typeof r1.body.booking.tradeName, 'string');
+    assert.notEqual(r1.body.booking.tradeName, r1.body.booking.trade);
     const { rows: [done] } = await admin.query('SELECT completed_at FROM marketplace.bookings WHERE id=$1', [a.id]);
     assert.equal(r1.body.booking.completedAt, done.completed_at ? new Date(done.completed_at).toISOString() : null);
     const pdf = await customer.call(`/bookings/${a.id}/receipt.pdf`);
